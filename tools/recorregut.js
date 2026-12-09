@@ -1,0 +1,141 @@
+// Prova automàtica del recorregut sencer: entrada → 5 pisos → tap → llac → barca.
+// Comprova també les 5 millores. Ús: node tools/recorregut.js
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const results = []; const ok = (name, cond, info) => { results.push({ name, pass: !!cond, info }); };
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('file:///home/claude/mina/dist/mina-buferrera.html?proves');
+  await p.waitForTimeout(2000);
+  await p.click('#btnStart'); await p.waitForTimeout(500);
+  const E = (fn, arg) => p.evaluate(fn, arg);
+  const wait = ms => p.waitForTimeout(ms);
+  // Headless va lent (render per programari): esperem condicions, no temps fixos
+  const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn, arg)) return true; await wait(150); } return false; };
+  const fps = await E(() => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else r(n); })(); }));
+  console.log('FPS headless aprox.:', fps);
+
+  // 1. Entrada: caminar des de l'aparcament fins a la boca sense bloquejos
+  await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 90000); await p.keyboard.up('KeyW');
+  let s = await E(() => ({ pz: __mina.G.pz, h: __mina.G.health }));
+  ok('Entrada fluida: de l\'aparcament (z=60) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
+
+  // 2. Pis 1 sense criatures
+  await E(() => __mina.setPos(0, -20)); await wait(1500);
+  s = await E(() => ({ n: __mina.enemies.length }));
+  ok('Pis 1 sense criatures', s.n === 0, s);
+
+  // Porta tancada bloqueja i informa
+  await E(() => __mina.setPos(0, -35)); await p.keyboard.down('KeyW'); await wait(1500); await p.keyboard.up('KeyW');
+  s = await E(() => ({ pz: __mina.G.pz, story: document.getElementById('storyTitle').textContent }));
+  ok('La porta del pis 1 tanca el pas mentre falten cables', s.pz > -38, s);
+
+  // 3. Cuques de llum llançables
+  s = await E(() => { const a = __mina.G.llum; __mina.ext.throwLight(); return { abans: a, despres: __mina.G.llum, vols: __mina.ext.flyLights.length }; });
+  await until(() => !__mina.ext.flyLights[0] || __mina.ext.flyLights[0].landed, 15000);
+  const s2 = await E(() => { const f = __mina.ext.flyLights[0]; return f ? { landed: f.landed, y: f.g.position.y, z: f.g.position.z } : null; });
+  ok('Cuca de llum llançada i aterrada lluny', s.despres === s.abans - 1 && s2 && s2.landed && s2.z > -38 && s2.z < -30, { s, s2 });
+
+  // Reparar cables pis a pis i comprovar portes + millores
+  const repairFloor = async (n) => E((n) => {
+    const out = [];
+    __mina.cablePoints.filter(c => c.floor === n).forEach(c => {
+      __mina.setPos(c.x > 0 ? Math.min(c.x - 0.6, 4.4) : Math.max(c.x + 0.6, -4.4), c.z);
+      if (Math.abs(c.x) > 6) __mina.setPos(c.x - 0.8, c.z);
+      const it = __mina.currentInteract(); out.push(it && it.act);
+      if (it && it.act === 'cable') __mina.doInteract(it);
+    });
+    return { acts: out, gate: __mina.gates[n - 1] ? __mina.gates[n - 1].open : null, upg: Object.assign({}, __mina.G.upg) };
+  }, n);
+  s = await repairFloor(1); await wait(300);
+  ok('Pis 1: cables reparats i porta oberta', s.gate === true, s);
+  s = await E(() => ({ upg: __mina.G.upg.lamp, dist: __mina.ext.headLamp.distance }));
+  ok('Millora pis 1: bateria del focus', s.upg && s.dist > 50, s);
+
+  // 4. Tret sònic al pis 2: espanta, no mata
+  await E(() => { __mina.setPos(0, -46); __mina.G.yaw = 0; }); await wait(800);
+  s = await E(() => ({ n: __mina.enemies.length }));
+  ok('Criatures apareixen a partir del pis 2', s.n > 0, s);
+  await E(() => { const e = __mina.enemies[0]; __mina.setPos(e.x, e.z + 4); __mina.G.yaw = 0; });
+  s = await E(() => { const k = __mina.G.kills; __mina.ext.sonicPulse(); return { k, flee: __mina.enemies.filter(e => e.flee > 0).length }; });
+  await wait(3000);
+  const s3 = await E(() => ({ kills: __mina.G.kills, left: __mina.enemies.length }));
+  ok('Tret sònic: la criatura fuig i desapareix (comptada com a foragitada)', s.flee >= 1 && s3.kills > s.k, { s, s3 });
+  // Tret normal atordeix
+  s = await E(() => { const e = __mina.enemies[0]; if (!e) return 'cap criatura'; e.hp = 5; e.stun = 0;
+      __mina.G.fireCd = 0; return 'ok'; });
+
+  s = await repairFloor(2); await until(() => __mina.G.upg.hook, 8000); s.upg = await E(() => Object.assign({}, __mina.G.upg)); ok('Pis 2: porta oberta', s.gate === true, s);
+  ok('Millora pis 2: ganxo de tirolina', s.upg.hook, s.upg);
+  // Pis 3: obrir els taulons del túnel amagat abans del cable de dins
+  await E(() => __mina.barricades.forEach(b => { b.dead = true; }));
+  s = await repairFloor(3); await until(() => __mina.G.upg.visor, 8000); s.upg = await E(() => Object.assign({}, __mina.G.upg)); ok('Pis 3: porta oberta', s.gate === true, s);
+  ok('Millora pis 3: visor subaquàtic', s.upg.visor, s.upg);
+
+  // Tirolina del pis 4 amb ganxo
+  await E(() => __mina.setPos(-3.4, -133.6));
+  s = await E(() => { const it = __mina.currentInteract(); if (it && it.act === 'zip') __mina.doInteract(it); return { act: it && it.act, dur: __mina.G.anim && __mina.G.anim.dur }; });
+  await until(() => !__mina.G.anim, 20000);
+  const s4 = await E(() => ({ pz: __mina.G.pz, anim: !!__mina.G.anim }));
+  ok('Tirolina del pis 4 (ràpida amb el ganxo)', s.act === 'zip' && s.dur < 1 && s4.pz < -147, { s, s4 });
+
+  // 5. Busseig: avisos d'aire i bossa d'aire
+  await E(() => { __mina.setPos(0, -153); __mina.G.diving = true; __mina.G.oxygen = 52; __mina.G.oxWarn = {}; });
+  await until(() => __mina.G.oxygen < 49.5, 20000);
+  s = await E(() => ({ ox: __mina.G.oxygen, warn: Object.keys(__mina.G.oxWarn), toast: document.getElementById('toast').textContent }));
+  ok('Avís d\'aire al 50%', s.warn.includes('50'), s);
+  await E(() => { __mina.G.oxygen = 14; });
+  await until(() => parseFloat(getComputedStyle(document.getElementById('oxyAlert')).opacity) > 0, 8000);
+  s = await E(() => ({ warn: Object.keys(__mina.G.oxWarn), alert: getComputedStyle(document.getElementById('oxyAlert')).opacity }));
+  ok('Avisos al 30% i 15% amb vinyeta', s.warn.includes('15') && s.warn.includes('30') && parseFloat(s.alert) > 0, s);
+  await E(() => { const a = __mina.ext.AIR_POCKETS[0]; __mina.setPos(a.x, a.z); __mina.G.diving = true; __mina.G.oxygen = 20; });
+  await until(() => __mina.G.oxygen > 60, 20000);
+  s = await E(() => ({ ox: __mina.G.oxygen, diving: __mina.G.diving }));
+  ok('La bossa d\'aire recarrega l\'oxigen sense sortir', s.ox > 50 && s.diving, s);
+  await E(() => { __mina.G.diving = false; });
+
+  s = await repairFloor(4); ok('Pis 4: porta oberta', s.gate === true, s);
+
+  // Quadern
+  await E(() => { __mina.G.minerals = 2; __mina.G.flowers = 3; __mina.G.maps[3] = true; });
+  await wait(400);
+  await p.keyboard.press('KeyN'); await wait(300);
+  s = await E(() => ({ mode: __mina.G.mode, vis: document.getElementById('journal').style.display, n: __mina.G.journal.length, txt: document.getElementById('journal').innerText.slice(0, 400) }));
+  await p.screenshot({ path: '/home/claude/mina/shot_quadern.png' });
+  ok('Quadern: s\'obre, pausa el joc i té entrades', s.mode === 'quadern' && s.vis === 'flex' && s.n >= 6, { mode: s.mode, n: s.n });
+  await p.keyboard.press('KeyN'); await wait(200);
+  s = await E(() => __mina.G.mode); ok('Quadern: es tanca i torna al joc', s === 'playing', s);
+
+  // Pis 5: cable abans del tap -> avís; tap; cable; sortida al llac; barca
+  s = await E(() => { __mina.setPos(4.0, -188); const it = __mina.currentInteract(); __mina.doInteract(it);
+    return { done: __mina.cablePoints.find(c => c.floor === 5).done }; });
+  ok('Pis 5: el cable no es pot reparar abans del tap', s.done === false, s);
+  s = await E(() => { __mina.setPos(-3.0, -196); const it = __mina.currentInteract(); if (it && it.act === 'tap') __mina.doInteract(it); return { act: it && it.act, tap: __mina.G.tapDone }; });
+  ok('Pis 5: girar el tap', s.tap, s);
+  s = await E(() => { __mina.setPos(4.0, -188); const it = __mina.currentInteract(); __mina.doInteract(it); return { fin: __mina.G.finaleStage }; });
+  ok('Pis 5: últim cable → comença el final', s.fin === 1, s);
+  await E(() => { __mina.setPos(3.4, -201); const it = __mina.currentInteract(); __mina.doInteract(it); });
+  await wait(1500);
+  s = await E(() => ({ fin: __mina.G.finaleStage, px: __mina.G.px }));
+  await p.screenshot({ path: '/home/claude/mina/shot_llac.png' });
+  ok('Sortida subaquàtica al llac', s.fin === 2 && s.px > 100, s);
+  await E(() => { __mina.setPos(124, -186.5); const it = __mina.currentInteract(); __mina.doInteract(it); });
+  await wait(500);
+  s = await E(() => ({ mode: __mina.G.mode, title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent.includes('dic de contenció') }));
+  await p.screenshot({ path: '/home/claude/mina/shot_final.png' });
+  ok('Rescat en barca, victòria i epíleg del dic', s.mode === 'won' && s.text, s);
+
+  // Reinici
+  await p.click('#btnAgain'); await wait(500);
+  s = await E(() => ({ mode: __mina.G.mode, pz: __mina.G.pz, upg: __mina.G.upg.lamp, j: __mina.G.journal.length, llum: __mina.G.llum }));
+  ok('Torna a baixar: tot reiniciat', s.mode === 'playing' && s.pz === 60 && !s.upg && s.j === 0, s);
+
+  ok('Cap error a la consola', errs.length === 0, errs);
+  results.forEach(r => console.log((r.pass ? 'OK   ' : 'FALLA') + ' · ' + r.name + (r.pass ? '' : ' · ' + JSON.stringify(r.info))));
+  console.log(results.filter(r => r.pass).length + '/' + results.length + ' proves superades');
+  await b.close();
+  process.exit(results.every(r => r.pass) ? 0 : 1);
+})();

@@ -1,0 +1,43 @@
+# AGENTS.md · Les Mines de Buferrera
+
+## Tecnologia i justificació
+- **Three.js** (empaquetat dins `src/vendor/three.bundle.js`, versió r186 amb extres) i JavaScript pla, sense framework.
+- Lliurament en **un sol fitxer HTML** per poder-lo jugar com a artifact o obrint-lo al navegador, sense servidor ni instal·lació.
+- Ve del prototip existent (`Juego de acción en una mina.html`), que s'ha separat en mòduls sense canviar-ne el comportament (verificat byte a byte).
+
+## Estructura de carpetes
+- `src/index.html`: HTML i CSS (HUD, pantalles d'inici i final). Marcadors `/*VENDOR*/` i `/*GAME*/`.
+- `src/vendor/three.bundle.js`: Three.js. No s'edita.
+- `src/game/00_prototip.js`: el joc base (escenari, 5 pisos, cables, portes, trampes, final al llac).
+- `src/game/01_tuning.js`: **valors ajustables** de les millores (`TUNING`).
+- `src/game/10_millores.js`: les 5 millores del dossier, enganxades al codi base amb embolcalls.
+- `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
+- `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
+- Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
+
+## Com executar-lo
+`node tools/build.js` i obrir `dist/mina-buferrera.html`.
+
+## Com provar-lo
+- `node tools/recorregut.js`: recorregut sencer automàtic (26 comprovacions), headless amb Chrome i Playwright.
+- `node tools/captures.js`: captures d'escriptori i mòbil per revisar l'aspecte.
+- Headless va a uns 9-10 FPS (render per programari): les proves esperen condicions, no temps fixos.
+
+## Convencions
+Identificadors en anglès, comentaris i textos en català. Commits petits en català.
+
+## Repositori
+No hi ha remot. L'historial es desa com a `git bundle` a la carpeta del projecte (`mina-buferrera.bundle`). Per recuperar-lo: `git clone mina-buferrera.bundle mina`.
+
+## Proves bàsiques (han de funcionar sempre)
+1. Entrada fluida des de l'aparcament fins a la boca, sense bloquejos.
+2. Pis 1 sense criatures.
+3. Portes tancades informen de quants cables falten i no deixen passar.
+4. Taulons sobre tots els forats i trinxeres.
+5. Cada pis obre la porta en reparar tots els cables; millores d'equip als pisos 1, 2 i 3.
+6. Cuques de llum llançables, aturades per portes tancades.
+7. Tret sònic: les criatures fugen i desapareixen, mai no moren.
+8. Busseig: avisos al 50, 30 i 15 % d'aire, bossa d'aire que recarrega.
+9. Quadern: s'obre amb N, pausa el joc i es tanca.
+10. Pis 5: el cable no es pot reparar abans del tap; tap, cable, sortida al llac, barca i epíleg del dic.
+11. «Torna a baixar» reinicia tot.

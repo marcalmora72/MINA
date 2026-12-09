@@ -625,7 +625,7 @@ function tryShoot(){
     return;
   }
   // creature
-  ent.hp--; sHit();
+  ent.hp--; sHit(); ent.stun=TUNING.stun.shotS;
   ent.g.traverse(function(o){ if(o.isMesh&&o.material.emissive){ o.material=o.material.clone(); o.material.emissive=new THREE.Color(0xff2222); o.material.emissiveIntensity=0.9; } });
   setTimeout(function(){ ent.g.traverse(function(o){ if(o.isMesh&&o.material.emissiveIntensity!==undefined&&o.material.emissive)o.material.emissiveIntensity=0.15; }); },90);
   burst(pt.x,pt.y,pt.z,0xbfe86b,7,3,0.35,6);
@@ -1069,7 +1069,7 @@ function doInteract(it){
     story('En Bernat','Cuques de llum','El pot s\'obre i una nuvolada de cuques de llum m\'envolta, ballant. La seva llum verdosa em seguirà per tota la mina.',5);
   }
   else if(it.act==='zip'){
-    G.anim={type:'zip',t:0,dur:1.7,x0:G.px,z0:G.pz,x1:zip.x,z1:zip.z1};
+    var zp=it.zp||zip; G.anim={type:'zip',t:0,dur:TUNING.zip.dur*(G.upg&&G.upg.hook?TUNING.zip.hookFactor:1),x0:G.px,z0:G.pz,x1:zp.x,z1:zp.z1,zp:zp};
     beep(500,900,0.3,'sine',0.08);
   }
   else if(it.act==='climbUp'){
@@ -1183,8 +1183,9 @@ function updateAnim(dt){
   var a=G.anim; if(!a)return;
   a.t+=dt; var k=Math.min(1,a.t/a.dur), e=k*k*(3-2*k);
   if(a.type==='zip'){
-    G.px=a.x0+(zip.x-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e;
-    var cy=zip.y0+(zip.y1-zip.y0)*e;
+    var zq=a.zp||zip;
+    G.px=a.x0+(zq.x-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e;
+    var cy=zq.y0+(zq.y1-zq.y0)*e;
     G.py=cy-1.35;
     if(Math.random()<dt*20)burst(G.px,G.py+1.6,G.pz,0xd8d2c2,1,0.8,0.2,0);
     if(k>=1){ G.py=groundY(G.px,G.pz); G.anim=null; addScore(30); }
@@ -1215,7 +1216,7 @@ function updateWorld(dt){
   if(G.hunger<25&&!G.warnH){ G.warnH=true; story('En Bernat','Tinc gana…','Les forces em fallen. Una llauna dels antics torns em tornaria la vida.',4.5); }
   if(G.thirst<=0||G.hunger<=0){ G.health-=dt*1.6; if(G.health<=0){ G.health=0; updateHUD(); endGame(false); return; } }
   /* oxygen */
-  if(G.diving){ G.oxygen=Math.max(0,G.oxygen-dt*8.5);
+  if(G.diving){ G.oxygen=Math.max(0,G.oxygen-dt*oxygenDrain());
     if(G.oxygen<=0){ G.diving=false; hurtPlayer(6); story('En Bernat','Sense aire!','Els pulmons em cremen: he hagut de pujar d\'un cop. Sota l\'aigua, cal vigilar l\'oxigen.',4); }
     if(Math.random()<dt*8)burst(G.px,G.py+1.5,G.pz,0xcfeaff,1,0.7,0.4,-1.5);
   } else G.oxygen=Math.min(100,G.oxygen+dt*30);
@@ -1228,6 +1229,9 @@ function updateWorld(dt){
   /* enemies */
   for(var i=enemies.length-1;i>=0;i--){ var e=enemies[i];
     e.flap+=dt*10; if(e.atkCd>0)e.atkCd-=dt;
+    /* No letal: les criatures espantades fugen i les atordides queden quietes */
+    if(e.flee>0){ fleeStep(e,i,dt); continue; }
+    if(e.stun>0){ stunStep(e,dt); continue; }
     var dx=G.px-e.x, dz=G.pz-e.z, d=Math.hypot(dx,dz);
     if(d<26&&d>0.01){
       var sp=e.speed*(d>1.15?1:0);

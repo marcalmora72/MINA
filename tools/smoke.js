@@ -1,0 +1,19 @@
+// Prova de fum: arrenca el joc headless, comença la partida i comprova que no hi ha errors.
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  await p.goto('file:///home/claude/mina/dist/mina-buferrera.html?proves');
+  await p.waitForTimeout(2500);
+  await p.screenshot({ path: '/home/claude/mina/shot_intro.png' });
+  await p.click('#btnStart');
+  await p.waitForTimeout(1500);
+  await p.keyboard.down('KeyW'); await p.waitForTimeout(2500); await p.keyboard.up('KeyW');
+  const st = await p.evaluate(() => ({ mode: __mina.G.mode, pz: __mina.G.pz, err: document.getElementById('err').textContent }));
+  await p.screenshot({ path: '/home/claude/mina/shot_play.png' });
+  console.log(JSON.stringify(st), errs);
+  await b.close();
+})();
