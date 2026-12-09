@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Les Mines de Buferrera — Els 5 pisos</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0806;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#f3e9d2}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  button{min-height:44px;min-width:44px;font-family:inherit;cursor:pointer;user-select:none;touch-action:none}
+  .plate{background:rgba(16,11,7,.84);border:1px solid rgba(255,190,90,.35);border-radius:10px}
+  #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
+  #hudTop{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .hudBox{padding:7px 11px;font-size:14px;line-height:1.35}
+  .hudBox b{color:#ffd98a;font-variant-numeric:tabular-nums}
+  #healthWrap{width:170px;max-width:40vw;height:12px;background:#2a1c10;border:1px solid rgba(255,190,90,.4);border-radius:6px;overflow:hidden;margin-top:4px}
+  #healthBar{height:100%;width:100%;background:linear-gradient(90deg,#e2543e,#f2a03d);transition:width .25s}
+  #levelName{color:#ffd98a;font-weight:700;letter-spacing:.03em;font-size:13px;text-transform:uppercase}
+  .pipOn{color:#ffe27a;text-shadow:0 0 8px #ffbf3f}
+  .pipOff{color:#5a4630}
+  #crosshair{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:26px;height:26px;opacity:.9}
+  #crosshair:before,#crosshair:after{content:"";position:absolute;background:#ffe9b0;box-shadow:0 0 4px #000}
+  #crosshair:before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+  #crosshair:after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+  #crossDot{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#ff5d43;z-index:2}
+  #story{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(560px,92vw);padding:10px 14px;display:none}
+  #story h3{margin:0 0 3px;font-size:15px;color:#ffd98a}
+  #story p{margin:0;font-size:14px;line-height:1.45}
+  #story .who{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#9fd8ff;margin-bottom:2px}
+  #objective{position:absolute;left:50%;bottom:calc(122px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));transform:translateX(-50%);padding:7px 14px;font-size:14px;display:none;text-align:center;max-width:94vw}
+  #objective b{color:#ffe27a}
+  #repairWrap{display:none;width:min(300px,70vw);height:10px;background:#2a1c10;border:1px solid rgba(255,190,90,.5);border-radius:5px;margin:6px auto 0;overflow:hidden}
+  #repairBar{height:100%;width:0%;background:#ffd23f}
+  #depth{position:absolute;right:10px;top:calc(120px + env(safe-area-inset-top,0px));padding:5px 10px;font-size:12.5px;color:#9fd8ff}
+  #dmg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(200,30,10,.55) 100%);opacity:0;transition:opacity .12s;z-index:5}
+  #controls{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));pointer-events:none;z-index:6}
+  .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;pointer-events:auto}
+  .pad button,.actBtn{background:rgba(30,20,12,.87);border:1px solid rgba(255,190,90,.45);color:#ffe9b0;border-radius:12px;font-size:19px;font-weight:700}
+  .pad button:active,.actBtn:active{background:rgba(120,80,25,.92)}
+  .acts{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  .actBtn{border-radius:50%;width:72px;height:72px;font-size:12.5px;line-height:1.15;padding:6px}
+  #btnShoot{width:88px;height:88px;background:rgba(120,35,18,.9);border-color:rgba(255,140,90,.7);font-size:15px}
+  #btnRepair{background:rgba(24,80,60,.92);border-color:rgba(110,255,190,.6);display:none}
+  .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,3,2,.55);z-index:10}
+  .card{width:min(640px,94vw);max-height:92vh;overflow:auto;padding:22px 24px;border-radius:14px;background:linear-gradient(180deg,rgba(26,18,11,.97),rgba(14,10,7,.97));border:1px solid rgba(255,190,90,.4);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+  .card h1{margin:0 0 6px;font-size:clamp(24px,5.4vw,36px);color:#ffd98a}
+  .card h2{margin:0 0 8px;font-size:clamp(20px,4.6vw,28px);color:#ffd98a}
+  .card .sub{color:#9fd8ff;font-size:13px;text-transform:uppercase;letter-spacing:.16em;margin-bottom:10px}
+  .card p{font-size:15px;line-height:1.55;margin:0 0 10px;color:#efe3c8}
+  .card p b{color:#ffd98a}
+  .keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13.5px;color:#d8c9a6;margin:12px 0}
+  .keys span b{color:#ffe9b0}
+  .bigBtn{display:block;width:100%;margin-top:14px;padding:14px;font-size:18px;font-weight:800;letter-spacing:.04em;color:#23160a;background:linear-gradient(180deg,#ffd23f,#f09a2e);border:none;border-radius:12px;box-shadow:0 6px 18px rgba(240,154,46,.35)}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:10px 0}
+  .stats b{color:#ffd98a;font-size:20px;display:block}
+  #endScreen{display:none}
+  #err{position:fixed;left:8px;bottom:8px;z-index:99;color:#ff9a8a;font-size:12px;max-width:90vw;display:none;white-space:pre-wrap}
+  @media (max-width:560px){.keys{grid-template-columns:1fr}.pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px}
+    .actBtn{width:58px;height:58px;font-size:11px}
+    #btnShoot{width:70px;height:70px;font-size:13px}
+    .acts{flex-wrap:wrap;justify-content:flex-end;max-width:48vw;gap:6px}
+    #story{top:calc(138px + env(safe-area-inset-top,0px))}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dmg"></div>
+
+<div id="hud">
+  <div id="hudTop">
+    <div class="hudBox plate">
+      <div id="levelName">Pis 1 · La galeria de la boca</div>
+      <div>Cables d'aquest pis <span id="cablePips"></span> <b id="cableCount">0/2</b></div>
+      <div id="healthWrap"><div id="healthBar"></div></div>
+    </div>
+    <div class="hudBox plate" style="text-align:right">
+      <div>Punts <b id="score">0</b></div>
+      <div>💎 <b id="treasures">0/8</b> · ✨ <b id="kills">0</b> criatures</div>
+    </div>
+  </div>
+  <div id="depth" class="plate">Profunditat · Pis 1 de 5</div>
+  <div id="crosshair"></div><div id="crossDot"></div>
+  <div id="story" class="plate"><div class="who" id="storyWho">Ràdio · Marta, a la superfície</div><h3 id="storyTitle"></h3><p id="storyText"></p></div>
+  <div id="objective" class="plate"><span id="objectiveText"></span><div id="repairWrap"><div id="repairBar"></div></div></div>
+</div>
+
+<div id="controls">
+  <div class="pad">
+    <span></span><button id="btnUp" aria-label="Endavant">▲</button><span></span>
+    <button id="btnLeft" aria-label="Girar a l'esquerra">◀</button><button id="btnDown" aria-label="Enrere">▼</button><button id="btnRight" aria-label="Girar a la dreta">▶</button>
+  </div>
+  <div class="acts">
+    <button class="actBtn" id="btnRepair">REPARA</button>
+    <button class="actBtn" id="btnJump">SALT</button>
+    <button class="actBtn" id="btnShoot">DISPARA</button>
+  </div>
+</div>
+
+<div class="screen" id="introScreen">
+  <div class="card">
+    <div class="sub">Mines de Buferrera · Llacs de Covadonga · 23:40 · El transformador, negat</div>
+    <h1>Cinc pisos cap avall</h1>
+    <p>Aquesta nit, el <b>transformador principal</b> de les <b>Mines de Buferrera</b>, les velles galeries de ferro i manganès que s'obren a la muntanya sobre els <b>Llacs de Covadonga</b> —l'Enol i l'Ercina—, s'ha <b>inundat d'aigua</b>: ha saltat la llum de tota la mina i els equips han hagut de sortir a les fosques. Ningú no sap d'on ve tanta aigua: potser es filtra dels llacs, potser ve de més avall…</p>
+    <p>En <b>Bernat</b>, el miner més veterà, baixa sol al primer pis per mirar el quadre elèctric… i el que hi descobreix li glaça la sang: l'aigua no ve de la pluja. Ve de <b>baix de tot</b>. Algú —o alguna cosa— ha mogut <b>el tap</b> del fons de la mina, i l'aigua ho està negant tot, pis a pis.</p>
+    <p>Per arribar-hi, en Bernat haurà de <b>baixar 5 pisos</b>, i a cada pis <b>reparar els cables trencats</b> per tornar la llum a aquell nivell: sense llum no s'obre la porta del pis següent, i a les fosques la mina és plena de <b>criatures estranyes</b>, roques que cauen, cristalls que exploten, <b>trinxeres, forats i trampes</b>. Pel camí, qui sap, potser encara troba les <b>gemmes</b> que els antics miners van deixar amagades.</p>
+    <p>El joc comença a <b>l'entrada real de Buferrera</b>, als Llacs de Covadonga: l'aparcament, el centre de visitants Pedro Pidal, el mirador del Príncipe, el túnel d'entrada per les vies (uns 20 m), la zona de la mina a cel obert amb les vagonetes antigues i els llacs Ercina i Enol al costat. A partir d'aquí la història inventa la baixada: <b>cada pis reprodueix sota terra la mateixa ruta circular real</b> —aparcament, Pedro Pidal, Príncipe, túnel, zona de la mina, Ercina, mirador d'Entrellacs, Enol i tornada—, convertida en galeries i túnels, fins al transformador inundat del pis 5. I tot acabarà, com ha de ser, <b>al llac</b>.</p>
+    <p><b>La missió:</b> repara els cables de cada pis, baixa fins al cinquè, troba <b>el tap</b>, treu-lo per buidar l'aigua i torna la llum a tota la mina. Es dispara contra criatures, roques, cristalls i barricades. <b>Contra persones, mai.</b></p>
+    <div class="keys">
+      <span><b>W/S</b> endavant/enrere · <b>A/D</b> de costat</span><span><b>◀ ▶ / arrossegar</b> girar la vista</span>
+      <span><b>Clic / DISPARA</b> disparar</span><span><b>Espai / SALT</b> saltar</span>
+      <span><b>E mantingut / REPARA</b> reparar i obrir el tap</span><span></span>
+    </div>
+    <button class="bigBtn" id="btnStart">BAIXA AL PIS 1 ⛏</button>
+  </div>
+</div>
+
+<div class="screen" id="endScreen">
+  <div class="card">
+    <div class="sub" id="endSub">Les Mines de Buferrera · Llacs de Covadonga</div>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="stats">
+      <div>Punts<b id="endScore">0</b></div>
+      <div>Cables reparats<b id="endCables">0/9</b></div>
+      <div>Criatures<b id="endKills">0</b></div>
+      <div>Tresors<b id="endTreasures">0/8</b></div>
+    </div>
+    <button class="bigBtn" id="btnAgain">TORNA A BAIXAR</button>
+  </div>
+</div>
+
+<div id="err"></div>
+
+<script src="data:application/javascript;base64,/*VENDOR*/"></script>
+<script>
+(function(){
+"use strict";
+/*GAME*/
+})();
+</script>
+</body>
+</html>
