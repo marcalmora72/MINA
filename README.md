@@ -8,8 +8,10 @@ Un navegador modern amb WebGL (Chrome, Edge, Firefox o Safari). Funciona a l'ord
 ## Execució
 Obre `dist/mina-buferrera.html` (o la còpia `Mina de Buferrera - joc.html` a la carpeta del projecte). No cal instal·lar res.
 
+També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repositori és una còpia del joc compilat.
+
 ## Compilació
-`node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina-buferrera.html`.
+`node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina-buferrera.html`. Després de compilar, copia'l a `index.html` (arrel) perquè la versió en línia quedi al dia.
 
 ## Controls
 | Acció | Teclat | Pantalla tàctil |
