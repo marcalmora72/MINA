@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const src = p => path.join(root, 'src', p);
 let html = fs.readFileSync(src('index.html'), 'utf8');
-const vendor = fs.readFileSync(src('vendor/three.bundle.js')).toString('base64');
+// Three.js va inline com a text: la CSP dels artifacts bloqueja scripts amb src="data:"
+const vendor = fs.readFileSync(src('vendor/three.bundle.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
 const gameDir = src('game');
 const parts = fs.readdirSync(gameDir).filter(f => f.endsWith('.js')).sort()
   .map(f => `/* ===== ${f} ===== */\n` + fs.readFileSync(path.join(gameDir, f), 'utf8'));
