@@ -29,9 +29,24 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('Pis 1 sense criatures', s.n === 0, s);
 
   // Porta tancada bloqueja i informa
-  await E(() => __mina.setPos(0, -35)); await p.keyboard.down('KeyW'); await wait(1500); await p.keyboard.up('KeyW');
+  await E(() => __mina.setPos(0, -35)); await p.keyboard.down('KeyW'); await until(() => __mina.G.gateToastT > 0, 8000); await p.keyboard.up('KeyW');
   s = await E(() => ({ pz: __mina.G.pz, story: document.getElementById('storyTitle').textContent }));
   ok('La porta del pis 1 tanca el pas mentre falten cables', s.pz > -38, s);
+  s = await E(() => document.getElementById('toast').innerText);
+  ok('La porta tancada explica que cal reparar els cables (avís en topar-hi)', /Porta tancada/.test(s) && /cable/.test(s), s);
+
+  // Mira mòbil: el punt de mira segueix el ratolí i les 3 dianes (terra, mig, sostre) s'encerten
+  await E(() => { __mina.setPos(-1.5, -2); __mina.G.yaw = 0; }); await wait(2000);
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = await E(i => { const v = __mina.ext.practiceTargets[i].g.position.clone().project(__mina.ext.camera); return [v.x, v.y]; }, i);
+    await p.mouse.move((x + 1) / 2 * 1280, (1 - y) / 2 * 720); await wait(300); await p.mouse.down(); await p.mouse.up();
+    await until(i => __mina.ext.practiceTargets[i].hit, 3000, i);
+  }
+  s = await E(() => ({ hits: __mina.ext.practiceTargets.map(t => t.hit), top: document.getElementById('crosshair').style.top }));
+  ok('Mira amunt i avall: encerta les dianes de terra, mig i sostre', s.hits.every(Boolean), s);
+  s = await E(() => document.getElementById('tuto').innerText);
+  ok('Tutorial del pis 1 visible amb les tecles', /Com es juga/i.test(s) && /Encerta les 3 dianes/.test(s), s.slice(0, 80));
+  await E(() => { __mina.setPos(0, -35); __mina.G.yaw = 0; }); await wait(600);
 
   // 3. Cuques de llum llançables
   s = await E(() => { const a = __mina.G.llum; __mina.ext.throwLight(); return { abans: a, despres: __mina.G.llum, vols: __mina.ext.flyLights.length }; });

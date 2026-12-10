@@ -18,6 +18,8 @@ També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repos
 |---|---|---|
 | Moure's | W/S endavant i enrere, A/D de costat | Fletxes ▲▼ |
 | Girar la vista | Fletxes ◀ ▶ o arrossegar | ◀ ▶ o arrossegar |
+| Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
+| Ajuda de tecles | H | ❔ Tecles |
 | Disparar (barricades, roques, cristalls; atordeix criatures) | Clic o F | DISPARA |
 | Tret sònic (espanta criatures, detona cristalls) | C | SÒNIC |
 | Llançar cuques de llum | Q | LLUM |

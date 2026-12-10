@@ -12,6 +12,8 @@ var TUNING={
   fugida:{ velocitat:7, durada:2.4 },
   /* Tirolines: durada del trajecte i factor amb el ganxo millorat (pis 2) */
   zip:{ dur:1.7, hookFactor:0.5 },
+  /* Punt de mira mòbil: límits (pantalla -1..1), sensibilitat tàctil i ajuda a la punteria */
+  mira:{ inicialY:0.08, minY:-0.85, maxY:0.75, maxX:0.85, tactil:0.004, ajuda:0.09 },
   /* Millora del pis 1: bateria del focus del casc */
   focus:{ base:{intensitat:2.4,distancia:46,angle:0.66}, millorat:{intensitat:3.8,distancia:66,angle:0.78} }
 };

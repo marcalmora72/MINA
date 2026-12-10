@@ -1,10 +1,12 @@
 # PROGRÉS
-**Última sessió:** 2026-12-09
+**Última sessió:** 2026-12-10
 
-**Què funciona:** el joc complet de l'aparcament al llac, amb les 5 millores del dossier. Recorregut automàtic: 26/26 proves superades.
+**Què funciona:** el joc complet de l'aparcament al llac, amb les 5 millores del dossier i la tanda 2 (mira amunt/avall, portes que expliquen per què no s'obren, tutorial del pis 1, personatges amb més detall). Recorregut automàtic: 29/29. Publicat a https://marcalmora72.github.io/mina/.
 
-**A mig fer / no verificat:** partida humana completa (sensació de control, ritme del busseig i de les tirolines, rendiment al mòbil).
+**A mig fer / no verificat:** partida humana (sensació de la mira amb ratolí i amb el dit, ritme), rendiment real al mòbil.
 
-**Assets provisionals:** tot és geometria i so generats per codi; no hi ha assets externs.
+**Assets provisionals:** tot és geometria i so per codi. Els models dels personatges (`20_tanda2.js`) són provisionals fins que arribi l'art fet amb Pollo.
 
-**Pròxim pas exacte:** que l'usuari jugui de dalt a baix seguint el pla de validació del dossier (entrada, pis 1, pisos 2-5, final) i apunti què no s'entén.
+**Pendent de decidir (nova directriu 2026-12-10):** el joc ha de ser per a mòbil en vertical, amb algun nivell en horitzontal. Cal definir quins nivells i adaptar càmera i HUD.
+
+**Pròxim pas exacte:** que l'usuari jugui el pis 1 al mòbil i digui si la mira i el tutorial s'entenen.

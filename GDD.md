@@ -30,4 +30,6 @@ Formes simples (low-poly de blocs), llum càlida de mina, so sintetitzat. Per de
 
 ## Decisions aprovades
 - 2026-12-09 · Dossier del projecte (usuari): estructura de 5 pisos, regla no letal, final al llac, ajustos de dificultat del prototip.
+- 2026-12-10 · Usuari: la mira ha de moure's amunt i avall; les portes han d'explicar què falta; tutorial de tecles al pis 1; personatges més treballats (l'art definitiu, amb Pollo).
+- 2026-12-10 · Usuari: joc per a mòbil en vertical, amb algun nivell en horitzontal (per concretar).
 - 2026-12-09 · Les 5 millores del dossier implementades tal com les descriu el dossier (pendents de validació de l'usuari).

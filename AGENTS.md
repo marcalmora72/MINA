@@ -11,6 +11,7 @@
 - `src/game/00_prototip.js`: el joc base (escenari, 5 pisos, cables, portes, trampes, final al llac).
 - `src/game/01_tuning.js`: **valors ajustables** de les millores (`TUNING`).
 - `src/game/10_millores.js`: les 5 millores del dossier, enganxades al codi base amb embolcalls.
+- `src/game/20_tanda2.js`: tanda 2 (2026-12-10): mira mòbil, rètols i avisos a les portes, tutorial del pis 1, models nous d'en Bernat i les criatures. **L'art dels personatges és provisional** (el definitiu es farà amb Pollo): per canviar-lo, substitueix `rebuildBernat()` i les funcions `makeSpider/makeBat/makeBeetle/makeLizard` d'aquest mòdul, mantenint `legL`, `legR`, `BERNAT.armL/armR/head/tool` i els camps de cada criatura (`wl`, `wr`, `legs`, `tail`).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -19,7 +20,7 @@
 `node tools/build.js` i obrir `dist/mina-buferrera.html`.
 
 ## Com provar-lo
-- `node tools/recorregut.js`: recorregut sencer automàtic (26 comprovacions), headless amb Chrome i Playwright.
+- `node tools/recorregut.js`: recorregut sencer automàtic (29 comprovacions), headless amb Chrome i Playwright.
 - `node tools/captures.js`: captures d'escriptori i mòbil per revisar l'aspecte.
 - Headless va a uns 9-10 FPS (render per programari): les proves esperen condicions, no temps fixos.
 
@@ -27,7 +28,7 @@
 Identificadors en anglès, comentaris i textos en català. Commits petits en català.
 
 ## Repositori
-No hi ha remot. L'historial es desa com a `git bundle` a la carpeta del projecte (`mina-buferrera.bundle`). Per recuperar-lo: `git clone mina-buferrera.bundle mina`.
+GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/mina/. Després de compilar, copia `dist/mina-buferrera.html` a `index.html`. Còpia de seguretat: `mina-buferrera.bundle` a la carpeta del projecte.
 
 ## Proves bàsiques (han de funcionar sempre)
 1. Entrada fluida des de l'aparcament fins a la boca, sense bloquejos.
@@ -41,3 +42,6 @@ No hi ha remot. L'historial es desa com a `git bundle` a la carpeta del projecte
 9. Quadern: s'obre amb N, pausa el joc i es tanca.
 10. Pis 5: el cable no es pot reparar abans del tap; tap, cable, sortida al llac, barca i epíleg del dic.
 11. «Torna a baixar» reinicia tot.
+12. La mira es mou amunt i avall (ratolí, R/V, roda, arrossegar) i el tret va on és la mira.
+13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
+14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.
