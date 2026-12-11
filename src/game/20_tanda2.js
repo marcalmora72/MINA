@@ -160,7 +160,7 @@ var TUTO=[
   {id:'repair', k:isTouch?'REPARA':'E mantingut',    t:'Repara un quadre de bombeta vermella'},
   {id:'book',   k:isTouch?'📓':'N',                  t:'Obre el quadern'}
 ];
-var tutoDone={}, tutoVisible=true, tutoClosed=false;
+var tutoDone={}, tutoVisible=true, tutoClosed=false, tutoFolded=true;
 (function buildTuto(){
   var css=document.createElement('style');
   css.textContent='#tuto{position:fixed;left:10px;top:calc(150px + env(safe-area-inset-top,0px));z-index:5;width:290px;padding:8px 10px;font-size:13px;pointer-events:auto;display:none}'+
@@ -176,7 +176,8 @@ var tutoDone={}, tutoVisible=true, tutoClosed=false;
   var d=document.createElement('div'); d.id='tuto'; d.className='plate'; document.body.appendChild(d);
   var b=document.createElement('button'); b.id='tutoBtn'; b.className='plate'; b.textContent='❔ Tecles (H)'; document.body.appendChild(b);
   b.addEventListener('click',function(e){ e.preventDefault(); toggleTuto(); });
-  d.addEventListener('click',function(e){ if(e.target.id==='tutoX')toggleTuto(); });
+  d.addEventListener('click',function(e){ if(e.target.id==='tutoX')toggleTuto();
+    else if(e.target.id==='tutoFold'||e.target.closest('#tutoHead')){ tutoFolded=!tutoFolded; renderTuto(); } });
   window.addEventListener('keydown',function(e){
     if(G.mode!=='playing')return;
     if(e.code==='KeyH')toggleTuto();
@@ -191,7 +192,8 @@ function renderTuto(){
   if(!tutoVisible)return;
   var n=practiceTargets.filter(function(x){return x.hit;}).length;
   var all=TUTO.every(function(s){return tutoDone[s.id];});
-  var h='<h4><span>'+(all?'✔ Ja saps jugar':'Com es juga · pis 1')+'</span><button id="tutoX" title="Amaga (H)">✕</button></h4>';
+  var h='<h4 id="tutoHead" style="cursor:pointer;margin:0"><span>❔ '+(all?'Ja saps jugar':'Com es juga')+'</span><span><button id="tutoFold" title="Plega/desplega">'+(tutoFolded?'▸ obre':'▾ plega')+'</button> <button id="tutoX" title="Amaga (H)">✕</button></span></h4>';
+  if(tutoFolded){ d.innerHTML=h; return; }
   var compact=window.innerWidth<=560, shown=0;
   TUTO.forEach(function(s){
     // Al mòbil només es veuen els 2 passos pendents següents

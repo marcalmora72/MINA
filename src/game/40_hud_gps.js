@@ -150,7 +150,12 @@
   function updateSigns(){
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
+      if(d>18){ s.shownAt=null; s.gone=false; }
+      if(d<11&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
+      var age=s.shownAt?elapsed-s.shownAt:0;
+      if(age>3)s.gone=true;
       var k=Math.max(0,Math.min(1,(16-d)/5));
+      if(s.gone)k=Math.max(0,1-(age-3)/0.5);
       var e=k*k*(3-2*k);
       s.grp.visible=e>0.02;
       s.grp.scale.setScalar(Math.max(0.001,e));
