@@ -15,6 +15,7 @@
 - `src/game/30_estetica.js`: proves d'estètica amb `?estetica=calida|llac|contrast` (llum, boira, tints, pols, vinyeta); sense paràmetre no canvia res.
 - `src/game/35_organic.js`: gràfics orgànics (roques, estalactites, còdols, pins) amb InstancedMesh; només visual.
 - `src/game/40_hud_gps.js`: HUD mínim amb barra de vida sempre visible, mapa GPS (toca'l per ampliar) i rètols que apareixen en acostar-s'hi.
+- `src/game/75_centre_mirador.js`: centre d'interpretació travessable amb botiga de records i mirador-balco amb vistes (v2.4).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -57,3 +58,4 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 22. Estètica segons la Bíblia d'Art (REFERENCIES.md): roca pissarra freda, focus àmbar, bioluminescència cian, Bernat amb casc groc i granota blau marí, portada LA MINA a l'inici, teulada vermella al centre d'interpretació, tanques/herba/marcs de fusta i vagonetes rovellades com a les fotos de referència.
 23. Lluminositat graduable amb el lliscador ☀️ Llum de la pastilla (50–210%, es guarda); per defecte més llum que abans, la foscor és ambient, no un obstacle.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.
+24. Centre d'interpretació: casa gran que es travessa entrant per una porta i sortint per l'altra, botiga de records dins. Mirador de la vall: balcó obert amb barana i vistes a la vall.

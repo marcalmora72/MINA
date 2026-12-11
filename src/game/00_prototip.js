@@ -1598,7 +1598,7 @@ function makeSign(text,x,y,z,big,rotY){
 /* ---- L'entrada real (z 6..66, superfície adaptada) ---- */
 (function entryZone(){
   box(11,0.4,106,MAT.floor,0,-0.2,59).castShadow=false;
-  wallSeg(5.3,0,112,6); wallSeg(-5.3,0,112,6);
+  wallSeg(5.3,0,112,6); wallSeg(-5.3,0,112,69.5); wallSeg(-5.3,0,61.5,6); /* obertura del mirador-balco */
   var skyMat=new THREE.MeshBasicMaterial({color:0x9db9d4});
   /* Cel just per sobre de les parets (5,8) i més ample que el passadís:
      abans flotava a 7,6 i es veien falques negres als costats */
@@ -1619,21 +1619,9 @@ function makeSign(text,x,y,z,big,rotY){
   box(0.85,0.55,1.7,carM,1.9,0.3,103.3);
   staticBlockers.push({x0:1.1,x1:4.6,z0:104.5,z1:98});
   makeSign('Aparcament d\'accés',-4.35,0,100,true);
-  // Centre d\'interpretació (building, east side)
-  var wallM=new THREE.MeshStandardMaterial({color:0xcfc4ae,roughness:0.85});
-  box(3.2,2.4,4.2,wallM,3.3,1.2,82);
-  var roof=box(2.7,2.7,4.5,new THREE.MeshStandardMaterial({color:0x7a4a30,roughness:0.8}),3.3,3.15,82);
-  roof.rotation.z=0.785; roof.scale.y=0.45;
-  box(0.12,1.6,0.95,MAT.woodDark,1.66,0.8,82);
-  var winM=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffca55,emissiveIntensity:0.9});
-  box(0.1,0.7,0.8,winM,1.66,1.6,80.6); box(0.1,0.7,0.8,winM,1.66,1.6,83.4);
-  staticBlockers.push({x0:1.5,x1:5.1,z0:84.3,z1:79.7});
-  makeSign('Centre d\'interpretació',0.9,0,82,true);
-  // Mirador de la vall (west platform + railing)
-  box(1.7,0.5,3.4,MAT.wood,-4.35,0.25,66);
-  box(0.08,0.08,3.4,MAT.woodDark,-3.6,1.05,66);
-  [64.5,66,67.5].forEach(function(rz){ box(0.07,0.6,0.07,MAT.woodDark,-3.6,0.75,rz); });
-  staticBlockers.push({x0:-5.3,x1:-3.9,z0:67.8,z1:64.2});
+  /* Centre d'interpretació (casa-botiga travessable) i mirador de la vall
+     (balcó amb vistes): es construeixen a 75_centre_mirador.js */
+  makeSign('Centre d\'interpretació',0.1,0,88.6,true);
   makeSign('Mirador de la vall',-3.3,0,64.4,true);
   // Túnel d'entrada: ~20 m of narrowed rock passage with the rails
   box(1.7,5.8,18,MAT.rock,-3.55,2.9,35).castShadow=false;

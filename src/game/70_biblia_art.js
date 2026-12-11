@@ -37,7 +37,8 @@
   box(3.6,0.05,104,gravel,0,0.025,59).castShadow=false;
   /* Tanques de fusta marró a banda i banda (fora del túnel) */
   [-4.55,4.55].forEach(function(x){
-    [[108,48],[24,8]].forEach(function(seg){
+    /* Sense tanca davant la casa-botiga (est z76-88) ni el mirador (oest z61-70) */
+    (x>0?[[108,88],[76,48],[24,8]]:[[108,70],[61,48],[24,8]]).forEach(function(seg){
       for(var z=seg[0];z>=seg[1];z-=4)box(0.12,1.05,0.12,fenceM,x,0.52,z);
       [0.55,0.95].forEach(function(y){
         box(0.07,0.09,seg[0]-seg[1],fenceM,x,y,(seg[0]+seg[1])/2).castShadow=false;
@@ -52,10 +53,7 @@
       st.position.set(w[0],0.95,z); st.rotation.set(z,z*2,0); scene.add(st);
     }
   });
-  /* Centre d\'interpretació: pedra i teulada de teula vermella */
-  box(3.35,2.45,4.35,stoneM,3.3,1.22,82);
-  var roof=box(3.1,3.1,4.7,tileM,3.3,3.2,82); roof.rotation.z=0.785; roof.scale.y=0.42;
-  box(0.14,1.7,1.0,MAT.woodDark,1.6,0.85,82);
+  /* El centre-botiga es construeix a 75_centre_mirador.js, sense volum massís aquí */
   /* Marcs de fusta del túnel d'entrada, com a les fotos */
   function timberFrame(z,y,w){
     box(0.34,5.2,0.34,MAT.woodDark,-w/2,y+2.6,z);
