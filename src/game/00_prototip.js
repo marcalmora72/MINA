@@ -1406,8 +1406,22 @@ function updateCamera(dt){
     return;
   }
   var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-  var want=new THREE.Vector3(G.px-fx*6.8,G.py+3.1,G.pz-fz*6.8);
+  /* La càmera s'acosta si la posició normal cau dins una paret o un edifici */
+  function camOK(x,z){
+    if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
+      var lim=(z>14&&z<36)?2.3:4.25;
+      if(Math.abs(x)>lim)return false;
+    }
+    return !blockedAt(x,z)&&!blockedAt(x+0.45,z)&&!blockedAt(x-0.45,z)&&!blockedAt(x,z+0.45)&&!blockedAt(x,z-0.45);
+  }
+  var camDist=2.6, dists=[6.8,5.6,4.4,3.4,2.6];
+  for(var di=0;di<dists.length;di++){ if(camOK(G.px-fx*dists[di],G.pz-fz*dists[di])){ camDist=dists[di]; break; } }
+  var want=new THREE.Vector3(G.px-fx*camDist,G.py+3.1,G.pz-fz*camDist);
   camPos.lerp(want,1-Math.exp(-dt*5.5));
+  if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
+    var camLim=(camPos.z>14&&camPos.z<36)?2.3:4.25;
+    camPos.x=Math.max(-camLim,Math.min(camLim,camPos.x));
+  }
   camera.position.copy(camPos);
   if(G.shake>0)camera.position.x+=(Math.random()-0.5)*G.shake*0.5, camera.position.y+=(Math.random()-0.5)*G.shake*0.4;
   camera.lookAt(G.px+fx*7,G.py+1.3,G.pz+fz*7);
@@ -1552,6 +1566,8 @@ function signTexture(text){
   var t=new THREE.CanvasTexture(c); signTexCache[text]=t; return t;
 }
 function makeSign(text,x,y,z,big,rotY){
+  /* Que la placa no quedi tallada per la paret del passadís principal */
+  if(!rotY&&Math.abs(x)>3&&Math.abs(x)<5.3){ var half=big?1.3:0.85; x=(x>0?1:-1)*Math.min(Math.abs(x),4.65-half); }
   var grp=new THREE.Group(); grp.position.set(x,y,z); if(rotY)grp.rotation.y=rotY; scene.add(grp);
   var post=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1.5,6),MAT.woodDark);
   post.position.y=0.75; post.castShadow=true; grp.add(post);
@@ -1565,8 +1581,10 @@ function makeSign(text,x,y,z,big,rotY){
   box(11,0.4,62,MAT.floor,0,-0.2,36).castShadow=false;
   wallSeg(5.3,0,66,6); wallSeg(-5.3,0,66,6);
   var skyMat=new THREE.MeshBasicMaterial({color:0x9db9d4});
-  var sky1=box(11,0.15,28,skyMat,0,7.6,52); sky1.castShadow=false;
-  var sky2=box(11,0.15,13,skyMat,0,7.6,9.5); sky2.castShadow=false;
+  /* Cel just per sobre de les parets (5,8) i més ample que el passadís:
+     abans flotava a 7,6 i es veien falques negres als costats */
+  var sky1=box(12.4,0.15,32,skyMat,0,5.95,50); sky1.castShadow=false;
+  var sky2=box(12.4,0.15,13,skyMat,0,5.95,9.5); sky2.castShadow=false;
   var dl=new THREE.PointLight(0xd6e6ff,1.55,80,1.2); dl.position.set(0,5,42); scene.add(dl);
   // Llum dins el túnel d'entrada i a la boca de la mina: que es vegi bé el camí
   var tl=new THREE.PointLight(0xffd9a0,1.25,42,1.2); tl.position.set(0,4.2,25); scene.add(tl);
@@ -1602,6 +1620,10 @@ function makeSign(text,x,y,z,big,rotY){
   box(1.7,5.8,18,MAT.rock,-3.55,2.9,25).castShadow=false;
   box(1.7,5.8,18,MAT.rock,3.55,2.9,25).castShadow=false;
   box(11,0.4,18,MAT.rock,0,5.8,25).castShadow=false;
+  /* Les parets del túnel també bloquegen: sense això en Bernat hi entrava
+     i la càmera quedava dins la roca, amb un pla marró tapant la vista */
+  staticBlockers.push({x0:2.55,x1:4.6,z0:34,z1:16});
+  staticBlockers.push({x0:-4.6,x1:-2.55,z0:34,z1:16});
   [34.6,15.4].forEach(function(az){
     box(0.35,5.4,0.35,MAT.wood,-2.6,2.7,az); box(0.35,5.4,0.35,MAT.wood,2.6,2.7,az);
     box(5.6,0.35,0.35,MAT.wood,0,5.25,az);
