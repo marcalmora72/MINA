@@ -9,4 +9,4 @@
 
 **Pendent de decidir (nova directriu 2026-12-10):** el joc ha de ser per a mòbil en vertical, amb algun nivell en horitzontal. Cal definir quins nivells i adaptar càmera i HUD.
 
-**Pròxim pas exacte:** que l'usuari jugui el pis 1 al mòbil i digui si la mira i el tutorial s'entenen.
+**Pròxim pas exacte:** que l'usuari provi les tres estètiques (`?estetica=calida`, `?estetica=llac`, `?estetica=contrast`), triï la que li agradi i la deixem com a definitiva; després, jugar el pis 1 al mòbil.

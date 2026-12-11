@@ -12,6 +12,7 @@
 - `src/game/01_tuning.js`: **valors ajustables** de les millores (`TUNING`).
 - `src/game/10_millores.js`: les 5 millores del dossier, enganxades al codi base amb embolcalls.
 - `src/game/20_tanda2.js`: tanda 2 (2026-12-10): mira mòbil, rètols i avisos a les portes, tutorial del pis 1, models nous d'en Bernat i les criatures. **L'art dels personatges és provisional** (el definitiu es farà amb Pollo): per canviar-lo, substitueix `rebuildBernat()` i les funcions `makeSpider/makeBat/makeBeetle/makeLizard` d'aquest mòdul, mantenint `legL`, `legR`, `BERNAT.armL/armR/head/tool` i els camps de cada criatura (`wl`, `wr`, `legs`, `tail`).
+- `src/game/30_estetica.js`: proves d'estètica amb `?estetica=calida|llac|contrast` (llum, boira, tints, pols, vinyeta); sense paràmetre no canvia res.
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
