@@ -30,7 +30,7 @@
    '#objective{bottom:calc(118px + env(safe-area-inset-bottom,0px));font-size:13px;padding:6px 12px;background:rgba(14,10,6,.82)}'+
    '#tuto{left:8px !important;top:auto !important;bottom:calc(128px + env(safe-area-inset-bottom,0px)) !important;width:min(235px,62vw) !important;font-size:11.5px !important;background:rgba(14,10,6,.72)}'+
    '#tutoBtn{left:8px !important;top:auto !important;bottom:calc(128px + env(safe-area-inset-bottom,0px)) !important;min-height:30px !important;background:rgba(14,10,6,.72)}'+
-   '#btnQuadern{top:auto !important;right:auto !important;left:8px;bottom:calc(170px + env(safe-area-inset-bottom,0px));min-width:40px;min-height:40px;padding:4px 8px !important;border-radius:12px;background:rgba(14,10,6,.72)}'+
+   '#btnQuadern{top:auto !important;right:auto !important;left:8px;bottom:calc(264px + env(safe-area-inset-bottom,0px));min-width:40px;min-height:40px;padding:4px 8px !important;border-radius:12px;background:rgba(14,10,6,.72)}'+
    '.pad{grid-template-columns:repeat(3,46px) !important;grid-template-rows:repeat(2,46px) !important;gap:5px !important}'+
    '.pad button{background:rgba(24,17,10,.78) !important;backdrop-filter:blur(3px)}'+
    '.acts{gap:7px !important;max-width:52vw;flex-wrap:wrap;justify-content:flex-end}'+
@@ -152,6 +152,7 @@
   function updateSigns(){
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
+      if(Math.abs(FY(G.pz)-(s.y||0))>4)d=999;
       if(d>18){ s.shownAt=null; s.gone=false; }
       if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;

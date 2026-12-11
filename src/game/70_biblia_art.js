@@ -36,7 +36,7 @@
   box(3.4,0.06,104,grass2,3.6,0.03,59).castShadow=false;
   box(3.6,0.05,104,gravel,0,0.025,59).castShadow=false;
   /* Tanques de fusta marró a banda i banda (fora del túnel) */
-  [-4.95,4.95].forEach(function(x){
+  [-4.55,4.55].forEach(function(x){
     [[108,48],[24,8]].forEach(function(seg){
       for(var z=seg[0];z>=seg[1];z-=4)box(0.12,1.05,0.12,fenceM,x,0.52,z);
       [0.55,0.95].forEach(function(y){
@@ -103,7 +103,7 @@
   var m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(), v=new THREE.Vector3(), sc=new THREE.Vector3();
   function place(inst,i){
     var z=4-Math.random()*208, side=Math.random()<0.5?-1:1;
-    var x=side*(4.35+Math.random()*0.45), y=FY(z)+0.35+Math.random()*2.6;
+    var x=side*(4.95+Math.random()*0.2), y=FY(z)+0.3+Math.random()*1.9;
     e.set(Math.random()*3,Math.random()*3,Math.random()*3); q.setFromEuler(e);
     var s=0.7+Math.random()*1.1; sc.set(s,s,s); v.set(x,y,z);
     m4.compose(v,q,sc); inst.setMatrixAt(i,m4);

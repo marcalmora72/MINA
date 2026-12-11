@@ -67,7 +67,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     g.fillStyle='rgba(90,180,230,.65)';
     g.fillRect(X(4.6),Y(2.5),6*s,7*s); g.fillRect(X(-10.6),Y(-7.5),6*s,7*s);
     g.fillStyle='#dff2ff'; g.font='bold '+Math.max(15,3*s)+'px sans-serif'; g.textAlign='center';
-    g.fillText('Llac Ercina',X(7.6),Y(-1)); g.fillText('Llac Enol',X(-7.6),Y(-11));
+    g.fillText('Llac Ercina',X(7.6),Y(4.2)); g.fillText('Llac Enol',X(-7.6),Y(-13.5));
     /* Parades de la ruta */
     var parades=[[100,'Aparcament'],[82,'Centre Pedro Pidal'],[64.4,'Mirador del Príncipe'],
       [46.2,"Túnel d'entrada"],[22,'Zona de la mina'],[6.8,'Baixada al Pis 1']];

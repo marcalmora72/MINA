@@ -599,7 +599,7 @@ function tryShoot(){
   var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
   var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
   if(hits.length) to.copy(hits[0].point);
-  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.09,0),
+  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
     new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
   pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
   tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
@@ -1575,8 +1575,10 @@ function signTexture(text){
   g.strokeStyle='#c9a86a'; g.lineWidth=6; g.strokeRect(8,8,496,112);
   g.fillStyle='#f3e9d2'; g.font='bold 44px Trebuchet MS, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
   var words=text.split(' '), lines=[], line='';
-  words.forEach(function(w){ if((line+' '+w).length>24){ lines.push(line); line=w; } else line=line?line+' '+w:w; });
+  words.forEach(function(w){ if((line+' '+w).length>19){ lines.push(line); line=w; } else line=line?line+' '+w:w; });
   lines.push(line);
+  var fs=44; g.font='bold '+fs+'px Trebuchet MS, sans-serif';
+  while(fs>20&&lines.some(function(l){return g.measureText(l).width>468;})){ fs-=2; g.font='bold '+fs+'px Trebuchet MS, sans-serif'; }
   lines.slice(0,2).forEach(function(l,i){ g.fillText(l,256,lines.length===1?64:42+i*44); });
   var t=new THREE.CanvasTexture(c); signTexCache[text]=t; return t;
 }
@@ -1589,7 +1591,7 @@ function makeSign(text,x,y,z,big,rotY){
   post.position.y=0.75; post.castShadow=true; grp.add(post);
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
   plate.position.y=big?1.75:1.55; grp.add(plate);
-  signGroups.push({grp:grp,x:x,z:z,text:text});
+  signGroups.push({grp:grp,x:x,y:y,z:z,text:text});
   return grp;
 }
 
@@ -1601,7 +1603,7 @@ function makeSign(text,x,y,z,big,rotY){
   /* Cel just per sobre de les parets (5,8) i més ample que el passadís:
      abans flotava a 7,6 i es veien falques negres als costats */
   var sky1=box(12.4,0.15,68,skyMat,0,5.95,78); sky1.castShadow=false;
-  var sky2=box(12.4,0.15,20,skyMat,0,5.95,16); sky2.castShadow=false;
+  var sky2=box(12.4,0.15,15,skyMat,0,5.95,18.5); sky2.castShadow=false;
   var dl=new THREE.PointLight(0xd6e6ff,1.55,80,1.2); dl.position.set(0,5,82); scene.add(dl);
   // Llum dins el túnel d'entrada i a la boca de la mina: que es vegi bé el camí
   var tl=new THREE.PointLight(0xffd9a0,1.25,42,1.2); tl.position.set(0,4.2,35); scene.add(tl);

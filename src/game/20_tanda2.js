@@ -238,10 +238,10 @@ var BERNAT={};
 (function rebuildBernat(){
   // Treu el model antic (es conserva el focus del casc i el seu objectiu)
   player.children.slice().forEach(function(o){ if(o!==headLamp&&o!==headLamp.target)player.remove(o); });
-  var suit=std(0x27355a), pants=std(0x2e3d55,{roughness:0.9}), skin=std(0xe0ac82,{roughness:0.6});
+  var suit=std(0x2f4a8a), pants=std(0x2e3d55,{roughness:0.9}), skin=std(0xe0ac82,{roughness:0.6});
   var vest=std(0x33477a,{roughness:0.6});
   var refl=std(0xe8eef2,{roughness:0.2,metalness:0.6,emissive:0x8899aa,emissiveIntensity:0.5});
-  var helmetM=std(0xf7b500,{roughness:0.3,metalness:0.15}), boot=std(0x3b2614,{roughness:0.9}), sole=std(0x161210);
+  var helmetM=std(0xffd23f,{roughness:0.3,metalness:0.15}), boot=std(0x3b2614,{roughness:0.9}), sole=std(0x161210);
   var glove=std(0x8a6a3c,{roughness:0.9}), belt=std(0x1d1a17,{roughness:0.6}), hair=std(0xcfcac2,{roughness:1});
   var dark=std(0x1a1512), cheek=std(0xd0906a), scarf=std(0xa3241c);
   // Cames (pivot al maluc)
