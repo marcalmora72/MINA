@@ -52,7 +52,7 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 18. La vagoneta no deixa pujar fins que els cables del pis 1 estan reparats, i ho diu clarament; reparar és acostar-s'hi, que surti el botó REPARA i mantenir-lo premut fins que la barra s'ompli (amb percentatge).
 13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
 19. Vida, set i gana canvien de color i parpellegen als mínims (≤30); el botó del quadern creix uns segons quan hi entra una descoberta.
-20. Veu interior d'en Bernat (llegeix rètols i història, guió a GUIO.md) amb botó 🔊/🔇, subtítols opcionals 💬, tecla M per silenciar tot, i sons de gruta (aire, gotes, cruixits).
+20. Veu interior d'en Bernat i ràdio de la Marta segons el guió nou de Marçal (GUIO.md): frases curtes, intro en dues càpsules, noms reals de Buferrera als rètols, pedra petita (no tret) i tret sònic que espanta; botó 🔊/🔇 silencia veu i sons de gruta alhora, subtítols opcionals 💬, sons de gruta (aire, gotes, cruixits).
 21. Mapa gran tocant el GPS o amb G: tota la mina pis a pis, zoom i arrossegar, marques 📌 que es posen/treuen tocant i es veuen també al GPS petit.
 22. Estètica segons la Bíblia d'Art (REFERENCIES.md): roca pissarra freda, focus àmbar, bioluminescència cian, Bernat amb casc groc i granota blau marí, portada LA MINA a l'inici, teulada vermella al centre Pedro Pidal, tanques/herba/marcs de fusta i vagonetes rovellades com a les fotos reals.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.

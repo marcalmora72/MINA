@@ -87,7 +87,7 @@ function hitPracticeTarget(){
   var n=practiceTargets.filter(function(x){return x.hit;}).length;
   toast('🎯 Diana '+t.nom+' encertada · '+n+'/3',2.2,1);
   if(n===3){ tutoMark('targets');
-    story('En Bernat','Bona punteria','Amunt, avall i al mig: ja sé apuntar. Amb la mira on vull, cap aranya s\'escaparà de la pedra… ni del sònic.',4.5); }
+    story('En Bernat','Bona punteria','Amunt, avall i al centre: la mira respon bé. Amb aquestes pedres ja puc trencar barricades i desviar roques.',4.5); }
 }
 var _tsT2=tryShoot;
 tryShoot=function(){
@@ -139,7 +139,7 @@ gateBlock=function(fz,tz,tx){
     toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten al pis '+fi.n+
       ' (quadres amb bombeta vermella, mantén <b>E</b> o REPARA).'+nearestCableHint(fi.n),4.5,1);
     if(G.gateStoryT<=0){ G.gateStoryT=25;
-      story('En Bernat','Aquesta porta no es mou','Les portes de la mina són elèctriques: sense llum al pis no s\'obren. Primer he de reparar els quadres de cables d\'aquest pis, els que tenen la bombeta vermella. Quan tots estiguin verds, la porta s\'obrirà sola.',6.5); }
+      story('En Bernat','Aquesta porta no es mou','Porta elèctrica sense corrent. Cal posar en verd tots els quadres del pis per obrir-la.',5); }
   }
   return blocked;
 };

@@ -35,9 +35,10 @@ var soOn=true;
     bSub.textContent='💬 Subtítols'; bSub.classList.toggle('off',!subOn);
     if(!subOn)document.getElementById('subtitols').style.display='none';
   }
-  bVeu.addEventListener('click',function(e){ e.stopPropagation(); veuOn=!veuOn;
+  bVeu.addEventListener('click',function(e){ e.stopPropagation(); veuOn=!veuOn; soOn=veuOn;
     localStorage.setItem('mina.veu',veuOn?'1':'0');
-    if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel(); pintaBotons(); });
+    if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
+    if(ambGain)ambGain.gain.value=soOn?0.5:0; pintaBotons(); });
   bSub.addEventListener('click',function(e){ e.stopPropagation(); subOn=!subOn;
     localStorage.setItem('mina.subtitols',subOn?'1':'0'); pintaBotons(); });
   window.addEventListener('keydown',function(e){

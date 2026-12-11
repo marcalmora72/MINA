@@ -109,7 +109,7 @@ function throwLight(){
   flyLights.push(f);
   beep(1100,1700,0.18,'sine',0.06);
   if(!G.lightHint){ G.lightHint=true;
-    story('En Bernat','Cuques de llum','Les cuques volen fins on les llanço i s\'hi queden una estona, brillant. Així puc mirar dins un forat, veure si el sostre està esquerdat o trobar un cristall abans de saltar-hi.',5.5); }
+    story('En Bernat','Cuques de llum','No es veu el fons del forat. Llançaré una cuca de llum abans de creuar pels taulons.',5); }
 }
 function removeFly(f){ if(!f)return; dyn.remove(f.g); f.pts.geometry.dispose(); f.slot.light.intensity=0; f.slot.busy=false; }
 function updateFlyLights(dt){
@@ -285,13 +285,13 @@ var zip2={x:-3.4,z0:-133.5,z1:-148.6,y0:FY(-133.5)+3.6,y1:FY(-148.6)+2.1};
 })();
 var UPGRADES=[
   {key:'lamp',floor:1,title:'Millora · Bateria del focus',
-   text:'Amb la xarxa del pis 1 en marxa, en Bernat recarrega el casc amb una bateria nova: el focus il·lumina més lluny i més ample.',
+   text:'Tot el pis il·luminat! I amb la xarxa estable puc recarregar el focus del casc: ara arriba molt més lluny.',
    apply:function(){ var m=TUNING.focus.millorat; headLamp.intensity=m.intensitat; headLamp.distance=m.distancia; headLamp.angle=m.angle; }},
   {key:'hook',floor:2,title:'Millora · Ganxo de tirolina',
-   text:'Al taller del pis 2 hi ha un ganxo amb politja de rodaments: les tirolines ara es creuen el doble de ràpid. Al pis 4 n\'hi ha una que passa per sobre de la galeria inundada.',
+   text:'Genial, l\'engranatge de la tirolina ara corre el doble. Més ràpid cap al pis 3.',
    apply:function(){}},
   {key:'visor',floor:3,title:'Millora · Visor subaquàtic',
-   text:'Dins la caixa d\'eines dels túnels hi ha unes ulleres de bus antigues però senceres: sota l\'aigua hi veuràs clar, les flors fluorescents brillaran més i l\'aire et durarà més.',
+   text:'He adaptat aquest visor subaquàtic al casc. Ara sota l\'aigua hi veig molt més clar.',
    apply:function(){}}
 ];
 function checkUpgrades(){
@@ -386,7 +386,7 @@ var _diM=doInteract;
 doInteract=function(it){
   _diM(it);
   if(it.act==='jar'){ G.llumMax=TUNING.llum.carreguesAmbPot; G.llum=G.llumMax;
-    story('En Bernat','Més cuques de llum','Amb el pot, ara en porto més: puc llançar-ne fins a '+G.llumMax+' alhora (Q o LLUM).',4.5); }
+    story('En Bernat','Més cuques de llum','Amb el pot, ara en porto més: puc llançar-ne fins a '+G.llumMax+' alhora amb el botó LLUM.',4.5); }
   if(it.act==='tap')addJournal('mapa','tap','El tap','La vàlvula vermella del fons. Girada: l\'aigua baixa pel desguàs.');
 };
 var _uwM=updateWorld;

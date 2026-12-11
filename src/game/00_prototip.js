@@ -532,15 +532,16 @@ function updateStory(dt){
 var BEATS={discover:false,f2:false,f3:false,f4:false,f5:false,tapHint:false};
 function checkBeats(){
   if(!BEATS.discover&&G.pz<-15){ BEATS.discover=true;
-    story('En Bernat · Pis 1','El quadre elèctric, negat','El quadre fumeja dins un bassal. L\'aigua no ve de la pluja: puja del fons. Si el tap de baix està mogut, hauré de baixar els 5 pisos per trobar-lo… i sense llum no hi arribaré. Primer: els cables d\'aquest pis.',7); }
+    story('En Bernat · Pis 1','El quadre elèctric, negat','El quadre fumeja dins un bassal. L\'aigua puja de baix… hauré de baixar els cinc pisos fins al tap.',6); }
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
-    story('Ràdio · Marta','Pis 2 · Les trinxeres','Bernat, aquí baix hi ha les trinxeres de l\'antiga explotació: són fondes, salta-les o busca els taulons. I vigila les aranyes de cova, que amb la foscor surten dels nius.',6); }
+    story('Ràdio · Marta','Pis 2 · Les trinxeres','Bernat, entres a les trinxeres antigues. Són fondes: busca els taulons o enganxa\'t a la tirolina.',5.5);
+    story('Ràdio · Marta','Fauna subterrània','Alerta amb les aranyes i els ratpenats: amb el tret sònic els espantaràs sense fer-los mal. Fugen i s\'amagen.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Pis 3 · Túnels amagats','Els plànols vells marquen dos túnels laterals que no surten als nous. Si hi ha cables allà dins, estaran darrere de taulons vells: trenca\'ls amb pedres per obrir pas.',6); }
+    story('Ràdio · Marta','Pis 3 · Túnels amagats','Els plànols antics marquen túnels amagats darrere els taulons vells. Obre pas amb pedres o amb dinamita.',5.5); }
   if(!BEATS.f4&&G.pz<-130){ BEATS.f4=true;
-    story('En Bernat · Pis 4','Aigua fins als turmells','Aquí l\'aigua ja cobreix el terra i amaga els forats. El transformador és un pis més avall… i el tap també. Gairebé hi sóc.',6); }
+    story('En Bernat · Pis 4','La galeria negada','Aigua fins als turmells i passos de tuneladora estrets. Sort de les cuques de llum.',5.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
-    story('En Bernat · Pis 5','La cambra del transformador','El transformador, mig negat, escup espurnes. I allà, a la paret: la vàlvula vermella. EL TAP. Si el giro, l\'aigua baixarà i podré reparar l\'últim cable sense perill.',7); }
+    story('En Bernat · Pis 5','La cambra del transformador','El transformador escup espurnes dins l\'aigua. I allà a la paret: la vàlvula vermella. El tap!',6); }
   /* Closed-gate hint: say why the door will not open and what is missing */
   gates.forEach(function(g){ if(g.open)return; var gk='gate'+g.z;
     if(!BEATS[gk]&&Math.abs(G.pz-g.z)<3.4&&Math.abs(G.px)<4.7){ BEATS[gk]=true;
@@ -1033,13 +1034,13 @@ function doInteract(it){
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
-    if(done<fc.length) story('Ràdio · Marta','Cable reparat','Bona feina, Bernat. Aquest tros de galeria ja té llum. Et falta '+(fc.length-done)+' cable en aquest pis.',4);
+    if(done<fc.length) story('En Bernat','Cable reparat','Aquest tram ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquest pis.',4);
     else {
       if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
-        story('Ràdio · Marta','Pis '+cp.floor+' il·luminat!','Tota la llum d\'aquest pis torna a funcionar i la porta del pis '+(cp.floor+1)+' s\'ha obert. Baixa, i vigila: cada pis és més fondo i més estrany.',5.5);
+        story('Ràdio · Marta','Pis '+cp.floor+' il·luminat!','Tota la llum d\'aquest pis torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
-        story('Les Mines de Buferrera','LA LLUM HA TORNAT','El transformador brunz, les làmpades dels 5 pisos s\'encenen una a una i, a la superfície, la Marta crida: «Bernat, ho has fet! La mina torna a brillar!»',7);
+        story('Les Mines de Buferrera','LA LLUM HA TORNAT','El transformador brunz i tots cinc pisos s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
         G.pendingWin=3.2;
       }
     }
@@ -1047,7 +1048,7 @@ function doInteract(it){
   }
   else if(it.act==='tap'){
     tapPoint.done=true; G.tapDone=true; sDrain(); addScore(150);
-    story('En Bernat','EL TAP ÉS FORA','La vàlvula gira, el tap surt d\'un cop i l\'aigua comença a baixar rugint pel desguàs. El transformador queda al descobert: ara sí, l\'últim cable.',6);
+    story('En Bernat','EL TAP ÉS FORA','Gira… i fora! L\'aigua baixa rugint pel desguàs. El transformador és lliure: ara l\'últim cable!',6);
   }
   else if(it.act==='light'){
     it.lp.done=true; it.lp.light.intensity=1.35; it.lp.lampMat.emissiveIntensity=1.8;
@@ -1086,7 +1087,7 @@ function doInteract(it){
   }
   else if(it.act==='cartLocked'){
     beep(180,120,0.18,'square',0.09);
-    story('En Bernat','La vagoneta, sense llum, no va enlloc','Primer he de reparar els cables del pis 1: són els quadres amb la bombeta vermella. M\'hi acosto, surt el botó REPARA i el mantinc premut fins que la barra s\'ompli. El GPS ⚡ em marca on són.',6);
+    story('En Bernat','La vagoneta, aturada','Sense electricitat no es mou. Cal buscar els quadres amb la llum vermella i mantenir premut el botó de reparar. El GPS ⚡ em marca on són.',6);
   }
   else if(it.act==='cart'){
     var target=(cart.at==='A')?cart.zB:cart.zA;
@@ -1114,7 +1115,7 @@ function collectPickups(){
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
       else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        story('En Bernat','Dinamita','Un cartutx de dinamita dels antics miners. Amb la tecla X o el botó DINAMITA el puc llançar: obrirà parets esquerdades… i farà molt de soroll.',5); }
+        story('En Bernat','Dinamita','Un cartutx de dinamita dels antics miners. Amb el botó DINAMITA el puc llançar: obrirà parets esquerdades… i farà molt de soroll.',5); }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
@@ -1220,12 +1221,12 @@ function updateWorld(dt){
   if(G.pendingWin>0){ G.pendingWin-=dt; if(G.pendingWin<=0){ endGame(true); return; } }
   /* survival */
   G.thirst=Math.max(0,G.thirst-dt*0.40); G.hunger=Math.max(0,G.hunger-dt*0.27);
-  if(G.thirst<25&&!G.warnT){ G.warnT=true; story('En Bernat','Tinc set…','La boca se m\'asseca. He de trobar aigua dolça aviat: sense beure no podré continuar.',4.5); }
-  if(G.hunger<25&&!G.warnH){ G.warnH=true; story('En Bernat','Tinc gana…','Les forces em fallen. Una llauna dels antics torns em tornaria la vida.',4.5); }
+  if(G.thirst<25&&!G.warnT){ G.warnT=true; story('En Bernat','Tinc set…','Tinc la boca seca… necessito aigua dolça aviat.',4); }
+  if(G.hunger<25&&!G.warnH){ G.warnH=true; story('En Bernat','Tinc gana…','Em fallen les forces… una llauna em vindria de primera.',4); }
   if(G.thirst<=0||G.hunger<=0){ G.health-=dt*1.6; if(G.health<=0){ G.health=0; updateHUD(); endGame(false); return; } }
   /* oxygen */
   if(G.diving){ G.oxygen=Math.max(0,G.oxygen-dt*oxygenDrain());
-    if(G.oxygen<=0){ G.diving=false; hurtPlayer(6); story('En Bernat','Sense aire!','Els pulmons em cremen: he hagut de pujar d\'un cop. Sota l\'aigua, cal vigilar l\'oxigen.',4); }
+    if(G.oxygen<=0){ G.diving=false; hurtPlayer(6); story('En Bernat','Sense aire!','Em quedo sense aire! Necessito pujar o trobar una bossa d\'aire ara mateix!',4); }
     if(Math.random()<dt*8)burst(G.px,G.py+1.5,G.pz,0xcfeaff,1,0.7,0.4,-1.5);
   } else G.oxygen=Math.min(100,G.oxygen+dt*30);
   diveOverlay.style.opacity=G.diving?0.9:(inPool(G.px,G.pz)?0.35:0);
@@ -1450,8 +1451,9 @@ function startGame(){
   document.getElementById('controls').style.display='flex';
   G.mode='playing';
   camPos.set(G.px,G.py+3.1,G.pz+7);
-  story('Ràdio · Marta','L\'entrada real de Buferrera','Et segueixo per ràdio des del centre de visitants. Ara ets a l\'aparcament: segueix la ruta real —Pedro Pidal, el mirador del Príncipe, el túnel de les vies, la zona de la mina i els llacs— i al final del recorregut comença la baixada al pis 1. Allà: 2 cables per reparar. I recorda: beu i menja pel camí, que la mina és llarga.',8);
-  story('En Bernat','La missió','5 pisos cap avall. A cada pis, els cables. Al fons, el tap. I la llum, a la tornada de cada reparació.',6);
+  story('Ràdio · Marta','El transformador, negat','Bernat, et segueixo per ràdio. El transformador s\'ha negat i tota la mina és a les fosques.',5);
+  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —Pedro Pidal, el mirador del Príncipe i el túnel de les vies— trobaràs la boca de la mina. Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
+  story('En Bernat','La missió','Cinc pisos cap avall. A cada pis, arreglar els cables; al fons, trobar el tap.',5);
   updateHUD();
 }
 function endGame(win){
@@ -1769,7 +1771,7 @@ doInteract=function(it){
       G.px=120; G.pz=-173; G.py=0; G.yaw=0; G.vy=0; G.diving=false;
       camPos.set(120,3.4,-165);
       G.finaleStage=2;
-      story('En Bernat','AIRE! EL LLAC!','En Bernat emergeix del conducte a l\'aigua freda del llac, sota el cel obert dels Picos de Europa. I allà, a pocs metres: una barca de rescat que patrullava la riba. Cap a la barca!',8);
+      story('En Bernat','AIRE! EL LLAC!','El conducte surt directe al llac! Allà hi ha la barca de rescat… i quan aixequem el dic de contenció, la mina quedarà protegida per sempre.',7);
       fadeEl.style.opacity='0';
     },750);
     return;
