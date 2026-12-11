@@ -14,8 +14,8 @@
   var rockGeoO=new THREE.DodecahedronGeometry(1,0);
   var nRocks=850, rocks=new THREE.InstancedMesh(rockGeoO,MAT.rock,nRocks);
   for(var i=0;i<nRocks;i++){
-    var z=rand(-208,64), side=Math.random()<0.5?-1:1;
-    var tunnel=(z>14&&z<36);
+    var z=rand(-208,110), side=Math.random()<0.5?-1:1;
+    var tunnel=(z>24&&z<46);
     var x=side*(tunnel?rand(2.7,3.2):rand(4.35,5.15));
     dummy.position.set(x,floorY(z)+rand(0.1,5.2),z);
     dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
@@ -42,7 +42,7 @@
   /* Còdols i pedres petites a les vores del terra */
   var nPeb=650, peb=new THREE.InstancedMesh(rockGeoO,MAT.floor,nPeb);
   for(var k=0;k<nPeb;k++){
-    var z3=rand(-208,64), side3=Math.random()<0.5?-1:1;
+    var z3=rand(-208,110), side3=Math.random()<0.5?-1:1;
     dummy.position.set(side3*rand(1.9,4.45),floorY(z3)+rand(0.02,0.12),z3);
     dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
     var s3=rand(0.09,0.34);
@@ -64,17 +64,17 @@
       m.position.set(b[0],b[1],b[2]); m.scale.y=1.25; m.castShadow=true; g.add(m);
     });
   }
-  [[-4.55,63,1.15],[4.6,59.5,0.95],[-4.6,55,0.85],[4.55,47,1.1],[-4.55,39.5,0.9],
-   [4.6,38.5,0.8],[-4.6,12,0.95],[4.55,7.5,0.85],[-4.5,64.5,0.75]].forEach(function(t){ pine(t[0],t[1],t[2]); });
+  [[-4.55,106,1.15],[4.6,96,0.95],[-4.6,90,0.85],[4.55,76,1.1],[-4.55,70,0.9],
+   [4.6,56,0.8],[-4.6,50,0.95],[4.55,20,0.85],[-4.5,110,0.75],[4.6,88,0.8],[-4.6,60,0.85]].forEach(function(t){ pine(t[0],t[1],t[2]); });
   for(var b2=0;b2<26;b2++){
     var bush=new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.22,0.45),0),Math.random()<0.5?leafM:leafM2);
-    bush.position.set((Math.random()<0.5?-1:1)*rand(3.9,4.7),rand(0.15,0.3),rand(7,65));
+    bush.position.set((Math.random()<0.5?-1:1)*rand(3.9,4.7),rand(0.15,0.3),rand(7,110));
     bush.scale.y=0.75; bush.castShadow=true; scene.add(bush);
   }
 
   /* Turons verds darrere les parets de l'entrada, perquè el cel no sigui un sostre pla */
   var hillM=new THREE.MeshStandardMaterial({color:0x3a6b3c,roughness:1,flatShading:true});
-  [[-9,58,7],[9.5,50,8],[-10,42,6.5],[9,34,6],[-9.5,14,6],[10,8,7]].forEach(function(h){
+  [[-9,102,7],[9.5,88,8],[-10,72,6.5],[9,56,6],[-9.5,20,6],[10,10,7]].forEach(function(h){
     var hill=new THREE.Mesh(new THREE.SphereGeometry(h[2],10,7),hillM);
     hill.position.set(h[0],-h[2]*0.45,h[1]); hill.scale.y=0.75; scene.add(hill);
   });

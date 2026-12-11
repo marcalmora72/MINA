@@ -34,7 +34,7 @@ Identificadors en anglès, comentaris i textos en català. Commits petits en cat
 GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/mina/. Després de compilar, copia `dist/mina-buferrera.html` a `index.html`. Còpia de seguretat: `mina-buferrera.bundle` a la carpeta del projecte.
 
 ## Proves bàsiques (han de funcionar sempre)
-1. Entrada fluida des de l'aparcament fins a la boca, sense bloquejos.
+1. Entrada fluida des de l'aparcament (z=108) fins a la boca, sense bloquejos; els rètols de la ruta queden separats ~18 m perquè no se solapin.
 2. Pis 1 sense criatures.
 3. Portes tancades informen de quants cables falten i no deixen passar.
 4. Taulons sobre tots els forats i trinxeres.

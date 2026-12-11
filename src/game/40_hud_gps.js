@@ -66,9 +66,9 @@
   gpsBox.addEventListener('click',function(){ gpsBox.classList.toggle('gran'); drawGps(true); });
 
   var STOPS=[
-    {nom:'Aparcament de Buferrera',x:-3.35,z:59},{nom:'Centre de visitants Pedro Pidal',x:0.9,z:52},
-    {nom:'Mirador del Príncipe',x:-3.3,z:42.4},{nom:"Túnel d'entrada",x:0,z:36.2},
-    {nom:'Zona de la mina · vagonetes',x:3.35,z:13},{nom:'Baixada al Pis 1',x:0,z:6.8}
+    {nom:'Aparcament de Buferrera',x:-3.35,z:100},{nom:'Centre de visitants Pedro Pidal',x:0.9,z:82},
+    {nom:'Mirador del Príncipe',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
+    {nom:'Zona de la mina · vagonetes',x:3.35,z:22},{nom:'Baixada al Pis 1',x:0,z:6.8}
   ];
   function objectiveTarget(){
     if(G.pz>6){
@@ -95,12 +95,12 @@
     g.clearRect(0,0,W,H);
     g.fillStyle='rgba(16,24,16,0.92)'; g.fillRect(0,0,W,H);
     var scale,cx,cy;
-    if(gran){ scale=Math.min(W/38,H/292); cx=W/2; cy=14+ (66)*scale; }
+    if(gran){ scale=Math.min(W/38,H/338); cx=W/2; cy=14+ (112)*scale; }
     else { scale=10; cx=W/2-G.px*scale; cy=H/2+G.pz*scale; }
     function X(x){ return cx+x*scale; } function Y(z){ return cy-z*scale; }
     /* Passadís i cambres */
     g.fillStyle='rgba(214,190,140,0.28)';
-    g.fillRect(X(-4.6),Y(66),9.2*scale,(66+208)*scale);
+    g.fillRect(X(-4.6),Y(112),9.2*scale,(112+208)*scale);
     g.fillRect(X(4.6),Y(-97),9.4*scale,11*scale);
     g.fillRect(X(-14),Y(-105),9.4*scale,11*scale);
     g.fillStyle='rgba(90,180,230,0.55)';
@@ -151,10 +151,10 @@
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
       if(d>18){ s.shownAt=null; s.gone=false; }
-      if(d<11&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
+      if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;
       if(age>3)s.gone=true;
-      var k=Math.max(0,Math.min(1,(16-d)/5));
+      var k=Math.max(0,Math.min(1,(13-d)/4));
       if(s.gone)k=Math.max(0,1-(age-3)/0.5);
       var e=k*k*(3-2*k);
       s.grp.visible=e>0.02;

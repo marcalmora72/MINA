@@ -52,7 +52,7 @@ if(ESTETICA){
   /* Pols en suspensió a tot el recorregut: dona profunditat a la llum */
   var polsN=700, polsPos=new Float32Array(polsN*3), polsBase=[];
   for(var pi=0;pi<polsN;pi++){
-    var pz=62-Math.random()*268, px=(Math.random()*2-1)*4.3, py=FY(Math.max(-208,Math.min(6,pz)))+0.3+Math.random()*4.2;
+    var pz=110-Math.random()*318, px=(Math.random()*2-1)*4.3, py=FY(Math.max(-208,Math.min(6,pz)))+0.3+Math.random()*4.2;
     polsBase.push({x:px,y:py,z:pz,f:0.4+Math.random()*0.9,p:Math.random()*6.28});
     polsPos[pi*3]=px; polsPos[pi*3+1]=py; polsPos[pi*3+2]=pz;
   }

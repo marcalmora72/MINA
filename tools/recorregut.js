@@ -21,7 +21,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   // 1. Entrada: caminar des de l'aparcament fins a la boca sense bloquejos
   await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 90000); await p.keyboard.up('KeyW');
   let s = await E(() => ({ pz: __mina.G.pz, h: __mina.G.health }));
-  ok('Entrada fluida: de l\'aparcament (z=60) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
+  ok('Entrada fluida: de l\'aparcament (z=108) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
 
   // 2. Pis 1 sense criatures
   await E(() => __mina.setPos(0, -20)); await wait(1500);

@@ -1422,7 +1422,7 @@ function updateCamera(dt){
   /* La càmera s'acosta si la posició normal cau dins una paret o un edifici */
   function camOK(x,z){
     if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-      var lim=(z>14&&z<36)?2.3:4.25;
+      var lim=(z>24&&z<46)?2.3:4.25;
       if(Math.abs(x)>lim)return false;
     }
     return !blockedAt(x,z)&&!blockedAt(x+0.45,z)&&!blockedAt(x-0.45,z)&&!blockedAt(x,z+0.45)&&!blockedAt(x,z-0.45);
@@ -1432,7 +1432,7 @@ function updateCamera(dt){
   var want=new THREE.Vector3(G.px-fx*camDist,G.py+3.1,G.pz-fz*camDist);
   camPos.lerp(want,1-Math.exp(-dt*5.5));
   if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-    var camLim=(camPos.z>14&&camPos.z<36)?2.3:4.25;
+    var camLim=(camPos.z>24&&camPos.z<46)?2.3:4.25;
     camPos.x=Math.max(-camLim,Math.min(camLim,camPos.x));
   }
   camera.position.copy(camPos);
@@ -1559,7 +1559,7 @@ FY=function(z){ if(z>6)return 0; return _FY(z); };
 function inLake(x,z){ return x>=106&&x<=136&&z<=-166&&z>=-202; }
 var _groundY=groundY;
 groundY=function(x,z){ if(inLake(x,z))return 0; return _groundY(x,z); };
-WALK.push({x0:-4.6,x1:4.6,z0:66,z1:6});
+WALK.push({x0:-4.6,x1:4.6,z0:112,z1:6});
 WALK.push({x0:4.6,x1:10.5,z0:2,z1:-4});
 WALK.push({x0:-10.5,x1:-4.6,z0:-8,z1:-14});
 WALK.push({x0:106,x1:136,z0:-166,z1:-202});
@@ -1593,57 +1593,57 @@ function makeSign(text,x,y,z,big,rotY){
 
 /* ---- L'entrada real (z 6..66, superfície adaptada) ---- */
 (function entryZone(){
-  box(11,0.4,62,MAT.floor,0,-0.2,36).castShadow=false;
-  wallSeg(5.3,0,66,6); wallSeg(-5.3,0,66,6);
+  box(11,0.4,106,MAT.floor,0,-0.2,59).castShadow=false;
+  wallSeg(5.3,0,112,6); wallSeg(-5.3,0,112,6);
   var skyMat=new THREE.MeshBasicMaterial({color:0x9db9d4});
   /* Cel just per sobre de les parets (5,8) i més ample que el passadís:
      abans flotava a 7,6 i es veien falques negres als costats */
-  var sky1=box(12.4,0.15,32,skyMat,0,5.95,50); sky1.castShadow=false;
-  var sky2=box(12.4,0.15,13,skyMat,0,5.95,9.5); sky2.castShadow=false;
-  var dl=new THREE.PointLight(0xd6e6ff,1.55,80,1.2); dl.position.set(0,5,42); scene.add(dl);
+  var sky1=box(12.4,0.15,68,skyMat,0,5.95,78); sky1.castShadow=false;
+  var sky2=box(12.4,0.15,20,skyMat,0,5.95,16); sky2.castShadow=false;
+  var dl=new THREE.PointLight(0xd6e6ff,1.55,80,1.2); dl.position.set(0,5,82); scene.add(dl);
   // Llum dins el túnel d'entrada i a la boca de la mina: que es vegi bé el camí
-  var tl=new THREE.PointLight(0xffd9a0,1.25,42,1.2); tl.position.set(0,4.2,25); scene.add(tl);
+  var tl=new THREE.PointLight(0xffd9a0,1.25,42,1.2); tl.position.set(0,4.2,35); scene.add(tl);
   var ml=new THREE.PointLight(0xffd9a0,1.1,38,1.2); ml.position.set(0,4.2,0); scene.add(ml);
   // rails from the parking to the mine mouth
-  box(0.12,0.08,58,MAT.metal,-0.8,0.05,35).castShadow=false;
-  box(0.12,0.08,58,MAT.metal,0.8,0.05,35).castShadow=false;
-  for(var sz=63;sz>7;sz-=2.4) box(2.2,0.05,0.5,MAT.woodDark,0,0.02,sz).castShadow=false;
+  box(0.12,0.08,104,MAT.metal,-0.8,0.05,58).castShadow=false;
+  box(0.12,0.08,104,MAT.metal,0.8,0.05,58).castShadow=false;
+  for(var sz=109;sz>7;sz-=2.4) box(2.2,0.05,0.5,MAT.woodDark,0,0.02,sz).castShadow=false;
   // Aparcament: low car-like blocks
   var carM=new THREE.MeshStandardMaterial({color:0x5a6b7a,roughness:0.5,metalness:0.4});
   var carM2=new THREE.MeshStandardMaterial({color:0x7a4a3a,roughness:0.5,metalness:0.4});
-  box(1.7,0.55,0.85,carM,3.6,0.3,58.5); box(1.7,0.55,0.85,carM2,3.6,0.3,61);
-  box(0.85,0.55,1.7,carM,1.9,0.3,62.3);
-  staticBlockers.push({x0:1.1,x1:4.6,z0:63.5,z1:57});
-  makeSign('Aparcament de Buferrera',-4.35,0,59,true);
+  box(1.7,0.55,0.85,carM,3.6,0.3,99.5); box(1.7,0.55,0.85,carM2,3.6,0.3,102);
+  box(0.85,0.55,1.7,carM,1.9,0.3,103.3);
+  staticBlockers.push({x0:1.1,x1:4.6,z0:104.5,z1:98});
+  makeSign('Aparcament de Buferrera',-4.35,0,100,true);
   // Centre de visitants Pedro Pidal (building, east side)
   var wallM=new THREE.MeshStandardMaterial({color:0xcfc4ae,roughness:0.85});
-  box(3.2,2.4,4.2,wallM,3.3,1.2,52);
-  var roof=box(2.7,2.7,4.5,new THREE.MeshStandardMaterial({color:0x7a4a30,roughness:0.8}),3.3,3.15,52);
+  box(3.2,2.4,4.2,wallM,3.3,1.2,82);
+  var roof=box(2.7,2.7,4.5,new THREE.MeshStandardMaterial({color:0x7a4a30,roughness:0.8}),3.3,3.15,82);
   roof.rotation.z=0.785; roof.scale.y=0.45;
-  box(0.12,1.6,0.95,MAT.woodDark,1.66,0.8,52);
+  box(0.12,1.6,0.95,MAT.woodDark,1.66,0.8,82);
   var winM=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffca55,emissiveIntensity:0.9});
-  box(0.1,0.7,0.8,winM,1.66,1.6,50.6); box(0.1,0.7,0.8,winM,1.66,1.6,53.4);
-  staticBlockers.push({x0:1.5,x1:5.1,z0:54.3,z1:49.7});
-  makeSign('Centre de visitants Pedro Pidal',0.9,0,52,true);
+  box(0.1,0.7,0.8,winM,1.66,1.6,80.6); box(0.1,0.7,0.8,winM,1.66,1.6,83.4);
+  staticBlockers.push({x0:1.5,x1:5.1,z0:84.3,z1:79.7});
+  makeSign('Centre de visitants Pedro Pidal',0.9,0,82,true);
   // Mirador del Príncipe (west platform + railing)
-  box(1.7,0.5,3.4,MAT.wood,-4.35,0.25,44);
-  box(0.08,0.08,3.4,MAT.woodDark,-3.6,1.05,44);
-  [-45.5,-44,-42.5].forEach(function(rz){ box(0.07,0.6,0.07,MAT.woodDark,-3.6,0.75,rz); });
-  staticBlockers.push({x0:-5.3,x1:-3.9,z0:45.8,z1:42.2});
-  makeSign('Mirador del Príncipe',-3.3,0,42.4,true);
+  box(1.7,0.5,3.4,MAT.wood,-4.35,0.25,66);
+  box(0.08,0.08,3.4,MAT.woodDark,-3.6,1.05,66);
+  [64.5,66,67.5].forEach(function(rz){ box(0.07,0.6,0.07,MAT.woodDark,-3.6,0.75,rz); });
+  staticBlockers.push({x0:-5.3,x1:-3.9,z0:67.8,z1:64.2});
+  makeSign('Mirador del Príncipe',-3.3,0,64.4,true);
   // Túnel d'entrada: ~20 m of narrowed rock passage with the rails
-  box(1.7,5.8,18,MAT.rock,-3.55,2.9,25).castShadow=false;
-  box(1.7,5.8,18,MAT.rock,3.55,2.9,25).castShadow=false;
-  box(11,0.4,18,MAT.rock,0,5.8,25).castShadow=false;
+  box(1.7,5.8,18,MAT.rock,-3.55,2.9,35).castShadow=false;
+  box(1.7,5.8,18,MAT.rock,3.55,2.9,35).castShadow=false;
+  box(11,0.4,18,MAT.rock,0,5.8,35).castShadow=false;
   /* Les parets del túnel també bloquegen: sense això en Bernat hi entrava
      i la càmera quedava dins la roca, amb un pla marró tapant la vista */
-  staticBlockers.push({x0:2.55,x1:4.6,z0:34,z1:16});
-  staticBlockers.push({x0:-4.6,x1:-2.55,z0:34,z1:16});
-  [34.6,15.4].forEach(function(az){
+  staticBlockers.push({x0:2.55,x1:4.6,z0:44,z1:26});
+  staticBlockers.push({x0:-4.6,x1:-2.55,z0:44,z1:26});
+  [44.6,25.4].forEach(function(az){
     box(0.35,5.4,0.35,MAT.wood,-2.6,2.7,az); box(0.35,5.4,0.35,MAT.wood,2.6,2.7,az);
     box(5.6,0.35,0.35,MAT.wood,0,5.25,az);
   });
-  makeSign("Túnel d'entrada · uns 20 m · per les vies",0,0,36.2,true);
+  makeSign("Túnel d'entrada · uns 20 m · per les vies",0,0,46.2,true);
   // Zona de la mina a cel obert: old carts by the rails
   function miniCart(x,z,rot){
     var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
@@ -1653,10 +1653,10 @@ function makeSign(text,x,y,z,big,rotY){
       var wh=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.09,12),MAT.darkMetal);
       wh.rotation.z=Math.PI/2; wh.position.set(w[0],0.05,w[1]); g.add(wh); });
   }
-  miniCart(3.3,10,0.25); miniCart(-3.4,3.5,-0.15);
-  staticBlockers.push({x0:2.4,x1:4.3,z0:11.5,z1:8.5});
-  staticBlockers.push({x0:-4.3,x1:-2.4,z0:5,z1:2});
-  makeSign('Zona de la mina · vagonetes antigues',4.35,0,13,true);
+  miniCart(3.3,19,0.25); miniCart(-3.4,10,-0.15);
+  staticBlockers.push({x0:2.4,x1:4.3,z0:20.5,z1:17.5});
+  staticBlockers.push({x0:-4.3,x1:-2.4,z0:11.5,z1:8.5});
+  makeSign('Zona de la mina · vagonetes antigues',4.35,0,22,true);
   makeSign('Baixada al Pis 1 · la galeria de la boca',0,0,6.8,true);
 })();
 
@@ -1808,10 +1808,10 @@ updateCamera=function(dt){
 var _resetGame2=resetGame;
 resetGame=function(){
   _resetGame2();
-  G.finaleStage=0; G.routeFloor=0; G.px=0; G.pz=60; G.py=0; G.yaw=0;
+  G.finaleStage=0; G.routeFloor=0; G.px=0; G.pz=108; G.py=0; G.yaw=0;
   fadeEl.style.opacity='0';
-  player.position.set(0,0,60);
+  player.position.set(0,0,108);
 };
 /* Start at the real parking of Buferrera */
-G.px=0; G.pz=60; G.py=0;
-player.position.set(0,0,60);
+G.px=0; G.pz=108; G.py=0;
+player.position.set(0,0,108);
