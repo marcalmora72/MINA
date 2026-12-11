@@ -13,6 +13,8 @@
 - `src/game/10_millores.js`: les 5 millores del dossier, enganxades al codi base amb embolcalls.
 - `src/game/20_tanda2.js`: tanda 2 (2026-12-10): mira mòbil, rètols i avisos a les portes, tutorial del pis 1, models nous d'en Bernat i les criatures. **L'art dels personatges és provisional** (el definitiu es farà amb Pollo): per canviar-lo, substitueix `rebuildBernat()` i les funcions `makeSpider/makeBat/makeBeetle/makeLizard` d'aquest mòdul, mantenint `legL`, `legR`, `BERNAT.armL/armR/head/tool` i els camps de cada criatura (`wl`, `wr`, `legs`, `tail`).
 - `src/game/30_estetica.js`: proves d'estètica amb `?estetica=calida|llac|contrast` (llum, boira, tints, pols, vinyeta); sense paràmetre no canvia res.
+- `src/game/35_organic.js`: gràfics orgànics (roques, estalactites, còdols, pins) amb InstancedMesh; només visual.
+- `src/game/40_hud_gps.js`: HUD mínim amb barra de vida sempre visible, mapa GPS (toca'l per ampliar) i rètols que apareixen en acostar-s'hi.
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -43,6 +45,9 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 9. Quadern: s'obre amb N, pausa el joc i es tanca.
 10. Pis 5: el cable no es pot reparar abans del tap; tap, cable, sortida al llac, barca i epíleg del dic.
 11. «Torna a baixar» reinicia tot.
-12. La mira es mou amunt i avall (ratolí, R/V, roda, arrossegar) i el tret va on és la mira.
+12. La mira es mou amunt i avall (ratolí, R/V, roda, arrossegar) i la pedra petita va on és la mira.
+15. La barra de vida es veu sempre (amb número); si arriba a zero, la pantalla ho explica.
+16. El GPS marca en Bernat, l'objectiu amb distància i fletxa, cables i portes; tocant-lo s'amplia a tota la ruta.
+17. Els rètols de la ruta apareixen en acostar-s'hi, no des de lluny.
 13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.

@@ -13,7 +13,7 @@ function beep(f0,f1,dur,type,vol,delay){
   g.gain.setValueAtTime(vol||0.1,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
   o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+dur);
 }
-function sShoot(){beep(880,160,0.12,'square',0.09);}
+function sShoot(){beep(520,170,0.16,'triangle',0.1); beep(900,500,0.05,'square',0.03);}
 function sHit(){beep(300,90,0.1,'sawtooth',0.09);}
 function sBoom(){beep(160,35,0.45,'sawtooth',0.2); beep(70,28,0.5,'triangle',0.18);}
 function sPickup(){beep(660,990,0.12,'sine',0.13); beep(990,1320,0.14,'sine',0.11,0.08);}
@@ -585,7 +585,7 @@ var muzzle=new THREE.Vector3();
 function tryShoot(){
   if(G.mode!=='playing'||G.fireCd>0)return;
   G.fireCd=0.18; sShoot();
-  burst(player.position.x+Math.sin(G.yaw)*-0.4,player.position.y+0.85,player.position.z+Math.cos(G.yaw)*-0.4,0xffd98a,3,1.5,0.15,0);
+  /* Pedra petita: surt de la mà d'en Bernat cap on hi ha la mira */
   raycaster.setFromCamera({x:0,y:0},camera);
   var targets=[];
   enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
@@ -593,14 +593,15 @@ function tryShoot(){
   barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   fallRocks.forEach(function(r){ targets.push(r.m); });
   var hits=raycaster.intersectObjects(targets,false);
-  // tracer
-  var from=camera.position.clone(); var dir=new THREE.Vector3(); raycaster.ray.direction.clone();
-  dir.copy(raycaster.ray.direction);
-  var to=from.clone().add(dir.clone().multiplyScalar(40));
+  // La pedra vola fins al punt de mira (amb una mica d'arc)
+  var from=new THREE.Vector3(G.px-Math.sin(G.yaw)*0.45,G.py+1.45,G.pz-Math.cos(G.yaw)*0.45);
+  var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
+  var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
   if(hits.length) to.copy(hits[0].point);
-  var tg=new THREE.BufferGeometry().setFromPoints([from.clone().add(dir.clone().multiplyScalar(1.2)),to]);
-  var tl=new THREE.Line(tg,new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:0.9}));
-  scene.add(tl); tracers.push({l:tl,t:0});
+  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.09,0),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
+  tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
   if(!hits.length)return;
   var ent=hits[0].object.userData.ent; var pt=hits[0].point;
   if(!ent){ // fall rock mesh has ent set directly
@@ -614,7 +615,7 @@ function tryShoot(){
   if(ent.kind==='rockwall'){
     burst(pt.x,pt.y,pt.z,0xc9b18a,8,3,0.4,7); sHit();
     if(!G.rockHint){ G.rockHint=true;
-      story('En Bernat','Roca massa dura','Les bales hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
+      story('En Bernat','Roca massa dura','Les pedres hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
     return;
   }
   if(ent.kind==='boom'){ explodeBoom(ent,pt); return; }
@@ -1380,8 +1381,12 @@ function updateWorld(dt){
   }
   updateParticles(dt);
   for(var ti=tracers.length-1;ti>=0;ti--){ var tr2=tracers[ti]; tr2.t+=dt;
-    tr2.l.material.opacity=Math.max(0,0.9-tr2.t*10);
-    if(tr2.t>0.1){ scene.remove(tr2.l); tr2.l.geometry.dispose(); tracers.splice(ti,1); } }
+    var tt=Math.min(1,tr2.t/tr2.dur);
+    tr2.m.position.lerpVectors(tr2.from,tr2.to,tt);
+    tr2.m.position.y+=Math.sin(tt*Math.PI)*0.35*(1-tt);
+    tr2.m.rotation.x+=dt*14; tr2.m.rotation.z+=dt*9;
+    if(tt>=1){ burst(tr2.to.x,tr2.to.y,tr2.to.z,0xc9b18a,5,2,0.3,5);
+      scene.remove(tr2.m); tr2.m.geometry.dispose(); tracers.splice(ti,1); } }
   collectPickups();
   updateStory(dt);
   /* HUD throttle */
@@ -1446,10 +1451,10 @@ function endGame(win){
   document.getElementById('controls').style.display='none';
   document.getElementById('hud').style.display='none';
   var es=document.getElementById('endScreen'); es.style.display='flex';
-  document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'La foscor ha guanyat… aquesta vegada';
+  document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'💔 Vida a zero: la foscor ha guanyat… aquesta vegada';
   document.getElementById('endText').textContent=win?
     'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel dels Picos de Europa. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, els 5 pisos de Buferrera tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. Buferrera torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
-    'En Bernat ha hagut de retrocedir cap a la boca de la mina, sense llum i sense forces. Buferrera continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
+    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. Buferrera continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
   document.getElementById('endScore').textContent=G.score;
   document.getElementById('endCables').textContent=cablePoints.filter(function(c){return c.done;}).length+'/9';
   document.getElementById('endKills').textContent=G.kills;
@@ -1461,7 +1466,7 @@ function resetGame(){
   fallRocks.slice().forEach(function(r){ dyn.remove(r.m); }); fallRocks.length=0;
   warnings.slice().forEach(function(w){ dyn.remove(w.ring); }); warnings.length=0;
   particles.slice().forEach(function(p){ dyn.remove(p.m); }); particles.length=0;
-  tracers.slice().forEach(function(t){ scene.remove(t.l); }); tracers.length=0;
+  tracers.slice().forEach(function(t){ scene.remove(t.m); }); tracers.length=0;
   if(liveDyn){ dyn.remove(liveDyn.g); liveDyn=null; }
   for(var i=pickups.length-1;i>=0;i--){ if(pickups[i].fromElevator){ dyn.remove(pickups[i].g); pickups.splice(i,1); } else { pickups[i].taken=false; pickups[i].g.visible=true; } }
   treasures.forEach(function(t){ t.taken=false; t.g.visible=true; });
@@ -1565,6 +1570,7 @@ function signTexture(text){
   lines.slice(0,2).forEach(function(l,i){ g.fillText(l,256,lines.length===1?64:42+i*44); });
   var t=new THREE.CanvasTexture(c); signTexCache[text]=t; return t;
 }
+var signGroups=[];
 function makeSign(text,x,y,z,big,rotY){
   /* Que la placa no quedi tallada per la paret del passadís principal */
   if(!rotY&&Math.abs(x)>3&&Math.abs(x)<5.3){ var half=big?1.3:0.85; x=(x>0?1:-1)*Math.min(Math.abs(x),4.65-half); }
@@ -1573,6 +1579,7 @@ function makeSign(text,x,y,z,big,rotY){
   post.position.y=0.75; post.castShadow=true; grp.add(post);
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
   plate.position.y=big?1.75:1.55; grp.add(plate);
+  signGroups.push({grp:grp,x:x,z:z,text:text});
   return grp;
 }
 

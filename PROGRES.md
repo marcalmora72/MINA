@@ -1,5 +1,5 @@
 # PROGRÉS
-**Última sessió:** 2026-12-11 (v1.1: botó «BAIXA AL PIS 1» sempre visible al panell d'inici; cel de l'entrada enganxat a les parets, sense falques negres; parets del túnel d'entrada amb bloqueig i càmera que s'acosta en lloc d'entrar dins la roca; rètols sense quedar tallats per la paret)
+**Última sessió:** 2026-12-11 (v1.3: pedra petita en lloc de tret, intro de 4 línies amb botó JUGA, HUD mínim amb barra de vida sempre visible, mapa GPS ampliable, rètols que apareixen en acostar-s'hi i gràfics orgànics amb roques, estalactites, còdols i pins. v1.1: botó «BAIXA AL PIS 1» sempre visible al panell d'inici; cel de l'entrada enganxat a les parets, sense falques negres; parets del túnel d'entrada amb bloqueig i càmera que s'acosta en lloc d'entrar dins la roca; rètols sense quedar tallats per la paret)
 
 **Què funciona:** el joc complet de l'aparcament al llac, amb les 5 millores del dossier i la tanda 2 (mira amunt/avall, portes que expliquen per què no s'obren, tutorial del pis 1, personatges amb més detall). Recorregut automàtic: 29/29. Publicat a https://marcalmora72.github.io/mina/.
 

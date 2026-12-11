@@ -100,29 +100,20 @@
   <div class="acts">
     <button class="actBtn" id="btnRepair">REPARA</button>
     <button class="actBtn" id="btnJump">SALT</button>
-    <button class="actBtn" id="btnShoot">DISPARA</button>
+    <button class="actBtn" id="btnShoot">🪨 PEDRA</button>
   </div>
 </div>
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Mines de Buferrera · Llacs de Covadonga · 23:40 · El transformador, negat · v1.2</div>
+    <div class="sub">Mines de Buferrera · Llacs de Covadonga · v1.3</div>
     <h1>Cinc pisos cap avall</h1>
-    <p>Aquesta nit, el <b>transformador principal</b> de les <b>Mines de Buferrera</b>, les velles galeries de ferro i manganès que s'obren a la muntanya sobre els <b>Llacs de Covadonga</b> —l'Enol i l'Ercina—, s'ha <b>inundat d'aigua</b>: ha saltat la llum de tota la mina i els equips han hagut de sortir a les fosques. Ningú no sap d'on ve tanta aigua: potser es filtra dels llacs, potser ve de més avall…</p>
-    <p>En <b>Bernat</b>, el miner més veterà, baixa sol al primer pis per mirar el quadre elèctric… i el que hi descobreix li glaça la sang: l'aigua no ve de la pluja. Ve de <b>baix de tot</b>. Algú —o alguna cosa— ha mogut <b>el tap</b> del fons de la mina, i l'aigua ho està negant tot, pis a pis.</p>
-    <p>Per arribar-hi, en Bernat haurà de <b>baixar 5 pisos</b>, i a cada pis <b>reparar els cables trencats</b> per tornar la llum a aquell nivell: sense llum no s'obre la porta del pis següent, i a les fosques la mina és plena de <b>criatures estranyes</b>, roques que cauen, cristalls que exploten, <b>trinxeres, forats i trampes</b>. Pel camí, qui sap, potser encara troba les <b>gemmes</b> que els antics miners van deixar amagades.</p>
-    <p>El joc comença a <b>l'entrada real de Buferrera</b>, als Llacs de Covadonga: l'aparcament, el centre de visitants Pedro Pidal, el mirador del Príncipe, el túnel d'entrada per les vies (uns 20 m), la zona de la mina a cel obert amb les vagonetes antigues i els llacs Ercina i Enol al costat. A partir d'aquí la història inventa la baixada: <b>cada pis reprodueix sota terra la mateixa ruta circular real</b> —aparcament, Pedro Pidal, Príncipe, túnel, zona de la mina, Ercina, mirador d'Entrellacs, Enol i tornada—, convertida en galeries i túnels, fins al transformador inundat del pis 5. I tot acabarà, com ha de ser, <b>al llac</b>.</p>
-    <p><b>La missió:</b> repara els cables de cada pis, baixa fins al cinquè, troba <b>el tap</b>, treu-lo per buidar l'aigua i torna la llum a tota la mina. El tret serveix per trencar barricades, desviar roques i detonar cristalls. Les criatures no es maten: el <b>tret sònic</b> les espanta i fugen cap als seus caus. <b>Contra persones, mai.</b></p>
-    <div class="keys">
-      <span><b>W/S</b> endavant/enrere · <b>A/D</b> de costat</span><span><b>◀ ▶ / arrossegar</b> girar la vista</span>
-      <span><b>Clic / DISPARA</b> disparar</span><span><b>Espai / SALT</b> saltar</span>
-      <span><b>E mantingut / REPARA</b> reparar i obrir el tap</span><span><b>Q / LLUM</b> llançar cuques de llum</span>
-      <span><b>C / SÒNIC</b> tret sònic que espanta</span><span><b>N / QUADERN</b> quadern de descobertes</span>
-      <span><b>Ratolí · R/V · roda / arrossegar ↑↓</b> moure la mira amunt i avall</span><span><b>X / DINAMITA</b> · <b>B / BUSSEJA</b> · <b>H</b> ajuda</span>
-    </div>
-    <button class="bigBtn" id="btnStart">BAIXA AL PIS 1 ⛏</button>
+    <p>El transformador s'ha inundat i la mina ha quedat a les fosques.<br>
+    Baixa <b>5 pisos</b>, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.<br>
+    Llança <b>pedres petites</b> a barricades i cristalls; les criatures s'espanten, no es maten.<br>
+    Vigila la <b>barra de vida</b> i segueix el <b>GPS</b>: et marca cables, portes i el camí.</p>
+    <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
-</div>
 
 <div class="screen" id="endScreen">
   <div class="card">
@@ -4840,7 +4831,7 @@ function beep(f0,f1,dur,type,vol,delay){
   g.gain.setValueAtTime(vol||0.1,t0); g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
   o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+dur);
 }
-function sShoot(){beep(880,160,0.12,'square',0.09);}
+function sShoot(){beep(520,170,0.16,'triangle',0.1); beep(900,500,0.05,'square',0.03);}
 function sHit(){beep(300,90,0.1,'sawtooth',0.09);}
 function sBoom(){beep(160,35,0.45,'sawtooth',0.2); beep(70,28,0.5,'triangle',0.18);}
 function sPickup(){beep(660,990,0.12,'sine',0.13); beep(990,1320,0.14,'sine',0.11,0.08);}
@@ -5412,7 +5403,7 @@ var muzzle=new THREE.Vector3();
 function tryShoot(){
   if(G.mode!=='playing'||G.fireCd>0)return;
   G.fireCd=0.18; sShoot();
-  burst(player.position.x+Math.sin(G.yaw)*-0.4,player.position.y+0.85,player.position.z+Math.cos(G.yaw)*-0.4,0xffd98a,3,1.5,0.15,0);
+  /* Pedra petita: surt de la mà d'en Bernat cap on hi ha la mira */
   raycaster.setFromCamera({x:0,y:0},camera);
   var targets=[];
   enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
@@ -5420,14 +5411,15 @@ function tryShoot(){
   barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   fallRocks.forEach(function(r){ targets.push(r.m); });
   var hits=raycaster.intersectObjects(targets,false);
-  // tracer
-  var from=camera.position.clone(); var dir=new THREE.Vector3(); raycaster.ray.direction.clone();
-  dir.copy(raycaster.ray.direction);
-  var to=from.clone().add(dir.clone().multiplyScalar(40));
+  // La pedra vola fins al punt de mira (amb una mica d'arc)
+  var from=new THREE.Vector3(G.px-Math.sin(G.yaw)*0.45,G.py+1.45,G.pz-Math.cos(G.yaw)*0.45);
+  var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
+  var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
   if(hits.length) to.copy(hits[0].point);
-  var tg=new THREE.BufferGeometry().setFromPoints([from.clone().add(dir.clone().multiplyScalar(1.2)),to]);
-  var tl=new THREE.Line(tg,new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:0.9}));
-  scene.add(tl); tracers.push({l:tl,t:0});
+  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.09,0),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
+  tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
   if(!hits.length)return;
   var ent=hits[0].object.userData.ent; var pt=hits[0].point;
   if(!ent){ // fall rock mesh has ent set directly
@@ -5441,7 +5433,7 @@ function tryShoot(){
   if(ent.kind==='rockwall'){
     burst(pt.x,pt.y,pt.z,0xc9b18a,8,3,0.4,7); sHit();
     if(!G.rockHint){ G.rockHint=true;
-      story('En Bernat','Roca massa dura','Les bales hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
+      story('En Bernat','Roca massa dura','Les pedres hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
     return;
   }
   if(ent.kind==='boom'){ explodeBoom(ent,pt); return; }
@@ -6207,8 +6199,12 @@ function updateWorld(dt){
   }
   updateParticles(dt);
   for(var ti=tracers.length-1;ti>=0;ti--){ var tr2=tracers[ti]; tr2.t+=dt;
-    tr2.l.material.opacity=Math.max(0,0.9-tr2.t*10);
-    if(tr2.t>0.1){ scene.remove(tr2.l); tr2.l.geometry.dispose(); tracers.splice(ti,1); } }
+    var tt=Math.min(1,tr2.t/tr2.dur);
+    tr2.m.position.lerpVectors(tr2.from,tr2.to,tt);
+    tr2.m.position.y+=Math.sin(tt*Math.PI)*0.35*(1-tt);
+    tr2.m.rotation.x+=dt*14; tr2.m.rotation.z+=dt*9;
+    if(tt>=1){ burst(tr2.to.x,tr2.to.y,tr2.to.z,0xc9b18a,5,2,0.3,5);
+      scene.remove(tr2.m); tr2.m.geometry.dispose(); tracers.splice(ti,1); } }
   collectPickups();
   updateStory(dt);
   /* HUD throttle */
@@ -6273,10 +6269,10 @@ function endGame(win){
   document.getElementById('controls').style.display='none';
   document.getElementById('hud').style.display='none';
   var es=document.getElementById('endScreen'); es.style.display='flex';
-  document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'La foscor ha guanyat… aquesta vegada';
+  document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'💔 Vida a zero: la foscor ha guanyat… aquesta vegada';
   document.getElementById('endText').textContent=win?
     'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel dels Picos de Europa. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, els 5 pisos de Buferrera tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. Buferrera torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
-    'En Bernat ha hagut de retrocedir cap a la boca de la mina, sense llum i sense forces. Buferrera continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
+    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. Buferrera continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
   document.getElementById('endScore').textContent=G.score;
   document.getElementById('endCables').textContent=cablePoints.filter(function(c){return c.done;}).length+'/9';
   document.getElementById('endKills').textContent=G.kills;
@@ -6288,7 +6284,7 @@ function resetGame(){
   fallRocks.slice().forEach(function(r){ dyn.remove(r.m); }); fallRocks.length=0;
   warnings.slice().forEach(function(w){ dyn.remove(w.ring); }); warnings.length=0;
   particles.slice().forEach(function(p){ dyn.remove(p.m); }); particles.length=0;
-  tracers.slice().forEach(function(t){ scene.remove(t.l); }); tracers.length=0;
+  tracers.slice().forEach(function(t){ scene.remove(t.m); }); tracers.length=0;
   if(liveDyn){ dyn.remove(liveDyn.g); liveDyn=null; }
   for(var i=pickups.length-1;i>=0;i--){ if(pickups[i].fromElevator){ dyn.remove(pickups[i].g); pickups.splice(i,1); } else { pickups[i].taken=false; pickups[i].g.visible=true; } }
   treasures.forEach(function(t){ t.taken=false; t.g.visible=true; });
@@ -6392,6 +6388,7 @@ function signTexture(text){
   lines.slice(0,2).forEach(function(l,i){ g.fillText(l,256,lines.length===1?64:42+i*44); });
   var t=new THREE.CanvasTexture(c); signTexCache[text]=t; return t;
 }
+var signGroups=[];
 function makeSign(text,x,y,z,big,rotY){
   /* Que la placa no quedi tallada per la paret del passadís principal */
   if(!rotY&&Math.abs(x)>3&&Math.abs(x)<5.3){ var half=big?1.3:0.85; x=(x>0?1:-1)*Math.min(Math.abs(x),4.65-half); }
@@ -6400,6 +6397,7 @@ function makeSign(text,x,y,z,big,rotY){
   post.position.y=0.75; post.castShadow=true; grp.add(post);
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
   plate.position.y=big?1.75:1.55; grp.add(plate);
+  signGroups.push({grp:grp,x:x,z:z,text:text});
   return grp;
 }
 
@@ -7222,7 +7220,7 @@ var TUTO=[
   {id:'move',   k:isTouch?'▲ ▼':'W A S D',          t:isTouch?'Camina':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
   {id:'aim',    k:isTouch?'arrossega ↑↓':'ratolí · R/V · roda', t:'Mou la mira amunt i avall'},
-  {id:'shoot',  k:isTouch?'DISPARA':'clic · F',      t:'Dispara on hi ha la mira'},
+  {id:'shoot',  k:isTouch?'🪨 PEDRA':'clic · F',      t:'Llança una pedra on hi ha la mira'},
   {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
   {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},
@@ -7605,6 +7603,264 @@ if(ESTETICA){
   if(sub)sub.textContent+=' · Prova estètica '+EST.nom;
   document.title='Les Mines de Buferrera — '+EST.nom;
 }
+
+/* ===== 35_organic.js ===== */
+/* =====================================================================
+   GRÀFICS ORGÀNICS (2026-12-11): menys quadrats
+   Roques irregulars a les parets, estalactites al sostre, còdols a terra
+   i pins a l'entrada. Tot amb InstancedMesh: un sol dibuix per tipus.
+   És només visual: no canvia col·lisions ni el recorregut.
+   ===================================================================== */
+(function organic(){
+  MAT.rock.flatShading=true; MAT.floor.flatShading=true;
+  var dummy=new THREE.Object3D();
+  function rand(a,b){ return a+Math.random()*(b-a); }
+  function floorY(z){ return FY(Math.max(-208,Math.min(6,z))); }
+
+  /* Bulbs de roca que trenquen les parets planes del passadís */
+  var rockGeoO=new THREE.DodecahedronGeometry(1,0);
+  var nRocks=850, rocks=new THREE.InstancedMesh(rockGeoO,MAT.rock,nRocks);
+  for(var i=0;i<nRocks;i++){
+    var z=rand(-208,64), side=Math.random()<0.5?-1:1;
+    var tunnel=(z>14&&z<36);
+    var x=side*(tunnel?rand(2.7,3.2):rand(4.35,5.15));
+    dummy.position.set(x,floorY(z)+rand(0.1,5.2),z);
+    dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
+    var s=rand(0.35,1.15);
+    dummy.scale.set(s*rand(0.55,0.9),s*rand(0.7,1.3),s*rand(0.8,1.5));
+    dummy.updateMatrix(); rocks.setMatrixAt(i,dummy.matrix);
+  }
+  rocks.receiveShadow=true; scene.add(rocks);
+
+  /* Estalactites i estalagmites */
+  var coneGeo=new THREE.ConeGeometry(0.32,1.6,7);
+  var nStal=420, stal=new THREE.InstancedMesh(coneGeo,MAT.rock,nStal);
+  for(var j=0;j<nStal;j++){
+    var z2=rand(-206,10), up=j%4===0;
+    dummy.position.set(rand(-4.4,4.4)*(Math.random()<0.6?1:0.45),
+      floorY(z2)+(up?0.55:5.25),z2);
+    dummy.rotation.set(up?rand(-0.12,0.12):Math.PI+rand(-0.15,0.15),rand(0,3),rand(-0.12,0.12));
+    var s2=rand(0.5,1.5);
+    dummy.scale.set(s2*rand(0.7,1.2),s2,s2*rand(0.7,1.2));
+    dummy.updateMatrix(); stal.setMatrixAt(j,dummy.matrix);
+  }
+  stal.receiveShadow=true; scene.add(stal);
+
+  /* Còdols i pedres petites a les vores del terra */
+  var nPeb=650, peb=new THREE.InstancedMesh(rockGeoO,MAT.floor,nPeb);
+  for(var k=0;k<nPeb;k++){
+    var z3=rand(-208,64), side3=Math.random()<0.5?-1:1;
+    dummy.position.set(side3*rand(1.9,4.45),floorY(z3)+rand(0.02,0.12),z3);
+    dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
+    var s3=rand(0.09,0.34);
+    dummy.scale.set(s3,s3*0.65,s3*rand(0.8,1.4));
+    dummy.updateMatrix(); peb.setMatrixAt(k,dummy.matrix);
+  }
+  peb.receiveShadow=true; scene.add(peb);
+
+  /* Pins i arbustos a l'entrada real (superfície) */
+  var trunkM=new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:0.95,flatShading:true});
+  var leafM=new THREE.MeshStandardMaterial({color:0x2e6b34,roughness:0.9,flatShading:true});
+  var leafM2=new THREE.MeshStandardMaterial({color:0x3f8a3a,roughness:0.9,flatShading:true});
+  function pine(x,z,s){
+    var g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s); scene.add(g);
+    var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.15,1.1,7),trunkM);
+    tr.position.y=0.55; tr.castShadow=true; g.add(tr);
+    [[0,1.75,0,0.95],[0.28,2.25,0.1,0.72],[-0.22,2.7,-0.08,0.52],[0,3.15,0,0.34]].forEach(function(b,bi){
+      var m=new THREE.Mesh(new THREE.IcosahedronGeometry(b[3],0),bi%2?leafM2:leafM);
+      m.position.set(b[0],b[1],b[2]); m.scale.y=1.25; m.castShadow=true; g.add(m);
+    });
+  }
+  [[-4.55,63,1.15],[4.6,59.5,0.95],[-4.6,55,0.85],[4.55,47,1.1],[-4.55,39.5,0.9],
+   [4.6,38.5,0.8],[-4.6,12,0.95],[4.55,7.5,0.85],[-4.5,64.5,0.75]].forEach(function(t){ pine(t[0],t[1],t[2]); });
+  for(var b2=0;b2<26;b2++){
+    var bush=new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.22,0.45),0),Math.random()<0.5?leafM:leafM2);
+    bush.position.set((Math.random()<0.5?-1:1)*rand(3.9,4.7),rand(0.15,0.3),rand(7,65));
+    bush.scale.y=0.75; bush.castShadow=true; scene.add(bush);
+  }
+
+  /* Turons verds darrere les parets de l'entrada, perquè el cel no sigui un sostre pla */
+  var hillM=new THREE.MeshStandardMaterial({color:0x3a6b3c,roughness:1,flatShading:true});
+  [[-9,58,7],[9.5,50,8],[-10,42,6.5],[9,34,6],[-9.5,14,6],[10,8,7]].forEach(function(h){
+    var hill=new THREE.Mesh(new THREE.SphereGeometry(h[2],10,7),hillM);
+    hill.position.set(h[0],-h[2]*0.45,h[1]); hill.scale.y=0.75; scene.add(hill);
+  });
+})();
+
+/* ===== 40_hud_gps.js ===== */
+/* =====================================================================
+   HUD NOU + GPS (2026-12-11)
+   - Barra de vida sempre visible i amb número (si arriba a zero, perds)
+   - HUD mínim: una pastilla a dalt a l'esquerra; la resta només quan cal
+   - Mapa GPS a dalt a la dreta (toca'l per veure tota la ruta)
+   - Rètols que apareixen quan ets a punt d'arribar-hi
+   ===================================================================== */
+(function hudGps(){
+  var css=document.createElement('style');
+  css.textContent=
+   '#hudTop,#depth{display:none !important}'+
+   '#hudPill{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:8px;padding:7px 10px;max-width:56vw;background:rgba(14,10,6,.72);border:1px solid rgba(255,190,90,.35);border-radius:14px;backdrop-filter:blur(4px)}'+
+   '#hudPill #levelName{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '#vidaRow{display:flex;align-items:center;gap:6px;margin:3px 0 2px;font-size:11px;font-weight:800;color:#ffb0a0;letter-spacing:.06em}'+
+   '#hudPill #healthWrap{flex:1;width:auto;max-width:none;height:13px;margin:0;border-radius:7px}'+
+   '#vidaNum{color:#fff;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}'+
+   '#hudPill.vidaBaixa{border-color:#ff5540;animation:vidaPulse .8s infinite alternate}'+
+   '@keyframes vidaPulse{from{box-shadow:0 0 0 rgba(255,60,40,0)}to{box-shadow:0 0 16px rgba(255,60,40,.75)}}'+
+   '#cableRow{font-size:12px;color:#e8dcc0}#cableRow b{color:#ffd98a}'+
+   '#llumRow{font-size:11.5px;color:#cfe8b8;margin-top:1px}#llumRow b{color:#eaffc9}'+
+   '#survHud{display:none;font-size:11px;margin-top:3px}'+
+   '#gpsBox{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:118px;padding:5px;background:rgba(10,14,10,.72);border:1px solid rgba(160,255,190,.35);border-radius:14px;pointer-events:auto;backdrop-filter:blur(4px)}'+
+   '#gps{display:block;width:108px;height:138px;border-radius:10px}'+
+   '#gpsObj{font-size:11px;line-height:1.3;color:#dff5d8;padding:4px 2px 1px;text-align:center}'+
+   '#gpsObj b{color:#ffe27a}#gpsFletxa{display:inline-block;font-size:14px;color:#7dff8a}'+
+   '#gpsBox.gran{width:min(78vw,340px)}#gpsBox.gran #gps{width:100%;height:min(62vh,480px)}'+
+   '#story{top:calc(8px + env(safe-area-inset-top,0px)) !important;width:min(430px,58vw);padding:7px 11px;background:rgba(14,10,6,.78)}'+
+   '#story h3{font-size:13px}#story p{font-size:12.5px;line-height:1.35}'+
+   '#toast{top:auto !important;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center;background:rgba(14,10,6,.85)}'+
+   '#objective{bottom:calc(118px + env(safe-area-inset-bottom,0px));font-size:13px;padding:6px 12px;background:rgba(14,10,6,.82)}'+
+   '#tuto{left:8px !important;top:auto !important;bottom:calc(128px + env(safe-area-inset-bottom,0px)) !important;width:min(235px,62vw) !important;font-size:11.5px !important;background:rgba(14,10,6,.72)}'+
+   '#tutoBtn{left:8px !important;top:auto !important;bottom:calc(128px + env(safe-area-inset-bottom,0px)) !important;min-height:30px !important;background:rgba(14,10,6,.72)}'+
+   '#btnQuadern{top:auto !important;right:auto !important;left:8px;bottom:calc(170px + env(safe-area-inset-bottom,0px));min-width:40px;min-height:40px;padding:4px 8px !important;border-radius:12px;background:rgba(14,10,6,.72)}'+
+   '.pad{grid-template-columns:repeat(3,46px) !important;grid-template-rows:repeat(2,46px) !important;gap:5px !important}'+
+   '.pad button{background:rgba(24,17,10,.78) !important;backdrop-filter:blur(3px)}'+
+   '.acts{gap:7px !important;max-width:52vw;flex-wrap:wrap;justify-content:flex-end}'+
+   '.actBtn{width:54px !important;height:54px !important;font-size:10.5px !important;background:rgba(24,17,10,.8);backdrop-filter:blur(3px)}'+
+   '#btnShoot{width:72px !important;height:72px !important;font-size:13px !important;background:rgba(90,62,30,.92) !important}'+
+   '#btnJump{width:62px !important;height:62px !important}'+
+   '@media (min-width:700px){#gpsBox{width:138px}#gps{width:128px;height:162px}#story{width:min(480px,44vw)}}';
+  document.head.appendChild(css);
+
+  /* Pastilla principal: pis, VIDA, cables, llum/sònic */
+  var hud=document.getElementById('hud');
+  var pill=document.createElement('div'); pill.id='hudPill'; hud.appendChild(pill);
+  pill.appendChild(document.getElementById('levelName'));
+  var vidaRow=document.createElement('div'); vidaRow.id='vidaRow';
+  vidaRow.innerHTML='<span>❤️ VIDA</span>';
+  vidaRow.appendChild(document.getElementById('healthWrap'));
+  var vidaNum=document.createElement('span'); vidaNum.id='vidaNum'; vidaNum.textContent='100';
+  vidaRow.appendChild(vidaNum); pill.appendChild(vidaRow);
+  var cableRow=document.getElementById('cablePips').parentNode; cableRow.id='cableRow';
+  cableRow.firstChild.textContent='⚡ Cables ';
+  pill.appendChild(cableRow);
+  var llumRow=document.getElementById('llumCount').parentNode; llumRow.id='llumRow';
+  pill.appendChild(llumRow);
+  survDiv.id='survHud'; pill.appendChild(survDiv);
+
+  /* GPS */
+  var gpsBox=document.createElement('div'); gpsBox.id='gpsBox'; hud.appendChild(gpsBox);
+  var gps=document.createElement('canvas'); gps.id='gps'; gps.width=256; gps.height=324;
+  gpsBox.appendChild(gps);
+  var gpsObj=document.createElement('div'); gpsObj.id='gpsObj'; gpsBox.appendChild(gpsObj);
+  gpsBox.addEventListener('click',function(){ gpsBox.classList.toggle('gran'); drawGps(true); });
+
+  var STOPS=[
+    {nom:'Aparcament de Buferrera',x:-3.35,z:59},{nom:'Centre de visitants Pedro Pidal',x:0.9,z:52},
+    {nom:'Mirador del Príncipe',x:-3.3,z:42.4},{nom:"Túnel d'entrada",x:0,z:36.2},
+    {nom:'Zona de la mina · vagonetes',x:3.35,z:13},{nom:'Baixada al Pis 1',x:0,z:6.8}
+  ];
+  function objectiveTarget(){
+    if(G.pz>6){
+      for(var i=0;i<STOPS.length;i++) if(STOPS[i].z<G.pz+3) return {nom:STOPS[i].nom,x:STOPS[i].x,z:STOPS[i].z,icon:'📍'};
+      return {nom:'Baixada al Pis 1',x:0,z:6.8,icon:'📍'};
+    }
+    var fi=floorAt(G.pz);
+    if(fi.n===5&&!tapPoint.done) return {nom:'EL TAP',x:tapPoint.x,z:tapPoint.z,icon:'🔴'};
+    var fc=floorCables(fi.n).filter(function(c){return !c.done;});
+    if(fc.length){
+      fc.sort(function(a,b){return Math.hypot(a.x-G.px,a.z-G.pz)-Math.hypot(b.x-G.px,b.z-G.pz);});
+      return {nom:'Cable del pis '+fi.n,x:fc[0].x,z:fc[0].z,icon:'⚡'};
+    }
+    var gate=gates[fi.n-1];
+    if(gate&&!gate.open) return {nom:'Porta del pis '+(fi.n+1),x:0,z:gate.z,icon:'🚪'};
+    if(fi.n<5) return {nom:'Baixa al pis '+(fi.n+1),x:0,z:fi.z1-6,icon:'⬇️'};
+    return {nom:'Transformador',x:0,z:-203,icon:'🔌'};
+  }
+
+  var gpsT=0;
+  function drawGps(force){
+    var gran=gpsBox.classList.contains('gran');
+    var W=gps.width,H=gps.height,g=gps.getContext('2d');
+    g.clearRect(0,0,W,H);
+    g.fillStyle='rgba(16,24,16,0.92)'; g.fillRect(0,0,W,H);
+    var scale,cx,cy;
+    if(gran){ scale=Math.min(W/38,H/292); cx=W/2; cy=14+ (66)*scale; }
+    else { scale=10; cx=W/2-G.px*scale; cy=H/2+G.pz*scale; }
+    function X(x){ return cx+x*scale; } function Y(z){ return cy-z*scale; }
+    /* Passadís i cambres */
+    g.fillStyle='rgba(214,190,140,0.28)';
+    g.fillRect(X(-4.6),Y(66),9.2*scale,(66+208)*scale);
+    g.fillRect(X(4.6),Y(-97),9.4*scale,11*scale);
+    g.fillRect(X(-14),Y(-105),9.4*scale,11*scale);
+    g.fillStyle='rgba(90,180,230,0.55)';
+    g.fillRect(X(4.6),Y(2.5),6*scale,7*scale);
+    g.fillRect(X(-10.6),Y(-7.5),6*scale,7*scale);
+    /* Parades de la ruta */
+    g.font='bold 17px sans-serif'; g.textAlign='center';
+    STOPS.forEach(function(s){
+      g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(s.x),Y(s.z),5,0,7); g.fill();
+      if(gran){ g.fillStyle='#dff2ff'; g.fillText(s.nom.split('·')[0],X(s.x),Y(s.z)-10); }
+    });
+    /* Portes, cables, tresors, tap */
+    gates.forEach(function(gt){
+      g.fillStyle=gt.open?'#51ff7a':'#ff5540';
+      g.fillRect(X(-4.6),Y(gt.z)-3,9.2*scale,6);
+    });
+    cablePoints.forEach(function(c){
+      g.fillStyle=c.done?'#51ff7a':'#ffd23f';
+      g.beginPath(); g.arc(X(c.x),Y(c.z),c.done?5:7,0,7); g.fill();
+      if(!c.done){ g.strokeStyle='rgba(255,210,63,.65)'; g.lineWidth=3;
+        g.beginPath(); g.arc(X(c.x),Y(c.z),11+Math.sin(elapsed*5)*3,0,7); g.stroke(); }
+    });
+    treasures.forEach(function(t){ if(t.taken)return;
+      g.fillStyle='#ffe27a'; g.fillRect(X(t.x)-4,Y(t.z)-4,8,8); });
+    g.fillStyle='#ff3322'; g.beginPath(); g.arc(X(tapPoint.x),Y(tapPoint.z),8,0,7); g.fill();
+    /* Objectiu */
+    var ob=objectiveTarget();
+    g.strokeStyle='#7dff8a'; g.lineWidth=4;
+    g.beginPath(); g.arc(X(ob.x),Y(ob.z),15+Math.sin(elapsed*6)*4,0,7); g.stroke();
+    /* En Bernat, amb la direcció on mira */
+    var fx=-Math.sin(G.yaw),fz=-Math.cos(G.yaw);
+    g.save(); g.translate(X(G.px),Y(G.pz)); g.rotate(Math.atan2(fx,-fz));
+    g.fillStyle='#ffffff'; g.strokeStyle='#23160a'; g.lineWidth=3;
+    g.beginPath(); g.moveTo(0,-15); g.lineTo(10,11); g.lineTo(0,5); g.lineTo(-10,11); g.closePath();
+    g.fill(); g.stroke(); g.restore();
+    g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
+    g.fillText('GPS · Pis '+floorAt(G.pz).n,10,22);
+    /* Text d'objectiu amb distància i fletxa relativa */
+    var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
+    var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
+    gpsObj.innerHTML=ob.icon+' <b>'+ob.nom+'</b><br><span id="gpsFletxa" style="transform:rotate('+
+      Math.round(rel*180/Math.PI)+'deg)">⬆</span> '+Math.round(dist)+' m · ⭐ '+G.score;
+  }
+
+  /* Rètols: apareixen en acostar-s'hi, amb un petit salt */
+  var signSeen={};
+  function updateSigns(){
+    signGroups.forEach(function(s){
+      var d=Math.hypot(G.px-s.x,G.pz-s.z);
+      var k=Math.max(0,Math.min(1,(16-d)/5));
+      var e=k*k*(3-2*k);
+      s.grp.visible=e>0.02;
+      s.grp.scale.setScalar(Math.max(0.001,e));
+      if(d<10&&!signSeen[s.text]&&STOPS.some(function(st){return s.text.indexOf(st.nom.split('·')[0].trim())===0;})){
+        signSeen[s.text]=true; toast('📍 <b>'+s.text+'</b>',2.6,0);
+      }
+    });
+  }
+
+  var _uwHud=updateWorld;
+  updateWorld=function(dt){
+    _uwHud(dt);
+    if(G.mode!=='playing')return;
+    vidaNum.textContent=Math.ceil(Math.max(0,G.health));
+    pill.classList.toggle('vidaBaixa',G.health<=30);
+    survDiv.style.display=(G.thirst<40||G.hunger<40||document.getElementById('oxyWrap').style.display==='block')?'block':'none';
+    btnDyn.style.display=G.dynamite>0?'block':'none';
+    updateSigns();
+    gpsT-=dt; if(gpsT<=0){ gpsT=0.12; drawGps(); }
+  };
+  drawGps(true);
+})();
 
 /* ===== 99_ganxo_proves.js ===== */
 /* Ganxo de proves: només s'activa amb ?proves a l'URL. Exposa l'estat per a les proves automàtiques. */

@@ -13,6 +13,8 @@ També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repos
 ## Compilació
 `node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina-buferrera.html`. Després de compilar, copia'l a `index.html` (arrel) perquè la versió en línia quedi al dia.
 
+El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a dalt a la dreta (toca'l per veure tota la ruta, amb l'objectiu, la distància i una fletxa que hi apunta).
+
 ## Controls
 | Acció | Teclat | Pantalla tàctil |
 |---|---|---|
@@ -20,7 +22,7 @@ També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repos
 | Girar la vista | Fletxes ◀ ▶ o arrossegar | ◀ ▶ o arrossegar |
 | Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
 | Ajuda de tecles | H | ❔ Tecles |
-| Disparar (barricades, roques, cristalls; atordeix criatures) | Clic o F | DISPARA |
+| Llançar una pedra petita (barricades, roques, cristalls; atordeix criatures) | Clic o F | 🪨 PEDRA |
 | Tret sònic (espanta criatures, detona cristalls) | C | SÒNIC |
 | Llançar cuques de llum | Q | LLUM |
 | Saltar | Espai | SALT |

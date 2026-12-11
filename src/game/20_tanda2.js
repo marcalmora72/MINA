@@ -152,7 +152,7 @@ var TUTO=[
   {id:'move',   k:isTouch?'▲ ▼':'W A S D',          t:isTouch?'Camina':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
   {id:'aim',    k:isTouch?'arrossega ↑↓':'ratolí · R/V · roda', t:'Mou la mira amunt i avall'},
-  {id:'shoot',  k:isTouch?'DISPARA':'clic · F',      t:'Dispara on hi ha la mira'},
+  {id:'shoot',  k:isTouch?'🪨 PEDRA':'clic · F',      t:'Llança una pedra on hi ha la mira'},
   {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
   {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},
