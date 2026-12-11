@@ -76,5 +76,5 @@ if(ESTETICA){
   /* Etiqueta de la prova, visible a la pantalla d'inici */
   var sub=document.querySelector('#introScreen .sub');
   if(sub)sub.textContent+=' · Prova estètica '+EST.nom;
-  document.title='Les Mines de Buferrera — '+EST.nom;
+  document.title='La Mina — '+EST.nom;
 }

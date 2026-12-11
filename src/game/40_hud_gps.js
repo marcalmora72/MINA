@@ -66,9 +66,9 @@
   gpsBox.addEventListener('click',function(){ if(typeof openBigMap==='function')openBigMap(); else { gpsBox.classList.toggle('gran'); drawGps(true); } });
 
   var STOPS=[
-    {nom:'Aparcament de Buferrera',x:-3.35,z:100},{nom:'Centre de visitants Pedro Pidal',x:0.9,z:82},
-    {nom:'Mirador del Príncipe',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
-    {nom:'Zona de la mina · vagonetes',x:3.35,z:22},{nom:'Baixada al Pis 1',x:0,z:6.8}
+    {nom:'Aparcament d\'accés',x:-3.35,z:100},{nom:'Centre d\'interpretació',x:0.9,z:82},
+    {nom:'Mirador de la vall',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
+    {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada al Pis 1',x:0,z:6.8}
   ];
   function objectiveTarget(){
     if(G.pz>6){

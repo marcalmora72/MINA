@@ -1,17 +1,17 @@
-# Les Mines de Buferrera · Cinc pisos cap avall
+# La Mina · Cinc pisos cap avall
 
-Joc d'acció, punteria i exploració en 3D i tercera persona, a la mina real de Buferrera (Llacs de Covadonga). En Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap que inunda la mina i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
+Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap que inunda la mina i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
 
 ## Requisits
 Un navegador modern amb WebGL (Chrome, Edge, Firefox o Safari). Funciona a l'ordinador i al mòbil.
 
 ## Execució
-Obre `dist/mina-buferrera.html` (o la còpia `Mina de Buferrera - joc.html` a la carpeta del projecte). No cal instal·lar res.
+Obre `dist/mina.html` (o la còpia `La Mina - joc.html` a la carpeta del projecte). No cal instal·lar res.
 
 També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repositori és una còpia del joc compilat.
 
 ## Compilació
-`node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina-buferrera.html`. Després de compilar, copia'l a `index.html` (arrel) perquè la versió en línia quedi al dia.
+`node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina.html`. Després de compilar, copia'l a `index.html` (arrel) perquè la versió en línia quedi al dia.
 
 El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a dalt a la dreta (toca'l per veure tota la ruta, amb l'objectiu, la distància i una fletxa que hi apunta).
 

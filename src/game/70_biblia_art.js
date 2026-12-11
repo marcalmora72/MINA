@@ -2,7 +2,7 @@
    BÍBLIA D'ART APLICADA (2026-12-11, referències de Marçal)
    Paleta: roca pissarra freda, focus àmbar càlid, bioluminescència
    cian, interactius grocs. Fotos reals: teulada vermella del centre
-   Pedro Pidal, tanques de fusta, herba, marcs de fusta al túnel,
+   centre d\'interpretació, tanques de fusta, herba, marcs de fusta al túnel,
    vagonetes rovellades amb pedres, murs de pedra seca.
    Resum escrit a REFERENCIES.md. Només visual.
    ===================================================================== */
@@ -52,7 +52,7 @@
       st.position.set(w[0],0.95,z); st.rotation.set(z,z*2,0); scene.add(st);
     }
   });
-  /* Centre de visitants Pedro Pidal: pedra i teulada de teula vermella */
+  /* Centre d\'interpretació: pedra i teulada de teula vermella */
   box(3.35,2.45,4.35,stoneM,3.3,1.22,82);
   var roof=box(3.1,3.1,4.7,tileM,3.3,3.2,82); roof.rotation.z=0.785; roof.scale.y=0.42;
   box(0.14,1.7,1.0,MAT.woodDark,1.6,0.85,82);

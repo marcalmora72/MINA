@@ -44,7 +44,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     g.clearRect(0,0,t.W,t.H);
     g.fillStyle='#10160f'; g.fillRect(0,0,t.W,t.H);
     /* Bandes de pis amb nom */
-    var bandes=[{nom:'SUPERFÍCIE · ruta de Buferrera',z0:112,z1:6,c:'rgba(120,180,110,.13)'},
+    var bandes=[{nom:'SUPERFÍCIE · ruta de la superfície',z0:112,z1:6,c:'rgba(120,180,110,.13)'},
       {nom:'PIS 1 · La galeria de la boca',z0:6,z1:-38,c:'rgba(214,190,140,.10)'},
       {nom:'PIS 2 · Les trinxeres',z0:-38,z1:-80,c:'rgba(200,160,110,.13)'},
       {nom:'PIS 3 · Els túnels dels antics',z0:-80,z1:-122,c:'rgba(180,140,100,.10)'},
@@ -67,10 +67,10 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     g.fillStyle='rgba(90,180,230,.65)';
     g.fillRect(X(4.6),Y(2.5),6*s,7*s); g.fillRect(X(-10.6),Y(-7.5),6*s,7*s);
     g.fillStyle='#dff2ff'; g.font='bold '+Math.max(15,3*s)+'px sans-serif'; g.textAlign='center';
-    g.fillText('Llac Ercina',X(7.6),Y(4.2)); g.fillText('Llac Enol',X(-7.6),Y(-13.5));
+    g.fillText('Llac de l\'est',X(7.6),Y(4.2)); g.fillText('Llac de l\'oest',X(-7.6),Y(-13.5));
     /* Parades de la ruta */
-    var parades=[[100,'Aparcament'],[82,'Centre Pedro Pidal'],[64.4,'Mirador del Príncipe'],
-      [46.2,"Túnel d'entrada"],[22,'Zona de la mina'],[6.8,'Baixada al Pis 1']];
+    var parades=[[100,'Aparcament'],[82,'Centre d\'interpretació'],[64.4,'Mirador de la vall'],
+      [46.2,"Túnel d'entrada"],[22,'Pati de vagonetes'],[6.8,'Baixada al Pis 1']];
     parades.forEach(function(p){
       g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(0),Y(p[0]),Math.max(5,0.55*s),0,7); g.fill();
       g.fillStyle='#dff2ff'; g.textAlign='left';

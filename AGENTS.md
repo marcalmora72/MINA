@@ -1,4 +1,4 @@
-# AGENTS.md · Les Mines de Buferrera
+# AGENTS.md · La Mina
 
 ## Tecnologia i justificació
 - **Three.js** (empaquetat dins `src/vendor/three.bundle.js`, versió r186 amb extres) i JavaScript pla, sense framework.
@@ -20,7 +20,7 @@
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
 
 ## Com executar-lo
-`node tools/build.js` i obrir `dist/mina-buferrera.html`.
+`node tools/build.js` i obrir `dist/mina.html`.
 
 ## Com provar-lo
 - `node tools/recorregut.js`: recorregut sencer automàtic (29 comprovacions), headless amb Chrome i Playwright.
@@ -31,7 +31,7 @@
 Identificadors en anglès, comentaris i textos en català. Commits petits en català.
 
 ## Repositori
-GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/mina/. Després de compilar, copia `dist/mina-buferrera.html` a `index.html`. Còpia de seguretat: `mina-buferrera.bundle` a la carpeta del projecte.
+GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/mina/. Després de compilar, copia `dist/mina.html` a `index.html`. Còpia de seguretat: `mina.bundle` a la carpeta del projecte.
 
 ## Proves bàsiques (han de funcionar sempre)
 1. Entrada fluida des de l'aparcament (z=108) fins a la boca, sense bloquejos; els rètols de la ruta queden separats ~18 m perquè no se solapin.
@@ -52,8 +52,8 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 18. La vagoneta no deixa pujar fins que els cables del pis 1 estan reparats, i ho diu clarament; reparar és acostar-s'hi, que surti el botó REPARA i mantenir-lo premut fins que la barra s'ompli (amb percentatge).
 13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
 19. Vida, set i gana canvien de color i parpellegen als mínims (≤30); el botó del quadern creix uns segons quan hi entra una descoberta.
-20. Veu interior d'en Bernat i ràdio de la Marta segons el guió nou de Marçal (GUIO.md): frases curtes, intro en dues càpsules, noms reals de Buferrera als rètols, pedra petita (no tret) i tret sònic que espanta; botó 🔊/🔇 silencia veu i sons de gruta alhora, subtítols opcionals 💬, sons de gruta (aire, gotes, cruixits).
+20. Veu interior d'en Bernat i ràdio de la Marta segons el guió nou de Marçal (GUIO.md): frases curtes, intro en dues càpsules, noms genèrics als rètols, cap nom real, pedra petita (no tret) i tret sònic que espanta; botó 🔊/🔇 silencia veu i sons de gruta alhora, subtítols opcionals 💬, sons de gruta (aire, gotes, cruixits).
 21. Mapa gran tocant el GPS o amb G: tota la mina pis a pis, zoom i arrossegar, marques 📌 que es posen/treuen tocant i es veuen també al GPS petit.
-22. Estètica segons la Bíblia d'Art (REFERENCIES.md): roca pissarra freda, focus àmbar, bioluminescència cian, Bernat amb casc groc i granota blau marí, portada LA MINA a l'inici, teulada vermella al centre Pedro Pidal, tanques/herba/marcs de fusta i vagonetes rovellades com a les fotos reals.
+22. Estètica segons la Bíblia d'Art (REFERENCIES.md): roca pissarra freda, focus àmbar, bioluminescència cian, Bernat amb casc groc i granota blau marí, portada LA MINA a l'inici, teulada vermella al centre d'interpretació, tanques/herba/marcs de fusta i vagonetes rovellades com a les fotos de referència.
 23. Lluminositat graduable amb el lliscador ☀️ Llum de la pastilla (50–210%, es guarda); per defecte més llum que abans, la foscor és ambient, no un obstacle.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.

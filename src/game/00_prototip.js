@@ -83,7 +83,7 @@ var SEG=[
 ];
 var FLOOR_INFO=[
   {n:1,name:"Pis 1 · La galeria de la boca",z0:6,z1:-38},
-  {n:2,name:"Pis 2 · Les trinxeres de Buferrera",z0:-46,z1:-80},
+  {n:2,name:"Pis 2 · Les trinxeres antigues",z0:-46,z1:-80},
   {n:3,name:"Pis 3 · Els túnels dels antics",z0:-88,z1:-122},
   {n:4,name:"Pis 4 · La galeria inundada",z0:-130,z1:-164},
   {n:5,name:"Pis 5 · La cambra del transformador",z0:-172,z1:-208}
@@ -1040,7 +1040,7 @@ function doInteract(it){
         story('Ràdio · Marta','Pis '+cp.floor+' il·luminat!','Tota la llum d\'aquest pis torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
-        story('Les Mines de Buferrera','LA LLUM HA TORNAT','El transformador brunz i tots cinc pisos s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
+        story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots cinc pisos s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
         G.pendingWin=3.2;
       }
     }
@@ -1452,7 +1452,7 @@ function startGame(){
   G.mode='playing';
   camPos.set(G.px,G.py+3.1,G.pz+7);
   story('Ràdio · Marta','El transformador, negat','Bernat, et segueixo per ràdio. El transformador s\'ha negat i tota la mina és a les fosques.',5);
-  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —Pedro Pidal, el mirador del Príncipe i el túnel de les vies— trobaràs la boca de la mina. Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
+  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —el centre d\'interpretació, el mirador de la vall i el túnel de les vies— trobaràs la boca de la mina. Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
   story('En Bernat','La missió','Cinc pisos cap avall. A cada pis, arreglar els cables; al fons, trobar el tap.',5);
   updateHUD();
 }
@@ -1463,8 +1463,8 @@ function endGame(win){
   var es=document.getElementById('endScreen'); es.style.display='flex';
   document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'💔 Vida a zero: la foscor ha guanyat… aquesta vegada';
   document.getElementById('endText').textContent=win?
-    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel dels Picos de Europa. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, els 5 pisos de Buferrera tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. Buferrera torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
-    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. Buferrera continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
+    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel de les muntanyes. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, els 5 pisos de la mina tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. La mina torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
+    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. La mina continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
   document.getElementById('endScore').textContent=G.score;
   document.getElementById('endCables').textContent=cablePoints.filter(function(c){return c.done;}).length+'/9';
   document.getElementById('endKills').textContent=G.kills;
@@ -1554,7 +1554,7 @@ window.addEventListener('resize',function(){
   renderer.setSize(window.innerWidth,window.innerHeight);
 });
 
-/* ================= BUFERRERA REAL: entrada, ruta circular i final al llac ================= */
+/* ================= ENTRADA, ruta circular i final al llac ================= */
 G.finaleStage=0; G.routeFloor=0;
 var _FY=FY;
 FY=function(z){ if(z>6)return 0; return _FY(z); };
@@ -1618,8 +1618,8 @@ function makeSign(text,x,y,z,big,rotY){
   box(1.7,0.55,0.85,carM,3.6,0.3,99.5); box(1.7,0.55,0.85,carM2,3.6,0.3,102);
   box(0.85,0.55,1.7,carM,1.9,0.3,103.3);
   staticBlockers.push({x0:1.1,x1:4.6,z0:104.5,z1:98});
-  makeSign('Aparcament de Buferrera',-4.35,0,100,true);
-  // Centre de visitants Pedro Pidal (building, east side)
+  makeSign('Aparcament d\'accés',-4.35,0,100,true);
+  // Centre d\'interpretació (building, east side)
   var wallM=new THREE.MeshStandardMaterial({color:0xcfc4ae,roughness:0.85});
   box(3.2,2.4,4.2,wallM,3.3,1.2,82);
   var roof=box(2.7,2.7,4.5,new THREE.MeshStandardMaterial({color:0x7a4a30,roughness:0.8}),3.3,3.15,82);
@@ -1628,13 +1628,13 @@ function makeSign(text,x,y,z,big,rotY){
   var winM=new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffca55,emissiveIntensity:0.9});
   box(0.1,0.7,0.8,winM,1.66,1.6,80.6); box(0.1,0.7,0.8,winM,1.66,1.6,83.4);
   staticBlockers.push({x0:1.5,x1:5.1,z0:84.3,z1:79.7});
-  makeSign('Centre de visitants Pedro Pidal',0.9,0,82,true);
-  // Mirador del Príncipe (west platform + railing)
+  makeSign('Centre d\'interpretació',0.9,0,82,true);
+  // Mirador de la vall (west platform + railing)
   box(1.7,0.5,3.4,MAT.wood,-4.35,0.25,66);
   box(0.08,0.08,3.4,MAT.woodDark,-3.6,1.05,66);
   [64.5,66,67.5].forEach(function(rz){ box(0.07,0.6,0.07,MAT.woodDark,-3.6,0.75,rz); });
   staticBlockers.push({x0:-5.3,x1:-3.9,z0:67.8,z1:64.2});
-  makeSign('Mirador del Príncipe',-3.3,0,64.4,true);
+  makeSign('Mirador de la vall',-3.3,0,64.4,true);
   // Túnel d'entrada: ~20 m of narrowed rock passage with the rails
   box(1.7,5.8,18,MAT.rock,-3.55,2.9,35).castShadow=false;
   box(1.7,5.8,18,MAT.rock,3.55,2.9,35).castShadow=false;
@@ -1660,11 +1660,11 @@ function makeSign(text,x,y,z,big,rotY){
   miniCart(3.3,19,0.25); miniCart(-3.4,10,-0.15);
   staticBlockers.push({x0:2.4,x1:4.3,z0:20.5,z1:17.5});
   staticBlockers.push({x0:-4.3,x1:-2.4,z0:11.5,z1:8.5});
-  makeSign('Zona de la mina · vagonetes antigues',4.35,0,22,true);
+  makeSign('Pati de vagonetes',4.35,0,22,true);
   makeSign('Baixada al Pis 1 · la galeria de la boca',0,0,6.8,true);
 })();
 
-/* ---- Els llacs dins el pis 1: Ercina (est), Entrellacs, Enol (oest) ---- */
+/* ---- Els llacs dins el pis 1: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
 (function lakes(){
   function alcove(cx,cz,backX,rotY,name){
     box(6.4,0.4,7,MAT.floor,cx,-0.2,cz).castShadow=false;
@@ -1678,14 +1678,14 @@ function makeSign(text,x,y,z,big,rotY){
       rk.scale.setScalar(0.3+Math.random()*0.3); rk.castShadow=true; scene.add(rk); }
     makeSign(name,backX+(backX>0?-0.85:0.85),0,cz,false,rotY);
   }
-  alcove(7.7,-1,11.1,-Math.PI/2,'Llac Ercina');
-  alcove(-7.7,-11,-11.1,Math.PI/2,'Llac Enol');
+  alcove(7.7,-1,11.1,-Math.PI/2,'Llac de l\'est');
+  alcove(-7.7,-11,-11.1,Math.PI/2,'Llac de l\'oest');
   box(0.08,0.08,2.6,MAT.woodDark,-4.85,1.0,-6);
-  makeSign("Mirador d'Entrellacs",-4.35,0,-6,false);
+  makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
 
-/* ---- Cada pis reprodueix la ruta circular real, sota terra ---- */
-var ROUTE_STOPS=['Aparcament','Centre de visitants Pedro Pidal','Mirador del Príncipe',"Túnel d'entrada",'Zona de la mina','Llac Ercina',"Mirador d'Entrellacs",'Llac Enol','Tornada · baixada'];
+/* ---- Cada pis reprodueix la ruta circular de la superfície, sota terra ---- */
+var ROUTE_STOPS=['Aparcament','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
 (function floorStations(){
   var lakePanelM=new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:1.1,roughness:0.2});
   FLOOR_INFO.forEach(function(fi){
@@ -1795,7 +1795,7 @@ updateWorld=function(dt){
   }
   if(G.mode==='playing'&&G.finaleStage===0&&G.pz<6&&G.pz>-40){
     if(G.routeFloor!==1){ G.routeFloor=1;
-      story('En Bernat','La ruta, sota terra','Aquest pis reprodueix la ruta circular de Buferrera, galeria a galeria: aparcament, Pedro Pidal, Príncipe, túnel, zona de la mina, Ercina, Entrellacs, Enol i tornada. Els cartells de les parets la van marcant.',7); }
+      story('En Bernat','La ruta, sota terra','Aquest pis reprodueix la ruta circular de la superfície, galeria a galeria: aparcament, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
   }
 };
 var _updateCamera2=updateCamera;
@@ -1816,6 +1816,6 @@ resetGame=function(){
   fadeEl.style.opacity='0';
   player.position.set(0,0,108);
 };
-/* Start at the real parking of Buferrera */
+/* Start at the access parking */
 G.px=0; G.pz=108; G.py=0;
 player.position.set(0,0,108);

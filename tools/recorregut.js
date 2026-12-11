@@ -8,7 +8,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file:///home/claude/mina/dist/mina-buferrera.html?proves');
+  await p.goto('file:///home/claude/mina/dist/mina.html?proves');
   await p.waitForTimeout(2000);
   await p.click('#btnStart'); await p.waitForTimeout(500);
   const E = (fn, arg) => p.evaluate(fn, arg);

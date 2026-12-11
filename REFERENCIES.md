@@ -1,7 +1,7 @@
-# Referències visuals — Les Mines de Buferrera
+# Referències visuals — La Mina
 
 Material passat per Marçal el 2026-12-11: Bíblia d'Art i Dossier de Producció 3D,
-dossier del projecte, fotos reals de Buferrera, làmina de la bíblia d'art i
+dossier del projecte, fotos de referència, làmina de la bíblia d'art i
 portada «LA MINA». Els fitxers originals són a la carpeta del projecte
 (`files/referencies-visuals/`); aquí hi queda el resum aplicable al joc.
 
@@ -15,8 +15,8 @@ portada «LA MINA». Els fitxers originals són a la carpeta del projecte
 - Ombres fredes (blau/violaci), mai negre pur; contrast càlid-fred; llum en zebra
   als passadissos; boira lleugera per separar plans.
 
-## Fotos reals de Buferrera
-- Centre de visitants Pedro Pidal: pedra, **teulada de teula vermella**, prat verd.
+## Fotos de referència
+- Centre d'interpretació: pedra, **teulada de teula vermella**, prat verd.
 - Túnel d'entrada: **marc de fusta** (puntals i llinda), vies sobre grava, tanca de fusta.
 - Vagonetes **rovellades** (taronja-marró) carregades de pedres, sobre vies amb travesses.
 - Murs de **pedra seca**, tanques de fusta marró, herba verda i roca calcària grisa.

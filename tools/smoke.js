@@ -6,7 +6,7 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
   const errs = [];
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  await p.goto('file:///home/claude/mina/dist/mina-buferrera.html?proves');
+  await p.goto('file:///home/claude/mina/dist/mina.html?proves');
   await p.waitForTimeout(2500);
   await p.screenshot({ path: '/home/claude/mina/shot_intro.png' });
   await p.click('#btnStart');

@@ -1,4 +1,4 @@
-/* Ganxo de proves: només s'activa amb ?proves a l'URL. Exposa l'estat per a les proves automàtiques. */
+/* Ganxo de proves: només s'activa amb ?proves a l'URL. Exposa l\'estat per a les proves automàtiques. */
 if(/[?&]proves/.test(location.search)){
   window.__mina={
     G:G, get enemies(){return enemies;}, cablePoints:cablePoints, gates:gates, pickups:pickups,

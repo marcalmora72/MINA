@@ -3,7 +3,7 @@
    1. Cuques de llum llançables (il·luminació activa)
    2. Gestió de l'aire: avisos progressius, bosses d'aire i flors subaquàtiques
    3. Tret sònic no letal: les criatures s'espanten i fugen (mai no moren)
-   4. Quadern visual de descobertes amb dades de Buferrera i pistes de l'aigua
+   4. Quadern visual de descobertes amb dades de la mina i pistes de l'aigua
    5. Millores d'equip pis a pis: focus (pis 1), ganxo (pis 2), visor (pis 3)
    ===================================================================== */
 
@@ -318,15 +318,15 @@ var JCATS=[
 ];
 var JTEXTS={
   mineral:[
-    ['Mineral nº 1 · violeta','Dada: Buferrera es va obrir cap al 1879. S\'hi extreia manganès, mercuri i ferro, al principi a pic i pala.'],
+    ['Mineral nº 1 · violeta','Dada: La mina es va obrir cap al 1879. S\'hi extreia manganès, mercuri i ferro, al principi a pic i pala.'],
     ['Mineral nº 2 · negre brillant','Dada: el mineral baixava amb ases fins a Cangas de Onís, d\'allà en tren fins a Ribadesella, i en vaixell cap a Europa.'],
-    ['Mineral nº 3 · vermellós','Dada: durant la Primera Guerra Mundial, Buferrera va ser la principal mina europea de ferro-manganès per als aliats.'],
+    ['Mineral nº 3 · vermellós','Dada: durant la Primera Guerra Mundial, aquesta va ser una de les principals mines europees de ferro-manganès per als aliats.'],
     ['Mineral nº 4 · translúcid','Dada: l\'explotació va funcionar fins al 1973 i es va tancar del tot el 1979.']],
   flor:[
     ['Flor 1','Pista: només creixen on la roca està sempre humida. Aquí l\'aigua fa anys que s\'escola, no només aquesta nit.'],
-    ['Flor 2','Pista: les arrels busquen l\'oest, cap al llac Enol. Una part de l\'aigua ve d\'allà.'],
+    ['Flor 2','Pista: les arrels busquen l\'oest, cap al llac de l\'oest. Una part de l\'aigua ve d\'allà.'],
     ['Flor 3','Pista: aigua freda i neta, sense òxid. No és pluja: és aigua de llac filtrada per la roca.'],
-    ['Flor 4','Pista: calç a la paret de l\'est. L\'aigua de l\'Ercina també entra, per les galeries velles.'],
+    ['Flor 4','Pista: calç a la paret de l\'est. L\'aigua del llac de l\'est també entra, per les galeries velles.'],
     ['Flor 5','Pista: les dues filtracions s\'ajunten cap avall. Les galeries velles fan d\'embut fins al pis 5.']],
   niu:[
     ['Niu dels túnels','Els llangardaixos de la mina ponen on la roca guarda calor. Si se\'ls espanta, tornen al niu: no cal fer-los mal.'],
@@ -352,12 +352,12 @@ function toggleJournal(){
   if(G.mode==='quadern'){ j.style.display='none'; G.mode='playing'; lastT=performance.now(); return; }
   if(G.mode!=='playing')return;
   G.mode='quadern';
-  var html='<div class="book"><h2>📓 Quadern de la mina</h2><div class="sub">Buferrera, 1879–1979 · el que en Bernat ha anat descobrint pis a pis</div>';
+  var html='<div class="book"><h2>📓 Quadern de la mina</h2><div class="sub">La mina, 1879–1979 · el que en Bernat ha anat descobrint pis a pis</div>';
   var clues=G.journal.filter(function(e){return e.cat==='flor'||e.cat==='mapa';}).length;
   html+='<h3>💧 D\'on ve l\'aigua?</h3><div class="clue">'+
     (clues===0?'Encara no ho sé. Les flors fluorescents i els mapes dels baguls haurien de donar pistes.':
      clues<4?'Comença a quadrar: l\'aigua no és de pluja, ve dels llacs i baixa per les galeries velles. Em falten peces.':
-     'Ho tinc: l\'aigua de l\'Enol i l\'Ercina es filtra per les galeries velles i baixa com per un embut fins al pis 5, on el tap del desguàs està mal tancat. Si giro el tap, l\'aigua marxarà.')+
+     'Ho tinc: l\'aigua dels dos llacs es filtra per les galeries velles i baixa com per un embut fins al pis 5, on el tap del desguàs està mal tancat. Si giro el tap, l\'aigua marxarà.')+
     (G.tapDone?'<br><b>Fet:</b> el tap ja és fora. Ara cal un dic al llac perquè no torni a passar.':'')+'</div>';
   JCATS.forEach(function(c){
     var got=G.journal.filter(function(e){return e.cat===c.id;});
