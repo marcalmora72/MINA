@@ -1005,7 +1005,7 @@ var interactProg=0, interactCur=null;
 function currentInteract(){
   var list=[], i, c;
   for(i=0;i<cablePoints.length;i++){ c=cablePoints[i]; if(!c.done)
-    list.push({x:c.x,z:c.z,btn:'REPARA',dur:1.6,label:(c.floor===5&&!G.tapDone)?'El quadre és sota l\'aigua: primer cal girar EL TAP':'Repara · '+c.label,cp:c,act:'cable'}); }
+    list.push({x:c.x,z:c.z,btn:'REPARA',dur:1.6,label:(c.floor===5&&!G.tapDone)?'El quadre és sota l\'aigua: primer cal girar EL TAP':'⚡ '+c.label+' · mantén premut REPARA fins que la barra s\'ompli',cp:c,act:'cable'}); }
   if(!tapPoint.done) list.push({x:tapPoint.x,z:tapPoint.z,btn:'GIRA EL TAP',dur:2.4,label:'Gira EL TAP per buidar l\'aigua del transformador',act:'tap'});
   for(i=0;i<lightPoints.length;i++){ c=lightPoints[i]; if(!c.done)
     list.push({x:c.x,z:c.z,btn:'CONNECTA',dur:1.2,label:'Connecta · '+c.label,lp:c,act:'light'}); }
@@ -1015,7 +1015,10 @@ function currentInteract(){
   list.push({x:-11.2,z:-111,btn:'ESCALA',dur:0.9,label:'Escala fins a la cornisa de la cova',act:'climbUp'});
   list.push({x:-11.9,z:-111,btn:'BAIXA',dur:0.7,label:'Baixa de la cornisa per la corda',act:'climbDown'});
   if(fireflies.jar&&!fireflies.active) list.push({x:-3.8,z:-78,btn:'ALLIBERA',dur:0.8,label:'Allibera les cuques de llum: t\'il·luminaran el camí',act:'jar'});
-  list.push({x:0,z:cart.z,btn:'VAGONETA',dur:0.5,label:'Puja a la vagoneta i viatja per les vies',act:'cart'});
+  var cartCables=floorCables(1).filter(function(c){return !c.done;}).length;
+  if(cartCables>0) list.push({x:0,z:cart.z,btn:'🔒 VAGONETA',dur:0.5,
+    label:'🔒 No pots pujar a la vagoneta fins que reparis els '+cartCables+' cable'+(cartCables===1?'':'s')+' del pis 1 · segueix el GPS ⚡',act:'cartLocked'});
+  else list.push({x:0,z:cart.z,btn:'VAGONETA',dur:0.5,label:'Puja a la vagoneta i viatja per les vies',act:'cart'});
   for(i=0;i<baguls.length;i++){ c=baguls[i]; if(!c.opened)
     list.push({x:c.x,z:c.z,btn:'OBRE',dur:1.2,label:G.keys[c.key]?('Obre · '+c.label):(c.label+' · et falta la '+(c.key==='keyCopper'?'clau de coure':'clau de plata')),bg:c,act:'bagul'}); }
   var best=null,bd=2.7;
@@ -1080,6 +1083,10 @@ function doInteract(it){
   else if(it.act==='climbDown'){
     G.anim={type:'climb',t:0,dur:0.8,x0:G.px,z0:G.pz,y0:G.py,x1:-10.6,z1:-111,y1:FY(-111)};
     sJump();
+  }
+  else if(it.act==='cartLocked'){
+    beep(180,120,0.18,'square',0.09);
+    story('En Bernat','La vagoneta, sense llum, no va enlloc','Primer he de reparar els cables del pis 1: són els quadres amb la bombeta vermella. M\'hi acosto, surt el botó REPARA i el mantinc premut fins que la barra s\'ompli. El GPS ⚡ em marca on són.',6);
   }
   else if(it.act==='cart'){
     var target=(cart.at==='A')?cart.zB:cart.zA;
@@ -1362,6 +1369,7 @@ function updateWorld(dt){
     elBtnRepair.style.display='block'; elBtnRepair.textContent=it.btn;
     var holding=keys.KeyE||touch.repair;
     if(holding){ interactProg+=dt/it.dur; elRepWrap.style.display='block'; elRepBar.style.width=Math.min(100,interactProg*100)+'%';
+      elObjText.innerHTML='<b>'+it.label+'</b><br>Mantenint premut… '+Math.min(100,Math.round(interactProg*100))+'%';
       if(Math.random()<dt*8)sSpark();
       if(interactProg>=1){ interactProg=0; elRepWrap.style.display='none'; doInteract(it); } }
     else { interactProg=Math.max(0,interactProg-dt*3); if(interactProg<=0)elRepWrap.style.display='none'; else elRepBar.style.width=interactProg*100+'%'; }

@@ -49,5 +49,6 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 15. La barra de vida es veu sempre (amb número); si arriba a zero, la pantalla ho explica.
 16. El GPS marca en Bernat, l'objectiu amb distància i fletxa, cables i portes; tocant-lo s'amplia a tota la ruta.
 17. Els rètols de la ruta apareixen en acostar-s'hi, no des de lluny.
+18. La vagoneta no deixa pujar fins que els cables del pis 1 estan reparats, i ho diu clarament; reparar és acostar-s'hi, que surti el botó REPARA i mantenir-lo premut fins que la barra s'ompli (amb percentatge).
 13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.

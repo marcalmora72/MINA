@@ -37,6 +37,8 @@
    '.actBtn{width:54px !important;height:54px !important;font-size:10.5px !important;background:rgba(24,17,10,.8);backdrop-filter:blur(3px)}'+
    '#btnShoot{width:72px !important;height:72px !important;font-size:13px !important;background:rgba(90,62,30,.92) !important}'+
    '#btnJump{width:62px !important;height:62px !important}'+
+   '#btnRepair{width:76px !important;height:76px !important;font-size:12px !important;background:rgba(20,110,70,.95) !important;animation:repPulse .7s infinite alternate}'+
+   '@keyframes repPulse{from{box-shadow:0 0 0 rgba(80,255,170,0)}to{box-shadow:0 0 18px rgba(80,255,170,.85)}}'+
    '@media (min-width:700px){#gpsBox{width:138px}#gps{width:128px;height:162px}#story{width:min(480px,44vw)}}';
   document.head.appendChild(css);
 
