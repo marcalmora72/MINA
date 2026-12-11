@@ -63,7 +63,7 @@
   var gps=document.createElement('canvas'); gps.id='gps'; gps.width=256; gps.height=324;
   gpsBox.appendChild(gps);
   var gpsObj=document.createElement('div'); gpsObj.id='gpsObj'; gpsBox.appendChild(gpsObj);
-  gpsBox.addEventListener('click',function(){ gpsBox.classList.toggle('gran'); drawGps(true); });
+  gpsBox.addEventListener('click',function(){ if(typeof openBigMap==='function')openBigMap(); else { gpsBox.classList.toggle('gran'); drawGps(true); } });
 
   var STOPS=[
     {nom:'Aparcament de Buferrera',x:-3.35,z:100},{nom:'Centre de visitants Pedro Pidal',x:0.9,z:82},
@@ -126,6 +126,8 @@
     treasures.forEach(function(t){ if(t.taken)return;
       g.fillStyle='#ffe27a'; g.fillRect(X(t.x)-4,Y(t.z)-4,8,8); });
     g.fillStyle='#ff3322'; g.beginPath(); g.arc(X(tapPoint.x),Y(tapPoint.z),8,0,7); g.fill();
+    if(typeof mapMarks!=='undefined'&&mapMarks){ g.font='bold 20px sans-serif'; g.textAlign='center';
+      mapMarks.forEach(function(m){ g.fillText('📌',X(m.x),Y(m.z)+7); }); }
     /* Objectiu */
     var ob=objectiveTarget();
     g.strokeStyle='#7dff8a'; g.lineWidth=4;

@@ -536,7 +536,7 @@ function checkBeats(){
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
     story('Ràdio · Marta','Pis 2 · Les trinxeres','Bernat, aquí baix hi ha les trinxeres de l\'antiga explotació: són fondes, salta-les o busca els taulons. I vigila les aranyes de cova, que amb la foscor surten dels nius.',6); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Pis 3 · Túnels amagats','Els plànols vells marquen dos túnels laterals que no surten als nous. Si hi ha cables allà dins, estaran darrere de taulons vells: dispara\'ls per obrir pas.',6); }
+    story('Ràdio · Marta','Pis 3 · Túnels amagats','Els plànols vells marquen dos túnels laterals que no surten als nous. Si hi ha cables allà dins, estaran darrere de taulons vells: trenca\'ls amb pedres per obrir pas.',6); }
   if(!BEATS.f4&&G.pz<-130){ BEATS.f4=true;
     story('En Bernat · Pis 4','Aigua fins als turmells','Aquí l\'aigua ja cobreix el terra i amaga els forats. El transformador és un pis més avall… i el tap també. Gairebé hi sóc.',6); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
@@ -1289,7 +1289,7 @@ function updateWorld(dt){
   rockTraps.forEach(function(rt){
     if(!rt.done&&G.pz<rt.z){ rt.done=true;
       warnThenRock(G.px,G.pz-1,0.9); warnThenRock(G.px+1.2,G.pz-3,1.35); warnThenRock(G.px-1.2,G.pz-5,1.8);
-      story('En Bernat','El sostre cruix…','Roques a punt de caure! Les marques vermelles diuen on cauran: mou-te i, si pots, dispara\'ls a l\'aire.',4);
+      story('En Bernat','El sostre cruix…','Roques a punt de caure! Les marques vermelles diuen on cauran: mou-te i, si pots, trenca\'ls a l\'aire amb una pedra.',4);
     } });
   /* ambient falling rocks */
   ambientRockT-=dt;

@@ -51,4 +51,7 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 17. Els rètols de la ruta apareixen en acostar-s'hi, no des de lluny, i desapareixen als 3 segons (tornen si te n'allunyes i hi tornes). El «Com es juga» és plegable i comença plegat.
 18. La vagoneta no deixa pujar fins que els cables del pis 1 estan reparats, i ho diu clarament; reparar és acostar-s'hi, que surti el botó REPARA i mantenir-lo premut fins que la barra s'ompli (amb percentatge).
 13. En topar amb una porta tancada surt l'avís de quants cables falten i on és el més proper.
+19. Vida, set i gana canvien de color i parpellegen als mínims (≤30); el botó del quadern creix uns segons quan hi entra una descoberta.
+20. Veu interior d'en Bernat (llegeix rètols i història, guió a GUIO.md) amb botó 🔊/🔇, subtítols opcionals 💬, tecla M per silenciar tot, i sons de gruta (aire, gotes, cruixits).
+21. Mapa gran tocant el GPS o amb G: tota la mina pis a pis, zoom i arrossegar, marques 📌 que es posen/treuen tocant i es veuen també al GPS petit.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.

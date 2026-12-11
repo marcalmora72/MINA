@@ -87,7 +87,7 @@ function hitPracticeTarget(){
   var n=practiceTargets.filter(function(x){return x.hit;}).length;
   toast('🎯 Diana '+t.nom+' encertada · '+n+'/3',2.2,1);
   if(n===3){ tutoMark('targets');
-    story('En Bernat','Bona punteria','Amunt, avall i al mig: ja sé apuntar. Amb la mira on vull, cap aranya s\'escaparà del tret… ni del sònic.',4.5); }
+    story('En Bernat','Bona punteria','Amunt, avall i al mig: ja sé apuntar. Amb la mira on vull, cap aranya s\'escaparà de la pedra… ni del sònic.',4.5); }
 }
 var _tsT2=tryShoot;
 tryShoot=function(){
