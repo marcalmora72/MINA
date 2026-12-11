@@ -1,6 +1,6 @@
 # Les Mines de Buferrera · Cinc pisos cap avall
 
-Joc d'acció, punteria i exploració en 3D i tercera persona, a la mina real de Buferrera (Llacs de Covadonga). En Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap que inunda la mina i surt pel llac. **No es dispara mai contra persones**, i les criatures tampoc no moren: s'espanten i fugen.
+Joc d'acció, punteria i exploració en 3D i tercera persona, a la mina real de Buferrera (Llacs de Covadonga). En Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap que inunda la mina i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
 
 ## Requisits
 Un navegador modern amb WebGL (Chrome, Edge, Firefox o Safari). Funciona a l'ordinador i al mòbil.
