@@ -110,7 +110,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Mines de Buferrera · Llacs de Covadonga · v2.0</div>
+    <div class="sub">Mines de Buferrera · Llacs de Covadonga · v2.1</div>
     <h1>Cinc pisos cap avall</h1>
     <p>El transformador s'ha inundat i la mina ha quedat a les fosques.<br>
     Baixa <b>5 pisos</b>, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.<br>
@@ -8225,7 +8225,12 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   if(!/[?&]estetica=/.test(location.search)){
     scene.background=new THREE.Color(0x16202b);
     if(scene.fog){ scene.fog.color.set(0x1b2836); }
-    renderer.toneMappingExposure=1.14;
+    renderer.toneMappingExposure=1.42;
+    scene.traverse(function(o){
+      if(o.isAmbientLight){ o.color.set(0xbdd2e8); o.intensity=1.25; }
+      else if(o.isHemisphereLight){ o.color.set(0xa8c4de); o.groundColor.set(0x3a4656); o.intensity=1.0; }
+    });
+    if(typeof headLamp!=='undefined'&&headLamp)headLamp.intensity=3.1;
     MAT.rock.color.set(0x93a9bc);       /* calcària pissarra freda */
     MAT.floor.color.set(0x8494a2);
     MAT.wood.color.set(0x8a5a30);       /* fusta càlida */
@@ -8320,6 +8325,41 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   for(var i=0;i<260;i++)place(flowers,i);
   for(var j=0;j<140;j++)place(crystals,j);
   scene.add(flowers); scene.add(crystals);
+})();
+
+/* Configuració de lluminositat: gradua la foscor al gust (es guarda) */
+(function lluminositat(){
+  var css=document.createElement('style');
+  css.textContent='#llumRow2{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:#ffe9b0}'+
+    '#llumSlider{flex:1;pointer-events:auto;accent-color:#ffd23f;min-width:70px}'+
+    '#llumVal{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}';
+  document.head.appendChild(css);
+  var pill=document.getElementById('hudPill'); if(!pill)return;
+  var row=document.createElement('div'); row.id='llumRow2';
+  row.innerHTML='<span>☀️ Llum</span>';
+  var slider=document.createElement('input');
+  slider.id='llumSlider'; slider.type='range'; slider.min=50; slider.max=210; slider.step=5;
+  slider.setAttribute('aria-label','Lluminositat');
+  var val=document.createElement('span'); val.id='llumVal';
+  row.appendChild(slider); row.appendChild(val); pill.appendChild(row);
+  var bases=[];
+  scene.traverse(function(o){
+    if(o.isAmbientLight||o.isHemisphereLight)bases.push({o:o,i:o.intensity});
+  });
+  var lampBase=(typeof headLamp!=='undefined'&&headLamp)?headLamp.intensity:0;
+  function aplica(pct){
+    var k=pct/100;
+    renderer.toneMappingExposure=1.42*k;
+    bases.forEach(function(b){ b.o.intensity=b.i*(0.45+0.55*k); });
+    if(lampBase)headLamp.intensity=lampBase*(0.7+0.3*k);
+    val.textContent=pct+'%';
+    try{ localStorage.setItem('mina.llum',String(pct)); }catch(e){}
+  }
+  var inicial=parseInt(localStorage.getItem('mina.llum')||'120',10);
+  if(!(inicial>=50&&inicial<=210))inicial=120;
+  slider.value=inicial; aplica(inicial);
+  slider.addEventListener('input',function(){ aplica(parseInt(slider.value,10)); });
+  slider.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
 })();
 
 /* ===== 99_ganxo_proves.js ===== */

@@ -55,4 +55,5 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 20. Veu interior d'en Bernat i ràdio de la Marta segons el guió nou de Marçal (GUIO.md): frases curtes, intro en dues càpsules, noms reals de Buferrera als rètols, pedra petita (no tret) i tret sònic que espanta; botó 🔊/🔇 silencia veu i sons de gruta alhora, subtítols opcionals 💬, sons de gruta (aire, gotes, cruixits).
 21. Mapa gran tocant el GPS o amb G: tota la mina pis a pis, zoom i arrossegar, marques 📌 que es posen/treuen tocant i es veuen també al GPS petit.
 22. Estètica segons la Bíblia d'Art (REFERENCIES.md): roca pissarra freda, focus àmbar, bioluminescència cian, Bernat amb casc groc i granota blau marí, portada LA MINA a l'inici, teulada vermella al centre Pedro Pidal, tanques/herba/marcs de fusta i vagonetes rovellades com a les fotos reals.
+23. Lluminositat graduable amb el lliscador ☀️ Llum de la pastilla (50–210%, es guarda); per defecte més llum que abans, la foscor és ambient, no un obstacle.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.
