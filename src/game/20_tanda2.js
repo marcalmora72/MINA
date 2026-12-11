@@ -230,7 +230,7 @@ window.addEventListener('keydown',function(e){
 
 /* ---------------------------------------------------------------------
    4. PERSONATGES REDISSENYATS (low-poly amb més detall, mateixa identitat:
-   casc groc, granota taronja, armilla reflectant, pantalons blaus)
+   casc groc, granota blau marí, franges reflectants (Bíblia d'Art))
    --------------------------------------------------------------------- */
 function std(col,o){ o=o||{}; o.color=col; if(o.roughness===undefined)o.roughness=0.75; o.flatShading=true; return new THREE.MeshStandardMaterial(o); }
 function mesh(geo,mat,x,y,z,parent){ var m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0); m.castShadow=true; (parent||scene).add(m); return m; }
@@ -238,8 +238,8 @@ var BERNAT={};
 (function rebuildBernat(){
   // Treu el model antic (es conserva el focus del casc i el seu objectiu)
   player.children.slice().forEach(function(o){ if(o!==headLamp&&o!==headLamp.target)player.remove(o); });
-  var suit=std(0xb3541e), pants=std(0x2e3d55,{roughness:0.9}), skin=std(0xe0ac82,{roughness:0.6});
-  var vest=std(0xf2c230,{roughness:0.5,emissive:0x664d00,emissiveIntensity:0.35});
+  var suit=std(0x27355a), pants=std(0x2e3d55,{roughness:0.9}), skin=std(0xe0ac82,{roughness:0.6});
+  var vest=std(0x33477a,{roughness:0.6});
   var refl=std(0xe8eef2,{roughness:0.2,metalness:0.6,emissive:0x8899aa,emissiveIntensity:0.5});
   var helmetM=std(0xf7b500,{roughness:0.3,metalness:0.15}), boot=std(0x3b2614,{roughness:0.9}), sole=std(0x161210);
   var glove=std(0x8a6a3c,{roughness:0.9}), belt=std(0x1d1a17,{roughness:0.6}), hair=std(0xcfcac2,{roughness:1});
