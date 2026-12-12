@@ -230,14 +230,14 @@ function makeCable(floor,x,z,label){
   var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
   var side=x>0?1:-1; if(Math.abs(x)>6) side=x>0?1:-1;
   box(0.3,2.4,0.3,MAT.wood,0,1.2,0,g);
-  var panelM=new THREE.MeshStandardMaterial({color:0x2f3338,roughness:0.5,metalness:0.7});
+  var panelM=new THREE.MeshStandardMaterial({color:0xb03024,emissive:0x661108,emissiveIntensity:0.7,roughness:0.5,metalness:0.4}); /* vermell: no funciona */
   box(0.62,0.8,0.3,panelM,-side*0.1,1.7,0,g);
   var bulbM=new THREE.MeshStandardMaterial({color:0xff4444,emissive:0xff2222,emissiveIntensity:1.6});
-  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,8),bulbM); bulb.position.set(-side*0.1,2.25,0); g.add(bulb);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,10),bulbM); bulb.position.set(-side*0.1,2.25,0); g.add(bulb);
   // dangling broken cable ends
   var cm1=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.8,6),new THREE.MeshStandardMaterial({color:0x15151a,roughness:0.6}));
   cm1.position.set(-side*0.1,1.15,0.15); cm1.rotation.x=0.5; g.add(cm1);
-  var cp={floor:floor,x:x,z:z,y:y,label:label,done:false,group:g,bulbMat:bulbM,sparkT:0};
+  var cp={floor:floor,x:x,z:z,y:y,label:label,done:false,group:g,bulbMat:bulbM,panelMat:panelM,sparkT:0};
   cablePoints.push(cp); return cp;
 }
 makeCable(1, 4.55,-14,"Cable de la galeria");
@@ -1030,7 +1030,7 @@ function doInteract(it){
   if(it.act==='cable'){
     var cp=it.cp;
     if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre del transformador és dins el bassal. Si hi toco ara, les espurnes em poden fer molt de mal. Primer: EL TAP.',4.5); return; }
-    cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44);
+    cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44); if(cp.panelMat){cp.panelMat.color.setHex(0x1f8a3d); cp.panelMat.emissive.setHex(0x0d5a24);} /* verd: funciona */
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
@@ -1484,7 +1484,7 @@ function resetGame(){
   boomCrystals.forEach(function(b){ if(b.dead){ b.dead=false; dyn.add(b.g); } });
   barricades.forEach(function(b){ b.hp=2; if(b.dead){ b.dead=false; dyn.add(b.g); } });
   if(!rockWall.alive){ rockWall.alive=true; dyn.add(rockWall.g); }
-  cablePoints.forEach(function(cp){ cp.done=false; cp.sparkT=0; cp.bulbMat.color.setHex(0xff4444); cp.bulbMat.emissive.setHex(0xff2222); });
+  cablePoints.forEach(function(cp){ cp.done=false; cp.sparkT=0; cp.bulbMat.color.setHex(0xff4444); cp.bulbMat.emissive.setHex(0xff2222); if(cp.panelMat){cp.panelMat.color.setHex(0xb03024); cp.panelMat.emissive.setHex(0x661108);} });
   zoneLights.forEach(function(z){ z.on=false; }); zonePool.forEach(function(p2){ p2.intensity=0; });
   gates.forEach(function(g){ g.open=false; g.d1.position.x=-2.3; g.d2.position.x=2.3; });
   tapPoint.done=false; pool5.position.y=-12+0.14; pool5.material.opacity=0.6;

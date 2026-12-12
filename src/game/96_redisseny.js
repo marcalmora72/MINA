@@ -257,10 +257,10 @@
       g.font='bold '+Math.max(24,rowH*0.3)+'px sans-serif';
       g.fillText(p.icon+' '+p.nom+(esActual?'  ← ETS AQUÍ':(visitat?'':'  · encara no')),x0,y+rowH*0.28);
       function ZX(z){ return x0+(p.z0-z)/(p.z0-p.z1)*(x1-x0); }
-      if(visitat){
-        /* Cables de la galeria */
+      {
+        /* Interruptors de la galeria, sempre indicats: vermell pendent, verd fet */
         cablePoints.filter(function(c){return c.floor===p.n;}).forEach(function(c){
-          g.fillStyle=c.done?'#51ff7a':'#ffd23f';
+          g.fillStyle=c.done?'#51ff7a':'#ff5540';
           g.beginPath(); g.arc(ZX(c.z),gy+gh/2,Math.max(11,rowH*0.15),0,7); g.fill();
           g.fillStyle='#23160a'; g.textAlign='center';
           g.font='bold '+Math.max(17,rowH*0.22)+'px sans-serif';
@@ -278,7 +278,8 @@
         mapMarks.forEach(function(m){
           if(m.z<=p.z0&&m.z>p.z1)g.fillText('📌',ZX(m.z),gy-6);
         });
-      }else{
+      }
+      if(!visitat){
         g.fillStyle='rgba(200,210,220,.5)'; g.textAlign='center';
         g.font='bold '+Math.max(26,rowH*0.36)+'px sans-serif';
         g.fillText('? ? ?',W/2,gy+gh/2+10);
@@ -296,6 +297,6 @@
     var fets=cablePoints.filter(function(c){return c.done;}).length;
     g.fillStyle='#ffe9b0'; g.textAlign='center';
     g.font='bold '+Math.max(24,H*0.03)+'px sans-serif';
-    g.fillText('Progrés · Cables reparats '+fets+'/'+cablePoints.length,W/2,H-18);
+    g.fillText('🔴 interruptor pendent · 🟢 reparat · Cables '+fets+'/'+cablePoints.length,W/2,H-18);
   };
 })();
