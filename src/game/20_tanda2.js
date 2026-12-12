@@ -27,7 +27,7 @@ renderer.domElement.addEventListener('pointerdown',function(e){
   if(e.pointerType!=='mouse'){ aimTouch.id=e.pointerId; aimTouch.lx=e.clientX; aimTouch.ly=e.clientY; }
 });
 window.addEventListener('pointermove',function(e){
-  if(G.mode!=='playing')return;
+  if(G.mode!=='playing'||!G.aiming)return;
   if(e.pointerType==='mouse'){
     // Ratolí: el punt de mira segueix el cursor
     G.aimTX=(e.clientX/window.innerWidth)*2-1; G.aimTY=-((e.clientY/window.innerHeight)*2-1);
@@ -157,8 +157,8 @@ var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var TUTO=[
   {id:'move',   k:isTouch?'◯ joystick':'W A S D',     t:isTouch?'Camina i gira amb el cercle':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
-  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Mou la mira, sempre activa'},
-  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Llança la pedra amb arc de fona on hi ha la mira'},
+  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Prem FONA, apunta i torna a prémer per tirar'},
+  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Primera premuda apunta, segona tira amb arc de fona'},
   {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
   {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},

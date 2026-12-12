@@ -106,7 +106,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v2.5</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v2.6</div>
     <h1>Cinc pisos cap avall</h1>
     <p>El transformador s'ha inundat i la mina ha quedat a les fosques.<br>
     Baixa <b>5 pisos</b>, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.<br>
@@ -7095,7 +7095,7 @@ renderer.domElement.addEventListener('pointerdown',function(e){
   if(e.pointerType!=='mouse'){ aimTouch.id=e.pointerId; aimTouch.lx=e.clientX; aimTouch.ly=e.clientY; }
 });
 window.addEventListener('pointermove',function(e){
-  if(G.mode!=='playing')return;
+  if(G.mode!=='playing'||!G.aiming)return;
   if(e.pointerType==='mouse'){
     // Ratolí: el punt de mira segueix el cursor
     G.aimTX=(e.clientX/window.innerWidth)*2-1; G.aimTY=-((e.clientY/window.innerHeight)*2-1);
@@ -7225,8 +7225,8 @@ var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var TUTO=[
   {id:'move',   k:isTouch?'◯ joystick':'W A S D',     t:isTouch?'Camina i gira amb el cercle':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
-  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Mou la mira, sempre activa'},
-  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Llança la pedra amb arc de fona on hi ha la mira'},
+  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Prem FONA, apunta i torna a prémer per tirar'},
+  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Primera premuda apunta, segona tira amb arc de fona'},
   {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
   {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},
@@ -8478,7 +8478,8 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
    Peticions de Marçal després de provar la v2.4:
    1. Fora els 4 botons: joystick circular analògic.
    2. Dins la casa-botiga, càmera al costat del casc; en sortir, tercera persona.
-   3. Punt de mira sempre actiu i suau, sense bloquejar-se.
+   3. Punt de mira en dues premudes, com el golf: primera premuda surt el
+      punt i la trajectòria, apuntes suau, segona premuda tires i desapareix.
    4. Pedra com una fona: arc semicircular tipus tir de bàsquet, amb
       trajectòria prevista en punts mentre apuntes. */
 
@@ -8560,6 +8561,7 @@ movePlayer=function(dt){
 
 /* ---------- 4. Fona: pedra amb arc de bàsquet i trajectòria prevista ---------- */
 var slingStones=[], trajDots=[], trajTimer=0, slingTarget=null;
+G.aiming=false; var pressLatch=false;
 (function buildTraj(){
   var m=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0.85});
   for(var i=0;i<18;i++){
@@ -8594,7 +8596,7 @@ function slingVelocity(from,to){
 }
 function updateTraj(dt){
   trajTimer-=dt;
-  if(G.mode!=='playing'){ trajDots.forEach(function(d){d.visible=false;}); return; }
+  if(G.mode!=='playing'||!G.aiming){ trajDots.forEach(function(d){d.visible=false;}); return; }
   if(trajTimer<=0){ trajTimer=0.09; slingTarget=slingAim(); }
   if(!slingTarget)return;
   var sv=slingVelocity(slingTarget.from,slingTarget.to);
@@ -8636,7 +8638,20 @@ function applyStoneHit(hit){
   if(ent.hp<=0)killEnemy(ent);
 }
 tryShoot=function(){
-  if(G.mode!=='playing'||G.fireCd>0)return;
+  if(G.mode!=='playing'||pressLatch)return;
+  pressLatch=true;
+  var btn=document.getElementById('btnShoot');
+  if(!G.aiming){
+    /* Primera premuda, com el golf: surt el punt de mira i la trajectòria */
+    G.aiming=true; G.aimTX=G.aimX; G.aimTY=G.aimY; trajTimer=0;
+    if(btn)btn.textContent='🎯 TIRA!';
+    if(typeof tutoMark==='function')tutoMark('aim');
+    return;
+  }
+  /* Segona premuda: tires seguint l'arc i el punt desapareix */
+  G.aiming=false;
+  if(btn)btn.textContent='🪨 FONA';
+  if(G.fireCd>0)return;
   G.fireCd=0.45; sShoot();
   var aim=slingAim(), sv=slingVelocity(aim.from,aim.to);
   var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
@@ -8648,6 +8663,7 @@ tryShoot=function(){
 var _updateWorldSling=updateWorld;
 updateWorld=function(dt){
   _updateWorldSling(dt);
+  if(!touch.shoot&&!keys.KeyF)pressLatch=false;
   for(var i=slingStones.length-1;i>=0;i--){
     var s=slingStones[i]; s.t+=dt;
     s.m.position.set(s.from.x+s.v.x*s.t, s.from.y+s.v.y*s.t-7*s.t*s.t, s.from.z+s.v.z*s.t);
@@ -8660,7 +8676,7 @@ updateWorld=function(dt){
   }
 };
 
-/* ---------- 2+3. Càmera de casa i mira suau sempre activa ---------- */
+/* ---------- 2+3. Càmera de casa i mira suau en dues premudes ---------- */
 var camHouse=0;
 var _updateCameraSling=updateCamera;
 updateCamera=function(dt){
@@ -8670,8 +8686,9 @@ updateCamera=function(dt){
   G.aimX+=(G.aimTX-G.aimX)*k; G.aimY+=(G.aimTY-G.aimY)*k;
   if(typeof placeCrosshair==='function')placeCrosshair();
   var cross=document.getElementById('crosshair'), dot=document.getElementById('crossDot');
-  if(cross)cross.style.opacity=G.mode==='playing'?0.95:0;
-  if(dot)dot.style.opacity=G.mode==='playing'?1:0;
+  var showAim=G.mode==='playing'&&G.aiming;
+  if(cross)cross.style.opacity=showAim?0.95:0;
+  if(dot)dot.style.opacity=showAim?1:0;
   _updateCameraSling(dt);
   if(G.mode!=='playing'){ camHouse=0; updateTraj(dt); return; }
   /* Dins la casa-botiga (x 0.4..4.9, z 76.8..87.2): càmera al costat del casc */
