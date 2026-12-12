@@ -17,9 +17,9 @@
         rk.position.set(cx+dir*(r*0.9-1.8),y+0.9+((r%2)*0.7),z+((r%3)-1)*0.7);
         rk.scale.set(1.5,2.2,1.3); rk.rotation.y=r*1.3; rk.castShadow=true; scene.add(rk);
       }
-      box(6.4,4.6,1.1,MAT.rock,cx-dir*0.4,y+2.3,z).castShadow=false;
+      box(4.6,4.6,1.1,MAT.rock,cx-dir*1.2,y+2.3,z).castShadow=false;
       if(typeof staticBlockers!=='undefined')
-        staticBlockers.push({x0:Math.min(cx-dir*3.6,cx+dir*2.8),x1:Math.max(cx-dir*3.6,cx+dir*2.8),z0:z+0.9,z1:z-0.9});
+        staticBlockers.push({x0:Math.min(cx-dir*3.5,cx+dir*1.1),x1:Math.max(cx-dir*3.5,cx+dir*1.1),z0:z+0.9,z1:z-0.9});
     }
     /* 4 fanals apagats per galeria */
     for(var f=0;f<4;f++){

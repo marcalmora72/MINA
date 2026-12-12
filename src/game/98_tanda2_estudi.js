@@ -12,6 +12,7 @@
     paret.userData['rk'+i]=rk;
   }
   makeSign('Paret esquerdada · cal dinamita 🧨',0,py,pz+2.2,false,0);
+  if(typeof addPickup==='function')addPickup('dynamite',2.8,pz+6,{y:FY(pz+6)});
   var bloqueig=null;
   if(typeof staticBlockers!=='undefined')
     bloqueig={x0:-5,x1:5,z0:pz+0.8,z1:pz-0.8}, staticBlockers.push(bloqueig);
