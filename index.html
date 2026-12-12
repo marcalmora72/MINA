@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v10.0</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v10.1</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -11046,13 +11046,13 @@ updateCamera=function(dt){
   /* estil low-poly a tot: facetes planes */
   scene.traverse(function(o){
     if(o.isMesh&&o.material&&'flatShading' in o.material){
-      o.material.flatShading=true; o.material.needsUpdate=true;
+      o.material.flatShading=false; o.material.needsUpdate=true;
     }
   });
   /* parets de roques octaedres als dos costats, mai sobre la via (|x|>=3.4) */
-  var geo=new THREE.OctahedronGeometry(1.25,0);
+  var geo=new THREE.OctahedronGeometry(1.25,2);
   var mats=[0x46586a,0x52657a,0x3d4c5e,0x5d7186].map(function(c){
-    return new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:true});
+    return new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:false});
   });
   var rng=function(seed){ var x=Math.sin(seed*127.1)*43758.5453; return x-Math.floor(x); };
   for(var z=0;z>=-212;z-=3.2){
@@ -11079,6 +11079,15 @@ updateCamera=function(dt){
       scene.add(r);
     });
   }
+  /* remesh smooth: normals suaus a totes les geometries */
+  var vistes=new Set();
+  scene.traverse(function(o){
+    if(o.isMesh&&o.geometry&&!vistes.has(o.geometry)){
+      vistes.add(o.geometry);
+      if(o.geometry.attributes&&o.geometry.attributes.position)
+        o.geometry.computeVertexNormals();
+    }
+  });
 })();
 
 /* ===== 99_ganxo_proves.js ===== */

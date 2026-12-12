@@ -5,13 +5,13 @@
   /* estil low-poly a tot: facetes planes */
   scene.traverse(function(o){
     if(o.isMesh&&o.material&&'flatShading' in o.material){
-      o.material.flatShading=true; o.material.needsUpdate=true;
+      o.material.flatShading=false; o.material.needsUpdate=true;
     }
   });
   /* parets de roques octaedres als dos costats, mai sobre la via (|x|>=3.4) */
-  var geo=new THREE.OctahedronGeometry(1.25,0);
+  var geo=new THREE.OctahedronGeometry(1.25,2);
   var mats=[0x46586a,0x52657a,0x3d4c5e,0x5d7186].map(function(c){
-    return new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:true});
+    return new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:false});
   });
   var rng=function(seed){ var x=Math.sin(seed*127.1)*43758.5453; return x-Math.floor(x); };
   for(var z=0;z>=-212;z-=3.2){
@@ -38,4 +38,13 @@
       scene.add(r);
     });
   }
+  /* remesh smooth: normals suaus a totes les geometries */
+  var vistes=new Set();
+  scene.traverse(function(o){
+    if(o.isMesh&&o.geometry&&!vistes.has(o.geometry)){
+      vistes.add(o.geometry);
+      if(o.geometry.attributes&&o.geometry.attributes.position)
+        o.geometry.computeVertexNormals();
+    }
+  });
 })();
