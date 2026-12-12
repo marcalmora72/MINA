@@ -56,4 +56,11 @@
       if(Math.abs(camera.position.x)>4.3)camera.position.x=Math.sign(camera.position.x)*4.3;
     }
   },50);
+  /* Rètols de la ruta només a la superfície: fora de les galeries */
+  var RUTA=['Entrada de la mina','Centre d\'interpretació','Mirador de la vall',
+    "Túnel d'entrada",'Pati de vagonetes','Llac de l\'est','Mirador entre llacs',
+    'Llac de l\'oest','Tornada · baixada'];
+  if(typeof signGroups!=='undefined')signGroups.forEach(function(sg){
+    if(sg.z<6&&RUTA.indexOf(sg.text)>=0)sg.grp.visible=false;
+  });
 })();
