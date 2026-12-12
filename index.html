@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v8.3</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v8.4</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -9878,6 +9878,32 @@ updateCamera=function(dt){
    ['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){
     makeSign(t[0],-3.6,FY(t[1])+0.6,t[1],false,0);
   });
+})();
+
+/* ===== 98_estetica2.js ===== */
+
+/* Millora estètica (v8.4): vinyeta suau, pols en suspensió a la llum
+   del casc i cristalls que respiren. Només visual. */
+(function estetica2(){
+  var v=document.createElement('div');
+  v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;'+
+    'background:radial-gradient(ellipse at center,transparent 55%,rgba(5,8,12,.45) 100%)';
+  document.body.appendChild(v);
+  /* pols daurada flotant prop d'en Bernat */
+  var n=220, pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){ pos[i*3]=(Math.random()-0.5)*14; pos[i*3+1]=Math.random()*5; pos[i*3+2]=(Math.random()-0.5)*14; }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var pols=new THREE.Points(geo,new THREE.PointsMaterial({
+    color:0xffd9a0,size:0.045,transparent:true,opacity:0.55,depthWrite:false}));
+  scene.add(pols);
+  var t0=Date.now();
+  setInterval(function(){
+    if(typeof G==='undefined'||!G.started)return;
+    var t=(Date.now()-t0)/1000;
+    pols.position.set(G.px,FY(G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
+    pols.rotation.y=t*0.03;
+  },90);
 })();
 
 /* ===== 98_estudi.js ===== */
