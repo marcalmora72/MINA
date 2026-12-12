@@ -23,11 +23,7 @@
         if(typeof story==='function')story('Ràdio · Marta',m.t,m.x,6.5); }
     });
     /* Cursa de baixada en obrir cada porta */
-    if(typeof gates!=='undefined')gates.forEach(function(gt,i){
-      var clau='porta'+i;
-      if(gt.open&&!dit[clau]){ dit[clau]=true;
-        avisaCursa('Baixa a la galeria següent',50,150); }
-    });
+    /* sense cursa de 50 s a les portes (tret a petició de Marçal) */
     if(cursa){
       var queda=Math.ceil((cursa.fi-Date.now())/1000);
       if(queda<=0){ cursa=null;

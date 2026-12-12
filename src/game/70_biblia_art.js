@@ -139,8 +139,8 @@
     val.textContent=pct+'%';
     try{ localStorage.setItem('mina.llum',String(pct)); }catch(e){}
   }
-  var inicial=parseInt(localStorage.getItem('mina.llum')||'120',10);
-  if(!(inicial>=50&&inicial<=210))inicial=120;
+  var inicial=parseInt(localStorage.getItem('mina.llum')||'55',10);
+  if(!(inicial>=50&&inicial<=210))inicial=55;
   slider.value=inicial; aplica(inicial);
   slider.addEventListener('input',function(){ aplica(parseInt(slider.value,10)); });
   slider.addEventListener('pointerdown',function(e){ e.stopPropagation(); });

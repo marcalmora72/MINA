@@ -245,10 +245,16 @@
       /* Galeria de la galeria */
       g.fillStyle=esActual?'rgba(255,210,90,.92)':(visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)');
       var gy=y+rowH*0.34, gh=rowH*0.4;
+      /* Circuit en S: el túnel serpenteja, entra per un cantó i surt per l'altre */
+      g.strokeStyle=g.fillStyle; g.lineWidth=gh; g.lineCap='round'; g.lineJoin='round';
       g.beginPath();
-      if(g.roundRect)g.roundRect(x0,gy,x1-x0,gh,gh/2); else g.rect(x0,gy,x1-x0,gh);
-      g.fill();
-      if(esActual){ g.strokeStyle='#fff2b0'; g.lineWidth=5; g.stroke(); }
+      for(var sx=0;sx<=40;sx++){
+        var t=sx/40, px=x0+(x1-x0)*t;
+        var py=gy+gh/2+Math.sin(t*Math.PI*3+(i%2)*Math.PI)*gh*0.85;
+        if(sx===0)g.moveTo(px,py); else g.lineTo(px,py);
+      }
+      g.stroke();
+      if(esActual){ g.strokeStyle='rgba(255,242,176,.5)'; g.lineWidth=5; g.stroke(); }
       /* Pou que connecta amb el galeria de sota */
       if(i<5){ g.fillStyle=visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)';
         g.fillRect(x1-26,gy+gh,20,rowH*0.62); }

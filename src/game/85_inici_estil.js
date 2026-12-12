@@ -63,8 +63,8 @@
   /* Brillantor: mateix ajust que el lliscador del HUD, guardat */
   var iniLlum=document.getElementById('iniLlum'), iniVal=document.getElementById('iniLlumVal');
   var hudSlider=document.getElementById('llumSlider');
-  var inicial=parseInt(localStorage.getItem('mina.llum')||'120',10);
-  if(!(inicial>=50&&inicial<=210))inicial=120;
+  var inicial=parseInt(localStorage.getItem('mina.llum')||'55',10);
+  if(!(inicial>=50&&inicial<=210))inicial=55;
   iniLlum.value=inicial; iniVal.textContent=inicial+'%';
   iniLlum.addEventListener('input',function(){
     iniVal.textContent=iniLlum.value+'%';
