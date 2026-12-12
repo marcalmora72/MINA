@@ -1,7 +1,10 @@
 /* ================= CONTROLS CIRCULARS, CÀMERA DE CASA I FONA (v2.5) =================
    Peticions de Marçal després de provar la v2.4:
    1. Fora els 4 botons: joystick circular analògic.
-   2. Dins la casa-botiga, càmera al costat del casc; en sortir, tercera persona.
+   2. Primer pla no subjectiu: càmera darrere del casc, a un costat de
+      l'espatlla, amb el miner sempre de referència a la imatge. Dins la
+      casa-botiga i quan s'atura davant d'un rètol; en sortir/allunyar-se,
+      torna a tercera persona.
    3. Punt de mira en dues premudes, com el golf: primera premuda surt el
       punt i la trajectòria, apuntes suau, segona premuda tires i desapareix.
    4. Pedra com una fona: arc semicircular tipus tir de bàsquet, amb
@@ -200,8 +203,8 @@ updateWorld=function(dt){
   }
 };
 
-/* ---------- 2+3. Càmera de casa i mira suau en dues premudes ---------- */
-var camHouse=0;
+/* ---------- 2+3. Primer pla d'espatlla i mira suau en dues premudes ---------- */
+var camClose=0, prevPx=null, prevPz=null, playerSpeed=0;
 var _updateCameraSling=updateCamera;
 updateCamera=function(dt){
   /* Mira suau: la mira persegueix l'objectiu amb inèrcia, mai es bloqueja */
@@ -214,20 +217,41 @@ updateCamera=function(dt){
   if(cross)cross.style.opacity=showAim?0.95:0;
   if(dot)dot.style.opacity=showAim?1:0;
   _updateCameraSling(dt);
-  if(G.mode!=='playing'){ camHouse=0; updateTraj(dt); return; }
-  /* Dins la casa-botiga (x 0.4..4.9, z 76.8..87.2): càmera al costat del casc */
-  var inside=(G.px>0.2&&G.px<5.0&&G.pz>76.4&&G.pz<87.6)?1:0;
-  camHouse+=(inside-camHouse)*(1-Math.exp(-dt*3.2));
-  if(camHouse>0.01){
+  if(G.mode!=='playing'){ camClose=0; prevPx=null; updateTraj(dt); return; }
+  /* Velocitat d'en Bernat, per saber quan s'atura davant d'un rètol */
+  if(prevPx!==null&&dt>0){
+    var v=Math.hypot(G.px-prevPx,G.pz-prevPz)/dt;
+    playerSpeed+=(v-playerSpeed)*Math.min(1,dt*6);
+  }
+  prevPx=G.px; prevPz=G.pz;
+  /* Primer pla no subjectiu: dins la casa-botiga, o aturat davant d'un rètol */
+  var insideHouse=(G.px>0.2&&G.px<5.0&&G.pz>76.4&&G.pz<87.6);
+  var atSign=false;
+  if(playerSpeed<0.6&&typeof signGroups!=='undefined'){
+    for(var i=0;i<signGroups.length;i++){
+      var sg=signGroups[i];
+      if(sg.grp.visible&&Math.abs(FY(G.pz)-(sg.y||0))<=4&&
+         Math.hypot(G.px-sg.x,G.pz-sg.z)<8){ atSign=true; break; }
+    }
+  }
+  var want=(insideHouse||atSign)?1:0;
+  camClose+=(want-camClose)*(1-Math.exp(-dt*3.0));
+  if(camClose>0.01){
     var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
     var rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
+    /* Darrere del casc i a un costat de l'espatlla: el miner sempre es veu,
+       com a referència a l'esquerra de la imatge. No és càmera subjectiva. */
     var shoulder=new THREE.Vector3(
-      G.px+rx*0.55-fx*0.4, G.py+1.78, G.pz+rz*0.55-fz*0.4);
-    camera.position.lerp(shoulder,camHouse);
+      G.px+rx*0.78-fx*1.75, G.py+2.02, G.pz+rz*0.78-fz*1.75);
+    if(insideHouse){
+      shoulder.x=Math.max(0.95,Math.min(4.4,shoulder.x));
+      shoulder.z=Math.max(77.4,Math.min(86.6,shoulder.z));
+    }
+    camera.position.lerp(shoulder,camClose);
     var look=new THREE.Vector3(
-      G.px+fx*7, G.py+1.45+G.aimY*3.2, G.pz+fz*7);
+      G.px+fx*6-rx*0.85, G.py+1.42+G.aimY*3.0, G.pz+fz*6-rz*0.85);
     var farLook=new THREE.Vector3(G.px+fx*7,G.py+1.3,G.pz+fz*7);
-    camera.lookAt(farLook.lerp(look,camHouse));
+    camera.lookAt(farLook.lerp(look,camClose));
     camPos.copy(camera.position);
   }
   updateTraj(dt);
