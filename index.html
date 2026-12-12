@@ -106,7 +106,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v3.5</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v3.6</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -9198,8 +9198,30 @@ updateCamera=function(dt){
   document.body.appendChild(btn);
   var vista=document.createElement('div');
   vista.id='telescopiVista';
-  vista.innerHTML='<span>🏔️ El pic de la muntanya, de ben a prop</span>';
+  vista.innerHTML='<span>🏔️ La punta de la muntanya… hi ha algú al cim!</span>';
   document.body.appendChild(vista);
+
+  /* Silueta d'algú al cim: es veu pel telescopi, saludant */
+  var silM=new THREE.MeshBasicMaterial({color:0x10151c,fog:false});
+  var sil=new THREE.Group(); sil.position.set(-48,18.85,66); scene.add(sil);
+  function silPart(geo,x,y,z,rz){
+    var m=new THREE.Mesh(geo,silM); m.position.set(x,y,z);
+    if(rz)m.rotation.z=rz; sil.add(m); return m;
+  }
+  silPart(new THREE.CapsuleGeometry(0.34,1.15,4,10),0,1.15,0);        /* cos */
+  silPart(new THREE.SphereGeometry(0.34,12,9),0,2.25,0);              /* cap */
+  silPart(new THREE.CapsuleGeometry(0.16,0.85,4,8),-0.28,0.35,0,0.16); /* cames */
+  silPart(new THREE.CapsuleGeometry(0.16,0.85,4,8),0.28,0.35,0,-0.16);
+  silPart(new THREE.CapsuleGeometry(0.13,0.8,4,8),-0.62,1.25,0,0.5);  /* braç baix */
+  var silArm=new THREE.Group(); silArm.position.set(0.45,1.72,0); sil.add(silArm);
+  var armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(0.13,0.85,4,8),silM);
+  armMesh.position.set(0.35,0.45,0); armMesh.rotation.z=-0.7; silArm.add(armMesh);
+  /* Bandereta al costat */
+  var pal=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,2.6,6),silM);
+  pal.position.set(1.15,1.3,0); sil.add(pal);
+  var flag=new THREE.Mesh(new THREE.ConeGeometry(0.42,1.15,3),
+    new THREE.MeshBasicMaterial({color:0xd8342c,fog:false}));
+  flag.rotation.z=-Math.PI/2; flag.position.set(1.72,2.35,0); sil.add(flag);
 
   var mirant=0, fovNormal=null;
   btn.addEventListener('click',function(){
@@ -9208,7 +9230,7 @@ updateCamera=function(dt){
     vista.style.display='block';
     btn.style.display='none';
     if(typeof story==='function')
-      story('En Bernat','El pic, de ben a prop','Quina vista… el pic nevat omple tot el telescopi.',3.5);
+      story('En Bernat','Hi ha algú al cim!','Mira… una silueta al pic, saludant amb el braç. Algú ha fet el cim avui.',3.5);
   });
 
   var _updateCameraT=updateCamera;
@@ -9216,11 +9238,12 @@ updateCamera=function(dt){
     _updateCameraT(dt);
     if(fovNormal===null)fovNormal=camera.fov;
     var aProp=G.mode==='playing'&&Math.hypot(G.px-(-7.15),G.pz-65.5)<2.8;
+    silArm.rotation.z=Math.sin(performance.now()*0.006)*0.45; /* saluda */
     if(mirant>0){
       mirant-=dt;
       /* Vista pel telescopi: càmera a l'ocular, zoom al pic nevat */
       camera.position.set(-7.0,1.45,65.5);
-      camera.lookAt(-48,17,66);
+      camera.lookAt(-48,19.6,66); /* la punta, amb la silueta al cim */
       camera.fov+=(16-camera.fov)*Math.min(1,dt*5);
       camera.updateProjectionMatrix();
       if(mirant<=0){
