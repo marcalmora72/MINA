@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v9.6</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v9.7</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -11042,7 +11042,12 @@ updateCamera=function(dt){
 
 /* v9.5: nivells com pistes amb corbes (circuit), no rectes */
 (function corbes(){
-  function centre(z){ return z<2 ? Math.sin(z*0.055)*3.2 : 0; }
+  function centre(z){
+    if(z>=2)return 0;
+    /* Nivell 1 segons el dibuix de Marçal: puja, gira, baixa en U, torna a pujar */
+    if(z>-46)return Math.sin(z*0.16)*5.2;
+    return Math.sin(z*0.055)*3.2-1.6;
+  }
   window.__centreCorba=centre;
   /* desplaça tot el món subterrani seguint la corba del circuit */
   scene.children.slice().forEach(function(o){
