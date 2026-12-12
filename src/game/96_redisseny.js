@@ -30,10 +30,10 @@
   });
   /* Avís com el del mirador quan ets a prop d'un quadre */
   var avis=document.createElement('div');
-  avis.style.cssText='position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom,0px));'
-    +'transform:translateX(-50%);z-index:8;display:none;padding:11px 20px;font-size:16px;font-weight:800;'
-    +'color:#1c1408;background:linear-gradient(#ffe27a,#f2a03d);border:2px solid #fff2b0;border-radius:999px;'
-    +'box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap';
+  avis.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));'
+    +'transform:translateX(-50%);z-index:8;display:none;padding:6px 14px;font-size:12.5px;font-weight:800;'
+    +'color:rgba(28,20,8,.92);background:rgba(255,210,90,.8);border:1px solid rgba(255,242,176,.8);border-radius:999px;'
+    +'box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;max-width:92vw';
   avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
   document.body.appendChild(avis);
 
@@ -179,7 +179,27 @@
         if(Math.hypot(G.px-m.cp.x,G.pz-m.cp.z)<3.2)nearPanel=true;
       }
     });
-    avis.style.display=(nearPanel&&G.mode==='playing')?'block':'none';
+    /* Avís de menjar i beure al primer pis, com als quadres i al mirador */
+    var nearFood=false;
+    if(floorAt(G.pz).n===1){
+      shelfSpots.forEach(function(sp){
+        if(sp[1]>-38&&Math.hypot(G.px-sp[0],G.pz-sp[1])<3.4)nearFood=true;
+      });
+    }
+    if(nearPanel&&G.mode==='playing'){
+      avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
+      avis.style.display='block';
+    }else if(nearFood&&G.mode==='playing'){
+      avis.textContent='💧🥫 MENJAR I BEURE · passa-hi a sobre';
+      avis.style.display='block';
+    }else avis.style.display='none';
+    /* En Bernat assegut dins la vagoneta durant el recorregut */
+    if(G.anim&&G.anim.type==='cart'){
+      legL.rotation.x=-1.45; legR.rotation.x=-1.45;
+      if(BERNAT.armL)BERNAT.armL.rotation.x=-0.7;
+      if(BERNAT.armR)BERNAT.armR.rotation.x=-0.7;
+      player.position.y=G.py-0.28;
+    }
     /* Botó de fona amagat al pis 1 */
     if(btnShoot)btnShoot.style.display=(floorAt(G.pz).n<2)?'none':'';
   };

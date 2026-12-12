@@ -30,8 +30,8 @@
   var nStal=420, stal=new THREE.InstancedMesh(coneGeo,MAT.rock,nStal);
   for(var j=0;j<nStal;j++){
     var z2=rand(-206,6), up=j%4===0;
-    dummy.position.set(rand(-4.4,4.4)*(Math.random()<0.6?1:0.45),
-      floorY(z2)+(up?0.55:5.25),z2);
+    var sx=(Math.random()<0.5?-1:1)*rand(2.2,4.4); /* mai sobre les vies */
+    dummy.position.set(sx,floorY(z2)+(up?0.55:5.25),z2);
     dummy.rotation.set(up?rand(-0.12,0.12):Math.PI+rand(-0.15,0.15),rand(0,3),rand(-0.12,0.12));
     var s2=rand(0.5,1.5);
     dummy.scale.set(s2*rand(0.7,1.2),s2,s2*rand(0.7,1.2));
