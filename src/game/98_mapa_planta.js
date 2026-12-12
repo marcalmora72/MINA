@@ -5,7 +5,7 @@
    llegenda clara. Circuit de la ruta mantingut. */
 (function mapaIso(){
   window.drawBigMap=function(){
-    var cv=document.getElementById('bmCanvas'); if(!cv)return;
+    var cv=document.getElementById('bigMapCanvas'); if(!cv)return;
     var W=cv.width=cv.clientWidth*2||720, H=cv.height=cv.clientHeight*2||1000;
     var g=cv.getContext('2d');
     g.fillStyle='#b8d4e8'; g.fillRect(0,0,W,H);
@@ -86,4 +86,12 @@
     g.fillStyle='#7a1d12'; g.font='bold '+Math.round(W*0.028)+'px sans-serif';
     g.fillText('← ETS AQUÍ',bp[0]+W*0.11,bp[1]-H*0.025);
   };
+  /* Botó MAPA ben visible al HUD */
+  var b=document.createElement('button'); b.id='btnMapa'; b.textContent='🗺️ MAPA';
+  b.style.cssText='position:fixed;left:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:25;'+
+    'padding:10px 14px;border-radius:14px;border:2px solid #ffe9b0;background:rgba(20,30,18,.92);'+
+    'color:#ffe9b0;font-weight:800;font-size:15px';
+  b.addEventListener('click',function(){ if(typeof openBigMap==='function')openBigMap(); });
+  document.body.appendChild(b);
+  setInterval(function(){ b.style.display=(typeof G!=='undefined'&&G.started)?'block':'none'; },400);
 })();
