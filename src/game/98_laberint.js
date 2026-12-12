@@ -8,7 +8,7 @@
     var z=m[0], dir=m[1];
     for(var i=0;i<4;i++){
       var r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),roca);
-      r.position.set(dir*(2.1+i*0.85),FY(z)+1.1,z+(i%2?0.5:-0.5));
+      r.position.set(dir*(3.0+i*0.7),FY(z)+1.1,z+(i%2?0.5:-0.5));
       r.scale.set(1,1.9,1); r.rotation.y=i*0.7; scene.add(r);
     }
     if(typeof staticBlockers!=='undefined')

@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v9.3</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v9.4</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -10372,7 +10372,7 @@ updateCamera=function(dt){
     var z=m[0], dir=m[1];
     for(var i=0;i<4;i++){
       var r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),roca);
-      r.position.set(dir*(2.1+i*0.85),FY(z)+1.1,z+(i%2?0.5:-0.5));
+      r.position.set(dir*(3.0+i*0.7),FY(z)+1.1,z+(i%2?0.5:-0.5));
       r.scale.set(1,1.9,1); r.rotation.y=i*0.7; scene.add(r);
     }
     if(typeof staticBlockers!=='undefined')
@@ -11026,6 +11026,16 @@ updateCamera=function(dt){
       new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffaa33,emissiveIntensity:2}));
     bombeta.position.copy(llum.position); scene.add(bombeta);
   }
+  /* Parets mai trepitjant la via: roques grans empeses cap enfora */
+  scene.traverse(function(o){
+    if(!o.isMesh||!o.geometry)return;
+    if(!/Dodecahedron|Icosahedron/.test(o.geometry.type||''))return;
+    var p=new THREE.Vector3(); o.getWorldPosition(p);
+    if(p.z<2&&p.z>-220&&Math.abs(p.x)<3.4&&p.y<FY(p.z)+3){
+      var dir=p.x>=0?1:-1;
+      o.position.x+=dir*(3.6-Math.abs(p.x));
+    }
+  });
 })();
 
 /* ===== 99_ganxo_proves.js ===== */

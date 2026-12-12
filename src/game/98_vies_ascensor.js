@@ -66,4 +66,14 @@
       new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffaa33,emissiveIntensity:2}));
     bombeta.position.copy(llum.position); scene.add(bombeta);
   }
+  /* Parets mai trepitjant la via: roques grans empeses cap enfora */
+  scene.traverse(function(o){
+    if(!o.isMesh||!o.geometry)return;
+    if(!/Dodecahedron|Icosahedron/.test(o.geometry.type||''))return;
+    var p=new THREE.Vector3(); o.getWorldPosition(p);
+    if(p.z<2&&p.z>-220&&Math.abs(p.x)<3.4&&p.y<FY(p.z)+3){
+      var dir=p.x>=0?1:-1;
+      o.position.x+=dir*(3.6-Math.abs(p.x));
+    }
+  });
 })();
