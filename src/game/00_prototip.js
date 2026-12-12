@@ -82,11 +82,11 @@ var SEG=[
   {flat:true, floor:5, z0:-172,z1:-208, y:-12}
 ];
 var FLOOR_INFO=[
-  {n:1,name:"La galeria de la boca",z0:6,z1:-38},
-  {n:2,name:"Les trinxeres antigues",z0:-46,z1:-80},
-  {n:3,name:"Els túnels dels antics",z0:-88,z1:-122},
-  {n:4,name:"La galeria inundada",z0:-130,z1:-164},
-  {n:5,name:"La cambra del transformador",z0:-172,z1:-208}
+  {n:1,name:"Nivell 1 · La galeria de la boca",z0:6,z1:-38},
+  {n:2,name:"Nivell 2 · Les trinxeres antigues",z0:-46,z1:-80},
+  {n:3,name:"Nivell 3 · Els túnels dels antics",z0:-88,z1:-122},
+  {n:4,name:"Nivell 4 · La galeria inundada",z0:-130,z1:-164},
+  {n:5,name:"Nivell 5 · La cambra del transformador",z0:-172,z1:-208}
 ];
 function FY(z){
   for(var i=0;i<SEG.length;i++){ var s=SEG[i];
@@ -1589,8 +1589,15 @@ function makeSign(text,x,y,z,big,rotY){
   /* Que la placa no quedi tallada per la paret del passadís principal */
   if(!rotY&&Math.abs(x)>3&&Math.abs(x)<5.3){ var half=big?1.3:0.85; x=(x>0?1:-1)*Math.min(Math.abs(x),4.65-half); }
   var grp=new THREE.Group(); grp.position.set(x,y,z); if(rotY)grp.rotation.y=rotY; scene.add(grp);
-  var post=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1.5,6),MAT.woodDark);
-  post.position.y=0.75; post.castShadow=true; grp.add(post);
+  /* tros de fusta penjat de la roca amb dues cadenes, sense pal */
+  var amplada=big?2.9:1.9;
+  var fusta=box(amplada,big?1.05:0.72,0.09,MAT.wood,0,big?1.75:1.55,-0.06,grp);
+  fusta.castShadow=true;
+  [-1,1].forEach(function(cd){
+    var cadena=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,1.5,5),MAT.darkMetal);
+    cadena.position.set(cd*amplada*0.38,(big?1.75:1.55)+0.95,-0.06);
+    cadena.rotation.z=cd*0.22; grp.add(cadena);
+  });
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
   plate.position.y=big?1.75:1.55; grp.add(plate);
   signGroups.push({grp:grp,x:x,y:y,z:z,text:text});

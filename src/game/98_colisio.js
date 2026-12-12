@@ -63,4 +63,10 @@
   if(typeof signGroups!=='undefined')signGroups.forEach(function(sg){
     if(sg.z<6&&RUTA.indexOf(sg.text)>=0)sg.grp.visible=false;
   });
+  /* Títol de cada nivell en fusta gran penjada, ben visible */
+  [[1,'Nivell 1 · La galeria de la boca',2],[2,'Nivell 2 · Les trinxeres',-44],
+   [3,'Nivell 3 · Els túnels dels antics',-86],[4,'Nivell 4 · La galeria inundada',-128],
+   [5,'Nivell 5 · Cambra del transformador',-170]].forEach(function(t){
+    makeSign(t[1],0,FY(t[2])+1.4,t[2],true,0);
+  });
 })();
