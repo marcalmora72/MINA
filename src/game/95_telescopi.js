@@ -18,7 +18,7 @@
   document.body.appendChild(btn);
   var vista=document.createElement('div');
   vista.id='telescopiVista';
-  vista.innerHTML='<span>🏔️ La punta de la muntanya… hi ha algú al cim!</span>';
+  vista.innerHTML='';
   document.body.appendChild(vista);
 
   /* Silueta d'algú al cim: es veu pel telescopi, saludant */
@@ -49,8 +49,12 @@
     mirant=4;
     vista.style.display='block';
     btn.style.display='none';
-    if(typeof story==='function')
-      story('En Bernat','Hi ha algú al cim!','Mira… hi ha algú al cim, saludant amb el braç.',3.5); setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','T\'he escoltat. Algú ha fet el cim avui, doncs. Quin dia més clar per ser-hi!',4.5); },3700);
+    /* textos i veu DESPRÉS de mirar, mai sota el negre del telescopi */
+    setTimeout(function(){
+      if(typeof story!=='function')return;
+      story('En Bernat','Hi ha algú al cim!','Mira… hi ha algú al cim, saludant amb el braç.',3.5);
+      setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','T\'he escoltat. Algú ha fet el cim avui, doncs. Quin dia més clar per ser-hi!',4.5); },3700);
+    },4300);
   });
 
   var _updateCameraT=updateCamera;
