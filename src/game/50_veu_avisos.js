@@ -143,7 +143,7 @@ var soOn=true;
     gota(); cruixit();
   }
   var _start=startGame;
-  startGame=function(){ _start(); startAmbience(); };
+  startGame=function(){ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
 
   /* ---- Explicació de menjar i beure, abans que faci falta ---- */
   var survExplained=false;
