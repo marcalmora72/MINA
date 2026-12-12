@@ -17,6 +17,7 @@
 - `src/game/40_hud_gps.js`: HUD mínim amb barra de vida sempre visible, mapa GPS (toca'l per ampliar) i rètols que apareixen en acostar-s'hi.
 - `src/game/75_centre_mirador.js`: centre d'interpretació travessable amb botiga de records i mirador-balco amb vistes (v2.4).
 - `src/game/80_controls_fona.js`: joystick circular, càmera de casa al costat del casc, mira suau i fona amb arc i trajectòria (v2.5).
+- `src/game/85_inici_estil.js`: pantalla d'inici curta amb desplegables (brillantor, so, com es juga) i estil Bíblia d'Art (v2.9).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -61,3 +62,4 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.
 24. Centre d'interpretació: casa gran que es travessa entrant per una porta i sortint per l'altra, botiga de records dins. Mirador de la vall: balcó obert amb barana i vistes a la vall.
 25. Controls mòbils: joystick circular analògic (res de 4 botons); primer pla no subjectiu (càmera darrere del casc a un costat de l'espatlla, miner sempre de referència) dins la casa-botiga i aturat davant d'un rètol; en sortir/allunyar-se torna a tercera persona; punt de mira en dues premudes com el golf (primera surt el punt i la trajectòria, segona tires i desapareix), suau en apuntar; la pedra surt com una fona, amb arc semicircular i punts de trajectòria prevista.
+26. Inici sense títol de pisos, text curt, ajustaments i instruccions desplegables; aspecte segons les làmines de la Bíblia d'Art.
