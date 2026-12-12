@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v4.7</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v4.8</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -6473,19 +6473,38 @@ function makeSign(text,x,y,z,big,rotY){
 /* ---- Els llacs dins la galeria: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
 (function lakes(){
   function alcove(cx,cz,backX,rotY,name){
-    box(6.4,0.4,7,MAT.floor,cx,-0.2,cz).castShadow=false;
-    box(6.4,0.4,7,MAT.rock,cx,5.8,cz).castShadow=false;
-    box(5.8,0.1,6,MAT.water,cx,0.12,cz).castShadow=false;
-    box(1.2,5.8,7,MAT.rock,backX,2.9,cz).castShadow=false;
-    box(6.4,5.8,1.2,MAT.rock,cx,2.9,cz+3.6).castShadow=false;
-    box(6.4,5.8,1.2,MAT.rock,cx,2.9,cz-3.6).castShadow=false;
-    for(var i=0;i<4;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
-      rk.position.set(cx+(Math.random()*4-2),0.15,cz+(Math.random()*5-2.5));
-      rk.scale.setScalar(0.3+Math.random()*0.3); rk.castShadow=true; scene.add(rk); }
-    makeSign(name,backX+(backX>0?-0.85:0.85),0,cz,false,rotY);
+    /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
+    var dir=backX>0?1:-1, llarg=30;
+    box(llarg,0.4,16,MAT.floor,cx+dir*llarg/2,-0.25,cz).castShadow=false;
+    /* aigua amb degradat: clara a prop, fosca al fons */
+    var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
+    var g2=cv.getContext('2d'), gr=g2.createLinearGradient(0,0,256,0);
+    gr.addColorStop(0,'#57b7dd'); gr.addColorStop(0.35,'#2e7bab');
+    gr.addColorStop(0.7,'#173d5c'); gr.addColorStop(1,'#081826');
+    g2.fillStyle=gr; g2.fillRect(0,0,256,8);
+    var tex=new THREE.CanvasTexture(cv);
+    var water=new THREE.Mesh(new THREE.PlaneGeometry(llarg,15),
+      new THREE.MeshStandardMaterial({map:tex,emissive:0x0d3350,emissiveIntensity:0.55,roughness:0.18}));
+    water.rotation.x=-Math.PI/2; water.rotation.z=dir>0?0:Math.PI;
+    water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
+    /* riba llunyana fosca i muntanyes en silueta, com al mirador */
+    var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
+    box(1.4,7,17,darkM,backX+dir*19,3.2,cz).castShadow=false;
+    for(var m=0;m<4;m++){
+      var peak=new THREE.Mesh(new THREE.ConeGeometry(3.4+m,6+m*1.6,5),darkM);
+      peak.position.set(backX+dir*(15+m*1.5),2.6+m*0.7,cz-6+m*4);
+      peak.castShadow=false; scene.add(peak);
+    }
+    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,7.4,cz).castShadow=false;
+    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz+8.2).castShadow=false;
+    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz-8.2).castShadow=false;
+    for(var i=0;i<5;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
+      rk.position.set(cx+dir*(1+i*2.2),0.15,cz+(Math.random()*9-4.5));
+      rk.scale.setScalar(0.35+Math.random()*0.4); rk.castShadow=true; scene.add(rk); }
+    makeSign(name,cx-dir*0.4,0,cz,false,rotY);
   }
-  alcove(7.7,-1,11.1,-Math.PI/2,'Llac de l\'est');
-  alcove(-7.7,-11,-11.1,Math.PI/2,'Llac de l\'oest');
+  alcove(5.2,-1,11.1,-Math.PI/2,'Llac de l\'est');
+  alcove(-5.2,-11,-11.1,Math.PI/2,'Llac de l\'oest');
   box(0.08,0.08,2.6,MAT.woodDark,-4.85,1.0,-6);
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
@@ -7851,7 +7870,7 @@ if(ESTETICA){
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
       if(Math.abs(FY(G.pz)-(s.y||0))>4)d=999;
-      if(d>18){ s.shownAt=null; s.gone=false; }
+      if(d>11){ s.shownAt=null; s.gone=false; signSeen[s.text]=false; }
       if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;
       if(age>3)s.gone=true;

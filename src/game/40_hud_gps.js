@@ -153,7 +153,7 @@
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
       if(Math.abs(FY(G.pz)-(s.y||0))>4)d=999;
-      if(d>18){ s.shownAt=null; s.gone=false; }
+      if(d>11){ s.shownAt=null; s.gone=false; signSeen[s.text]=false; }
       if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;
       if(age>3)s.gone=true;
