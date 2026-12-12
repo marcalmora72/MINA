@@ -68,14 +68,14 @@ var soOn=true;
     return pool.filter(function(v){return want.test(v.name);})[0]||
            pool.filter(function(v){return !avoid.test(v.name);})[0]||pool[0]||null;
   }
-  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=triaVeu;
+  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){ triaVeu('En Bernat'); };
   function parla(who,text){
     subtitola(who,text);
     if(!veuOn||!soOn||!window.speechSynthesis)return;
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
     var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
-    var esMarta=who.indexOf('Marta')>=0; u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
+    var esMarta=!!(who&&who.indexOf&&who.indexOf('Marta')>=0); u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
     speechSynthesis.speak(u);
   }
   window.bernatParla=parla;
@@ -152,7 +152,7 @@ var soOn=true;
     if(G.thirst<82||G.hunger<82){
       survExplained=true;
       story('Ràdio · Marta','Menja i beu, Bernat',
-        'Bernat, vigila la set i la gana de dalt: per beure, passa per sobre de les ampolles blaves 💧; per menjar, passa per sobre de les llaunes 🥫. No cal cap botó: només camina-hi a sobre.',7);
+        'Bernat, si tens set, beu dels queviures que portes: passa per sobre de les ampolles blaves 💧. I pels túnels en trobaràs més, amb llaunes 🥫 per menjar. Només camina-hi a sobre, sense botons.',7);
       if(typeof say==='function')say('marta','Bernat, vigila la set i la gana. Per beure, passa per sobre de les ampolles blaves. Per menjar, passa per sobre de les llaunes. No cal cap botó: només camina-hi a sobre.');
     }
   },900);

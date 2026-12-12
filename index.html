@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v4.4</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v4.5</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -5851,10 +5851,10 @@ function doInteract(it){
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
-    if(done<fc.length) story('En Bernat','Cable reparat','Aquest tram ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4);
+    if(done<fc.length){ story('En Bernat','Cable reparat','Aquest cable ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4); setTimeout(function(){ story('Ràdio · Marta','Entès, Bernat','Entès. Aquí ja ens indica que s\'ha arreglat el primer tram. Continua així.',4.5); },4200); }
     else {
       if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
-        story('Ràdio · Marta','Galeria '+cp.floor+' il·luminat!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
+        story('Ràdio · Marta','Galeria il·luminada!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
         story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots les galeries s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
@@ -6269,8 +6269,8 @@ function startGame(){
   document.getElementById('controls').style.display='flex';
   G.mode='playing';
   camPos.set(G.px,G.py+3.1,G.pz+7);
-  story('Ràdio · Marta','El transformador, negat','Bernat, et segueixo per ràdio. El transformador s\'ha negat i tota la mina és a les fosques.',5);
-  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —el centre d\'interpretació, el mirador de la vall i el túnel de les vies— trobaràs la boca de la mina. Al primer galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
+  story('Ràdio · Marta','Hola, sóc la Marta','Hola, Bernat, sóc la Marta. Et guiaré a través de la mina per l\'intercomunicador. Has d\'estar a l\'aparcament d\'accés… m\'ho confirmes?',6);
+  story('Ràdio · Marta','El transformador, negat','El transformador s\'ha negat i tota la mina és a les fosques. Quan arribis al centre d\'interpretació, entra-hi: hi trobaràs aliments per emportar-te dins la cova.',6.5);
   story('En Bernat','La missió','Cinc galeries cap avall. A cada galeria, arreglar els cables; al fons, trobar el tap.',5);
   updateHUD();
 }
@@ -7951,14 +7951,14 @@ var soOn=true;
     return pool.filter(function(v){return want.test(v.name);})[0]||
            pool.filter(function(v){return !avoid.test(v.name);})[0]||pool[0]||null;
   }
-  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=triaVeu;
+  if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){ triaVeu('En Bernat'); };
   function parla(who,text){
     subtitola(who,text);
     if(!veuOn||!soOn||!window.speechSynthesis)return;
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
     var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
-    var esMarta=who.indexOf('Marta')>=0; u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
+    var esMarta=!!(who&&who.indexOf&&who.indexOf('Marta')>=0); u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
     speechSynthesis.speak(u);
   }
   window.bernatParla=parla;
@@ -8035,7 +8035,7 @@ var soOn=true;
     if(G.thirst<82||G.hunger<82){
       survExplained=true;
       story('Ràdio · Marta','Menja i beu, Bernat',
-        'Bernat, vigila la set i la gana de dalt: per beure, passa per sobre de les ampolles blaves 💧; per menjar, passa per sobre de les llaunes 🥫. No cal cap botó: només camina-hi a sobre.',7);
+        'Bernat, si tens set, beu dels queviures que portes: passa per sobre de les ampolles blaves 💧. I pels túnels en trobaràs més, amb llaunes 🥫 per menjar. Només camina-hi a sobre, sense botons.',7);
       if(typeof say==='function')say('marta','Bernat, vigila la set i la gana. Per beure, passa per sobre de les ampolles blaves. Per menjar, passa per sobre de les llaunes. No cal cap botó: només camina-hi a sobre.');
     }
   },900);
@@ -8860,6 +8860,7 @@ updateCamera=function(dt){
     +'<div class="row"><label for="iniLlum">☀️ Brillantor</label>'
     +'<input id="iniLlum" type="range" min="50" max="210" step="5"><span class="val" id="iniLlumVal"></span></div>'
     +'<div class="row"><label>🔊 So i veu</label><button type="button" class="tog" id="iniSo"></button></div>'
+    +'<div class="row"><label>💬 Subtítols</label><button type="button" class="tog" id="iniSub"></button></div>'
     +'</div></div>'
     +'<div class="fold" id="foldCom"><button type="button">🎮 COM ES JUGA <span class="chev">▾</span></button>'
     +'<div class="foldBody"><ul>'
@@ -8901,6 +8902,15 @@ updateCamera=function(dt){
       if(typeof pintaBotons==='function')pintaBotons();
     }
     pintaSo();
+  });
+
+  /* Subtítols: mateix interruptor que a Configuració */
+  var iniSub=document.getElementById('iniSub');
+  function pintaSub(){ iniSub.textContent=(typeof subOn!=='undefined'&&subOn)?'Activats 💬':'Desactivats'; }
+  pintaSub();
+  iniSub.addEventListener('click',function(){
+    var bs=document.getElementById('btnSubtitols'); if(bs)bs.click();
+    pintaSub();
   });
 
   /* El botó JUGA nou ha de fer el mateix que l'antic */
@@ -9234,7 +9244,7 @@ updateCamera=function(dt){
     vista.style.display='block';
     btn.style.display='none';
     if(typeof story==='function')
-      story('En Bernat','Hi ha algú al cim!','Mira… una silueta al pic, saludant amb el braç. Algú ha fet el cim avui.',3.5);
+      story('En Bernat','Hi ha algú al cim!','Mira… hi ha algú al cim, saludant amb el braç.',3.5); setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','T\'he escoltat. Algú ha fet el cim avui, doncs. Quin dia més clar per ser-hi!',4.5); },3700);
   });
 
   var _updateCameraT=updateCamera;
@@ -9661,6 +9671,34 @@ updateCamera=function(dt){
   });
   var journal=document.getElementById('journal');
   if(journal)jObs.observe(journal,{childList:true});
+})();
+
+/* ===== 98_guio_marta.js ===== */
+
+/* Guió de la Marta per zones (v4.5, dictat per Marçal):
+   centre -> aliments; mirador -> queviures; boca -> avís d'entrada;
+   pati de vagonetes -> segueix, avituallament pel camí. */
+(function guioMarta(){
+  var dit={};
+  var ZONES=[
+    {id:'centre', z:92, titol:'Entra al centre, Bernat',
+     text:'Bernat, entra dins el centre d\u2019interpretació, que hi trobaràs aliments per emportar-te dins la cova.'},
+    {id:'mirador', z:72, titol:'Pel mirador de la vall',
+     text:'Si tot ha anat bé i has recollit els queviures, ara has de passar pel mirador de la vall. Mira-hi pel telescopi, si vols.'},
+    {id:'boca', z:50, titol:'La boca d\u2019entrada',
+     text:'Bernat, ja estàs a la boca d\u2019entrada de la mina. A partir d\u2019aquí, amb compte i seguint les vies.'},
+    {id:'pati', z:30, titol:'Cap al pati de vagonetes',
+     text:'Segueix endavant, que trobaràs el pati de vagonetes. No t\u2019aturis, tira endavant: segurament trobaràs avituallament per recuperar forces.'}
+  ];
+  setInterval(function(){
+    if(typeof G==='undefined'||G.mode!=='playing')return;
+    ZONES.forEach(function(zn){
+      if(!dit[zn.id]&&G.pz<zn.z){
+        dit[zn.id]=true;
+        if(typeof story==='function')story('Ràdio · Marta',zn.titol,zn.text,6);
+      }
+    });
+  },600);
 })();
 
 /* ===== 99_ganxo_proves.js ===== */

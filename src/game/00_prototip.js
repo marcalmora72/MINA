@@ -1034,10 +1034,10 @@ function doInteract(it){
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
-    if(done<fc.length) story('En Bernat','Cable reparat','Aquest tram ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4);
+    if(done<fc.length){ story('En Bernat','Cable reparat','Aquest cable ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4); setTimeout(function(){ story('Ràdio · Marta','Entès, Bernat','Entès. Aquí ja ens indica que s\'ha arreglat el primer tram. Continua així.',4.5); },4200); }
     else {
       if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
-        story('Ràdio · Marta','Galeria '+cp.floor+' il·luminat!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
+        story('Ràdio · Marta','Galeria il·luminada!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
         story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots les galeries s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
@@ -1452,8 +1452,8 @@ function startGame(){
   document.getElementById('controls').style.display='flex';
   G.mode='playing';
   camPos.set(G.px,G.py+3.1,G.pz+7);
-  story('Ràdio · Marta','El transformador, negat','Bernat, et segueixo per ràdio. El transformador s\'ha negat i tota la mina és a les fosques.',5);
-  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —el centre d\'interpretació, el mirador de la vall i el túnel de les vies— trobaràs la boca de la mina. Al primer galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
+  story('Ràdio · Marta','Hola, sóc la Marta','Hola, Bernat, sóc la Marta. Et guiaré a través de la mina per l\'intercomunicador. Has d\'estar a l\'aparcament d\'accés… m\'ho confirmes?',6);
+  story('Ràdio · Marta','El transformador, negat','El transformador s\'ha negat i tota la mina és a les fosques. Quan arribis al centre d\'interpretació, entra-hi: hi trobaràs aliments per emportar-te dins la cova.',6.5);
   story('En Bernat','La missió','Cinc galeries cap avall. A cada galeria, arreglar els cables; al fons, trobar el tap.',5);
   updateHUD();
 }

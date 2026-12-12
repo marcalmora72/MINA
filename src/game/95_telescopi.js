@@ -50,7 +50,7 @@
     vista.style.display='block';
     btn.style.display='none';
     if(typeof story==='function')
-      story('En Bernat','Hi ha algú al cim!','Mira… una silueta al pic, saludant amb el braç. Algú ha fet el cim avui.',3.5);
+      story('En Bernat','Hi ha algú al cim!','Mira… hi ha algú al cim, saludant amb el braç.',3.5); setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','T\'he escoltat. Algú ha fet el cim avui, doncs. Quin dia més clar per ser-hi!',4.5); },3700);
   });
 
   var _updateCameraT=updateCamera;

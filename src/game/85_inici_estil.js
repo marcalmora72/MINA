@@ -43,6 +43,7 @@
     +'<div class="row"><label for="iniLlum">☀️ Brillantor</label>'
     +'<input id="iniLlum" type="range" min="50" max="210" step="5"><span class="val" id="iniLlumVal"></span></div>'
     +'<div class="row"><label>🔊 So i veu</label><button type="button" class="tog" id="iniSo"></button></div>'
+    +'<div class="row"><label>💬 Subtítols</label><button type="button" class="tog" id="iniSub"></button></div>'
     +'</div></div>'
     +'<div class="fold" id="foldCom"><button type="button">🎮 COM ES JUGA <span class="chev">▾</span></button>'
     +'<div class="foldBody"><ul>'
@@ -84,6 +85,15 @@
       if(typeof pintaBotons==='function')pintaBotons();
     }
     pintaSo();
+  });
+
+  /* Subtítols: mateix interruptor que a Configuració */
+  var iniSub=document.getElementById('iniSub');
+  function pintaSub(){ iniSub.textContent=(typeof subOn!=='undefined'&&subOn)?'Activats 💬':'Desactivats'; }
+  pintaSub();
+  iniSub.addEventListener('click',function(){
+    var bs=document.getElementById('btnSubtitols'); if(bs)bs.click();
+    pintaSub();
   });
 
   /* El botó JUGA nou ha de fer el mateix que l'antic */
