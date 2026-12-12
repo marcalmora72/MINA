@@ -14,7 +14,7 @@
   var rockGeoO=new THREE.DodecahedronGeometry(1,0);
   var nRocks=850, rocks=new THREE.InstancedMesh(rockGeoO,MAT.rock,nRocks);
   for(var i=0;i<nRocks;i++){
-    var z=rand(-208,110), side=Math.random()<0.5?-1:1;
+    var z=rand(-208,6), side= /* només sota terra: a la superfície semblaven roques flotants */Math.random()<0.5?-1:1;
     var tunnel=(z>24&&z<46);
     var x=side*(tunnel?rand(2.7,3.2):rand(4.35,5.15));
     dummy.position.set(x,floorY(z)+rand(0.1,5.2),z);
@@ -29,7 +29,7 @@
   var coneGeo=new THREE.ConeGeometry(0.32,1.6,7);
   var nStal=420, stal=new THREE.InstancedMesh(coneGeo,MAT.rock,nStal);
   for(var j=0;j<nStal;j++){
-    var z2=rand(-206,10), up=j%4===0;
+    var z2=rand(-206,6), up=j%4===0;
     dummy.position.set(rand(-4.4,4.4)*(Math.random()<0.6?1:0.45),
       floorY(z2)+(up?0.55:5.25),z2);
     dummy.rotation.set(up?rand(-0.12,0.12):Math.PI+rand(-0.15,0.15),rand(0,3),rand(-0.12,0.12));
@@ -42,7 +42,7 @@
   /* Còdols i pedres petites a les vores del terra */
   var nPeb=650, peb=new THREE.InstancedMesh(rockGeoO,MAT.floor,nPeb);
   for(var k=0;k<nPeb;k++){
-    var z3=rand(-208,110), side3=Math.random()<0.5?-1:1;
+    var z3=rand(-208,6), side3=Math.random()<0.5?-1:1;
     dummy.position.set(side3*rand(1.9,4.45),floorY(z3)+rand(0.02,0.12),z3);
     dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
     var s3=rand(0.09,0.34);

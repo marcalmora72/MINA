@@ -81,28 +81,11 @@
   staticBlockers.push({x0:-8.2,x1:-7.35,z0:69.6,z1:61.4});
   staticBlockers.push({x0:-7.7,x1:-4.4,z0:69.65,z1:69.05});
   staticBlockers.push({x0:-7.7,x1:-4.4,z0:62.0,z1:61.4});
-  /* Vistes: vessant verd, llac, muntanyes amb neu, cel i pins */
+  /* Vistes: vessant verd, llac i cel (sense roques flotants) */
   var slope=box(26,0.3,44,new THREE.MeshStandardMaterial({color:0x5d8a4a,roughness:1,flatShading:true}),-20,-3.4,65.5);
   slope.rotation.z=0.22; slope.castShadow=false;
   var lakeV=box(15,0.15,20,new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:0.7,roughness:0.2}),-27,-5.6,60);
   lakeV.castShadow=false;
-  var mountM=new THREE.MeshStandardMaterial({color:0x6b7f8f,roughness:1,flatShading:true});
-  var snowM=new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:0.9,flatShading:true});
-  [[-36,52,9,13],[-40,66,12,17],[-35,79,8,11]].forEach(function(m){
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],6),mountM);
-    cone.position.set(m[0],m[3]/2-6,m[1]); scene.add(cone);
-    var cap=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.38,m[3]*0.36,6),snowM);
-    cap.position.set(m[0],m[3]-6-m[3]*0.18,m[1]); scene.add(cap);
-  });
-  var skyV=box(0.2,26,70,new THREE.MeshBasicMaterial({color:0xa8c6e0}),-46,6,65.5); skyV.castShadow=false;
-  var pineM=new THREE.MeshStandardMaterial({color:0x2e5d3a,roughness:1,flatShading:true});
-  for(var pi=0;pi<14;pi++){
-    var px=-11-(pi%5)*3.4, pzz=54+Math.floor(pi/5)*9+(pi%3)*2;
-    var py=-1.2-(Math.abs(px)-8)*0.22;
-    var pine=new THREE.Mesh(new THREE.ConeGeometry(0.85,2.6,7),pineM);
-    pine.position.set(px,py+1.5,pzz); scene.add(pine);
-    box(0.16,0.8,0.16,MAT.woodDark,px,py+0.3,pzz);
-  }
   /* Bancs per mirar i telescopi */
   [63.2,67.8].forEach(function(bz){
     box(0.55,0.12,1.9,MAT.wood,-6.9,0.55,bz);

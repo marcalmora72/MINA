@@ -106,7 +106,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v3.0</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v3.1</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -7625,7 +7625,7 @@ if(ESTETICA){
   var rockGeoO=new THREE.DodecahedronGeometry(1,0);
   var nRocks=850, rocks=new THREE.InstancedMesh(rockGeoO,MAT.rock,nRocks);
   for(var i=0;i<nRocks;i++){
-    var z=rand(-208,110), side=Math.random()<0.5?-1:1;
+    var z=rand(-208,6), side= /* només sota terra: a la superfície semblaven roques flotants */Math.random()<0.5?-1:1;
     var tunnel=(z>24&&z<46);
     var x=side*(tunnel?rand(2.7,3.2):rand(4.35,5.15));
     dummy.position.set(x,floorY(z)+rand(0.1,5.2),z);
@@ -7640,7 +7640,7 @@ if(ESTETICA){
   var coneGeo=new THREE.ConeGeometry(0.32,1.6,7);
   var nStal=420, stal=new THREE.InstancedMesh(coneGeo,MAT.rock,nStal);
   for(var j=0;j<nStal;j++){
-    var z2=rand(-206,10), up=j%4===0;
+    var z2=rand(-206,6), up=j%4===0;
     dummy.position.set(rand(-4.4,4.4)*(Math.random()<0.6?1:0.45),
       floorY(z2)+(up?0.55:5.25),z2);
     dummy.rotation.set(up?rand(-0.12,0.12):Math.PI+rand(-0.15,0.15),rand(0,3),rand(-0.12,0.12));
@@ -7653,7 +7653,7 @@ if(ESTETICA){
   /* Còdols i pedres petites a les vores del terra */
   var nPeb=650, peb=new THREE.InstancedMesh(rockGeoO,MAT.floor,nPeb);
   for(var k=0;k<nPeb;k++){
-    var z3=rand(-208,110), side3=Math.random()<0.5?-1:1;
+    var z3=rand(-208,6), side3=Math.random()<0.5?-1:1;
     dummy.position.set(side3*rand(1.9,4.45),floorY(z3)+rand(0.02,0.12),z3);
     dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
     var s3=rand(0.09,0.34);
@@ -8437,28 +8437,11 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   staticBlockers.push({x0:-8.2,x1:-7.35,z0:69.6,z1:61.4});
   staticBlockers.push({x0:-7.7,x1:-4.4,z0:69.65,z1:69.05});
   staticBlockers.push({x0:-7.7,x1:-4.4,z0:62.0,z1:61.4});
-  /* Vistes: vessant verd, llac, muntanyes amb neu, cel i pins */
+  /* Vistes: vessant verd, llac i cel (sense roques flotants) */
   var slope=box(26,0.3,44,new THREE.MeshStandardMaterial({color:0x5d8a4a,roughness:1,flatShading:true}),-20,-3.4,65.5);
   slope.rotation.z=0.22; slope.castShadow=false;
   var lakeV=box(15,0.15,20,new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:0.7,roughness:0.2}),-27,-5.6,60);
   lakeV.castShadow=false;
-  var mountM=new THREE.MeshStandardMaterial({color:0x6b7f8f,roughness:1,flatShading:true});
-  var snowM=new THREE.MeshStandardMaterial({color:0xf4f7fa,roughness:0.9,flatShading:true});
-  [[-36,52,9,13],[-40,66,12,17],[-35,79,8,11]].forEach(function(m){
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],6),mountM);
-    cone.position.set(m[0],m[3]/2-6,m[1]); scene.add(cone);
-    var cap=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.38,m[3]*0.36,6),snowM);
-    cap.position.set(m[0],m[3]-6-m[3]*0.18,m[1]); scene.add(cap);
-  });
-  var skyV=box(0.2,26,70,new THREE.MeshBasicMaterial({color:0xa8c6e0}),-46,6,65.5); skyV.castShadow=false;
-  var pineM=new THREE.MeshStandardMaterial({color:0x2e5d3a,roughness:1,flatShading:true});
-  for(var pi=0;pi<14;pi++){
-    var px=-11-(pi%5)*3.4, pzz=54+Math.floor(pi/5)*9+(pi%3)*2;
-    var py=-1.2-(Math.abs(px)-8)*0.22;
-    var pine=new THREE.Mesh(new THREE.ConeGeometry(0.85,2.6,7),pineM);
-    pine.position.set(px,py+1.5,pzz); scene.add(pine);
-    box(0.16,0.8,0.16,MAT.woodDark,px,py+0.3,pzz);
-  }
   /* Bancs per mirar i telescopi */
   [63.2,67.8].forEach(function(bz){
     box(0.55,0.12,1.9,MAT.wood,-6.9,0.55,bz);
@@ -8680,7 +8663,7 @@ updateWorld=function(dt){
 };
 
 /* ---------- 2+3. Primer pla d'espatlla i mira suau en dues premudes ---------- */
-var camClose=0, prevPx=null, prevPz=null, playerSpeed=0;
+var camClose=0, prevPx=null, prevPz=null, playerSpeed=0, camSmooth=null;
 var _updateCameraSling=updateCamera;
 updateCamera=function(dt){
   /* Mira suau: la mira persegueix l'objectiu amb inèrcia, mai es bloqueja */
@@ -8711,52 +8694,50 @@ updateCamera=function(dt){
     }
   }
   var want=(insideHouse||atSign)?1:0;
-  camClose+=(want-camClose)*(1-Math.exp(-dt*3.0));
-  if(camClose>0.01){
-    var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-    var rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
-    /* Darrere del casc i a un costat de l'espatlla: el miner sempre es veu,
-       com a referència a l'esquerra de la imatge. No és càmera subjectiva. */
-    var shoulder=new THREE.Vector3(
-      G.px+rx*0.78-fx*1.75, G.py+2.02, G.pz+rz*0.78-fz*1.75);
-    if(insideHouse){
-      shoulder.x=Math.max(0.95,Math.min(4.4,shoulder.x));
-      shoulder.z=Math.max(77.4,Math.min(86.6,shoulder.z));
-    }
-    camera.position.lerp(shoulder,camClose);
-    var look=new THREE.Vector3(
-      G.px+fx*6-rx*0.85, G.py+1.42+G.aimY*3.0, G.pz+fz*6-rz*0.85);
-    var farLook=new THREE.Vector3(G.px+fx*7,G.py+1.3,G.pz+fz*7);
-    camera.lookAt(farLook.lerp(look,camClose));
+  camClose+=(want-camClose)*(1-Math.exp(-dt*2.6));
+  /* Posició desitjada única i suau: barreja tercera persona i primer pla
+     d'espatlla, sense que dos sistemes es barallin fotograma a fotograma
+     (això era el rebot constant). */
+  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
+  var rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
+  var shoulder=new THREE.Vector3(
+    G.px+rx*0.78-fx*1.75, G.py+2.02, G.pz+rz*0.78-fz*1.75);
+  if(insideHouse){
+    shoulder.x=Math.max(0.95,Math.min(4.4,shoulder.x));
+    shoulder.z=Math.max(77.4,Math.min(86.6,shoulder.z));
   }
-  /* La càmera no travessa parets mai: si la posició desitjada cau dins
-     una paret, un moble o fora de l'espai transitable (per exemple, la
-     paret del darrere del mirador en fer el primer pla del rètol),
-     s'acosta a en Bernat fins a quedar en espai lliure. */
-  (function cameraSenseParets(){
-    var head=new THREE.Vector3(G.px,G.py+1.85,G.pz);
-    function lliure(x,z){
-      if(blockedAt(x,z))return false;
-      if(inWalk(x,z))return true;
-      /* Balcó del mirador i casa: espais oberts encara que la càmera
-         quedi just a la vora de la zona transitable */
-      if(z>61&&z<70&&x>-7.5&&x<-4.4)return true;
-      if(x>0.85&&x<4.45&&z>77.2&&z<86.8)return true;
-      return false;
+  var target=camera.position.clone().lerp(shoulder,camClose);
+  /* La càmera no travessa parets mai: si l'objectiu cau dins una paret,
+     un moble o fora de l'espai transitable (la paret del darrere del
+     mirador en el primer pla del rètol), s'acosta a en Bernat. */
+  var head=new THREE.Vector3(G.px,G.py+1.85,G.pz);
+  function lliure(x,z){
+    if(blockedAt(x,z))return false;
+    if(inWalk(x,z))return true;
+    if(z>61&&z<70&&x>-7.5&&x<-4.4)return true;
+    if(x>0.85&&x<4.45&&z>77.2&&z<86.8)return true;
+    return false;
+  }
+  if(!lliure(target.x,target.z)){
+    var found=false;
+    for(var t=0.94;t>=0.15;t-=0.04){
+      var x=head.x+(target.x-head.x)*t;
+      var z=head.z+(target.z-head.z)*t;
+      if(lliure(x,z)){ target.x=x; target.z=z; found=true; break; }
     }
-    if(lliure(camera.position.x,camera.position.z))return;
-    for(var t=0.92;t>=0.18;t-=0.06){
-      var x=head.x+(camera.position.x-head.x)*t;
-      var z=head.z+(camera.position.z-head.z)*t;
-      if(lliure(x,z)){ camera.position.x=x; camera.position.z=z; break; }
-    }
-    if(!lliure(camera.position.x,camera.position.z)){
-      camera.position.x=head.x; camera.position.z=head.z;
-    }
-    var fx2=-Math.sin(G.yaw), fz2=-Math.cos(G.yaw);
-    camera.lookAt(G.px+fx2*6,G.py+1.42+G.aimY*2.4,G.pz+fz2*6);
-  })();
-  camPos.copy(camera.position);
+    if(!found){ target.x=head.x; target.z=head.z; }
+  }
+  if(!camSmooth)camSmooth=camera.position.clone();
+  camSmooth.lerp(target,1-Math.exp(-dt*5.0));
+  /* Si tot i així el punt suau cau dins una paret, correcció immediata */
+  if(!lliure(camSmooth.x,camSmooth.z)){
+    camSmooth.x=target.x; camSmooth.z=target.z;
+  }
+  camera.position.copy(camSmooth);
+  var look=new THREE.Vector3(
+    G.px+fx*6-rx*0.85, G.py+1.42+G.aimY*3.0, G.pz+fz*6-rz*0.85);
+  var farLook=new THREE.Vector3(G.px+fx*7,G.py+1.3,G.pz+fz*7);
+  camera.lookAt(farLook.lerp(look,camClose));
   updateTraj(dt);
 };
 
