@@ -2,7 +2,7 @@
    Peticions de Marçal: fora dianes; tutorial i indicadors als quadres;
    esvorancs clars amb punt de control i pampallugues; vies desallotjades;
    menjar i beure junts en prestatge; avís als quadres com al mirador;
-   vagoneta estilitzada i buida; tir amb arc només a partir del pis 2. */
+   vagoneta estilitzada i buida; tir amb arc només a partir de la galeria. */
 (function redisseny(){
   /* 1. Fora les dianes de pràctica: no feien res */
   if(typeof practiceTargets!=='undefined')
@@ -111,7 +111,7 @@
     lamp.position.set(0,0.95,-1.28); cart.g.add(lamp);
   })();
 
-  /* 6. Tir amb arc: de moment fora del pis 1; torna a partir del pis 2 */
+  /* 6. Tir amb arc: de moment fora de la galeria; torna a partir de la galeria */
   var btnShoot=document.getElementById('btnShoot');
   var _tryShoot96=tryShoot;
   tryShoot=function(){
@@ -179,7 +179,7 @@
         if(Math.hypot(G.px-m.cp.x,G.pz-m.cp.z)<3.2)nearPanel=true;
       }
     });
-    /* Avís de menjar i beure al primer pis, com als quadres i al mirador */
+    /* Avís de menjar i beure al primer galeria, com als quadres i al mirador */
     var nearFood=false;
     if(floorAt(G.pz).n===1){
       shelfSpots.forEach(function(sp){
@@ -200,22 +200,22 @@
       if(BERNAT.armR)BERNAT.armR.rotation.x=-0.7;
       player.position.y=G.py-0.28;
     }
-    /* Botó de fona amagat al pis 1 */
+    /* Botó de fona amagat a la galeria */
     if(btnShoot)btnShoot.style.display=(floorAt(G.pz).n<2)?'none':'';
   };
 })();
 
-/* Mapa global com a planta de pisos en vista lateral 2D:
-   superfície a dalt, els 5 pisos apilats a sota com un tall de la muntanya.
-   El pis actual brilla, els visitats es veuen, els no començats foscos. */
+/* Mapa global com a planta de galeries en vista lateral 2D:
+   superfície a dalt, les galeries apilats a sota com un tall de la muntanya.
+   El galeria actual brilla, els visitats es veuen, els no començats foscos. */
 (function mapaLateral(){
-  var pisos=[
+  var galeries=[
     {n:0,nom:'SUPERFÍCIE',z0:112,z1:6,icon:'🏔️'},
-    {n:1,nom:'PIS 1 · La galeria de la boca',z0:6,z1:-38,icon:'⚡'},
-    {n:2,nom:'PIS 2 · Les trinxeres',z0:-38,z1:-80,icon:'⚠️'},
-    {n:3,nom:'PIS 3 · Els túnels dels antics',z0:-80,z1:-122,icon:'🗝️'},
-    {n:4,nom:'PIS 4 · La galeria inundada',z0:-122,z1:-164,icon:'💧'},
-    {n:5,nom:'PIS 5 · Cambra del transformador',z0:-164,z1:-208,icon:'🔌'}
+    {n:1,nom:'La galeria de la boca',z0:6,z1:-38,icon:'⚡'},
+    {n:2,nom:'Les trinxeres',z0:-38,z1:-80,icon:'⚠️'},
+    {n:3,nom:'Els túnels dels antics',z0:-80,z1:-122,icon:'🗝️'},
+    {n:4,nom:'La galeria inundada',z0:-122,z1:-164,icon:'💧'},
+    {n:5,nom:'Cambra del transformador',z0:-164,z1:-208,icon:'🔌'}
   ];
   window.drawBigMap=function(){
     var cv=document.getElementById('bigMapCanvas');
@@ -223,8 +223,8 @@
     if(cv.width!==Math.round(r.width*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
     var W=cv.width,H=cv.height,g=cv.getContext('2d');
     var actual=floorAt(G.pz).n;
-    var maxPis=parseInt(localStorage.getItem('mina.pisMax')||'0',10);
-    if(actual>maxPis){ maxPis=actual; localStorage.setItem('mina.pisMax',String(maxPis)); }
+    var maxPis=parseInt(localStorage.getItem('mina.zonaMax')||'0',10);
+    if(actual>maxPis){ maxPis=actual; localStorage.setItem('mina.zonaMax',String(maxPis)); }
     g.clearRect(0,0,W,H);
     /* Cel i muntanya en tall lateral */
     var sky=g.createLinearGradient(0,0,0,H*0.3);
@@ -240,16 +240,16 @@
     g.beginPath(); g.moveTo(W*0.57,H*0.125); g.lineTo(W*0.62,H*0.08); g.lineTo(W*0.67,H*0.125);
     g.lineTo(W*0.635,H*0.11); g.lineTo(W*0.62,H*0.135); g.lineTo(W*0.605,H*0.11); g.closePath(); g.fill();
     var x0=W*0.07,x1=W*0.93,top=H*0.26,rowH=(H*0.68)/6;
-    pisos.forEach(function(p,i){
+    galeries.forEach(function(p,i){
       var y=top+i*rowH, visitat=p.n<=maxPis, esActual=p.n===actual;
-      /* Galeria del pis */
+      /* Galeria de la galeria */
       g.fillStyle=esActual?'rgba(255,210,90,.92)':(visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)');
       var gy=y+rowH*0.34, gh=rowH*0.4;
       g.beginPath();
       if(g.roundRect)g.roundRect(x0,gy,x1-x0,gh,gh/2); else g.rect(x0,gy,x1-x0,gh);
       g.fill();
       if(esActual){ g.strokeStyle='#fff2b0'; g.lineWidth=5; g.stroke(); }
-      /* Pou que connecta amb el pis de sota */
+      /* Pou que connecta amb el galeria de sota */
       if(i<5){ g.fillStyle=visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)';
         g.fillRect(x1-26,gy+gh,20,rowH*0.62); }
       /* Nom i estat */
@@ -258,7 +258,7 @@
       g.fillText(p.icon+' '+p.nom+(esActual?'  ← ETS AQUÍ':(visitat?'':'  · encara no')),x0,y+rowH*0.28);
       function ZX(z){ return x0+(p.z0-z)/(p.z0-p.z1)*(x1-x0); }
       if(visitat){
-        /* Cables del pis */
+        /* Cables de la galeria */
         cablePoints.filter(function(c){return c.floor===p.n;}).forEach(function(c){
           g.fillStyle=c.done?'#51ff7a':'#ffd23f';
           g.beginPath(); g.arc(ZX(c.z),gy+gh/2,Math.max(11,rowH*0.15),0,7); g.fill();
@@ -296,6 +296,6 @@
     var fets=cablePoints.filter(function(c){return c.done;}).length;
     g.fillStyle='#ffe9b0'; g.textAlign='center';
     g.font='bold '+Math.max(24,H*0.03)+'px sans-serif';
-    g.fillText('Progrés · Pis '+actual+' de 5 · Cables reparats '+fets+'/'+cablePoints.length,W/2,H-18);
+    g.fillText('Progrés · Cables reparats '+fets+'/'+cablePoints.length,W/2,H-18);
   };
 })();

@@ -9,7 +9,7 @@ Només hi ha **dues veus**. Res més.
 | Quan | Què pensa |
 |---|---|
 | Arriba a un rètol del camí | Llegeix el nom del lloc |
-| Comença la baixada | La missió: reparar els cables de cada pis i investigar què ha pogut passar |
+| Comença la baixada | La missió: reparar els cables de cada galeria i investigar què ha pogut passar |
 | Porta tancada | Quants cables falten per obrir-la |
 | Repara un cable | «Cable reparat» i quants en queden |
 | Vagoneta bloquejada / en marxa | Per què no es mou, o que ja pot baixar |
@@ -17,7 +17,7 @@ Només hi ha **dues veus**. Res més.
 | Troba clau, dinamita, mineral o flor | Ho comenta en descobrir-ho |
 | Criatures a prop | Fugen i s'amagen, sense fer-los mal |
 | Pedra contra roca dura | Explica que cal dinamita |
-| Pis 4 i 5 | Galeria negada, transformador, el tap |
+| Galeria i 5 | Galeria negada, transformador, el tap |
 | Final | Surt pel llac i la llum torna |
 
 ## 2. La Marta per ràdio (veu de dona)
@@ -28,7 +28,7 @@ Només hi ha **dues veus**. Res més.
 |---|---|
 | Inici | Et guia cap a la boca de la mina |
 | Quan baixen set i gana | Com menjar i beure (ampolles 💧 i llaunes 🥫) |
-| En arribar a cada pis | Et presenta el pis |
+| En arribar a cada galeria | Et presenta el galeria |
 | Perill | Riuada, fauna, subministraments en camí |
 
 Subtítols desactivats per defecte (botó 💬). El botó 🔊 silencia veu i sons de gruta.
@@ -57,19 +57,19 @@ Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèric
 - **Marta (inici):** «Bernat, et segueixo per ràdio. El transformador s'ha
   negat i tota la mina és a les fosques.» / «Seguint el camí —el centre d'interpretació, el
   mirador de la vall i el túnel de les vies— trobaràs la boca de la mina.
-  Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!»
-- **Bernat (missió):** «Cinc pisos cap avall. A cada pis, arreglar els cables;
+  Al primer galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!»
+- **Bernat (missió):** «Cinc galeries cap avall. A cada galeria, arreglar els cables;
   al fons, investigar què ha pogut passar.»
 - **Rètols:** la veu llegeix cada rètol en acostar-s'hi (noms genèrics).
-- **Pis 1 (sense criatures):** quadre negat, vagoneta aturada, bona punteria
+- **Galeria (sense criatures):** quadre negat, vagoneta aturada, bona punteria
   amb pedres, cuca de llum abans dels taulons, millora del focus.
-- **Pis 2:** trinxeres i tirolina (Marta), fauna i tret sònic (Marta),
+- **Galeria:** trinxeres i tirolina (Marta), fauna i tret sònic (Marta),
   cristalls, millora de tirolina.
-- **Pis 3:** túnels amagats (Marta), zona inundada i flors fluorescents,
+- **Galeria:** túnels amagats (Marta), zona inundada i flors fluorescents,
   visor subaquàtic.
-- **Pis 4:** galeria negada, ascensor i nius. **Pis 5:** transformador,
+- **Galeria:** galeria negada, ascensor i nius. **Galeria:** transformador,
   «Gira… i fora!», i la llum torna amb la Marta per ràdio.
-- **Sistema:** cable reparat amb concordança, pis il·luminat, porta elèctrica
+- **Sistema:** cable reparat amb concordança, galeria il·luminat, porta elèctrica
   sense corrent, set/gana/aire curts, «Vida a zero: la foscor ha guanyat…»,
   nova entrada al quadern, pista dels dos llacs, victòria al llac amb barca i
   dic, derrota amb consells.

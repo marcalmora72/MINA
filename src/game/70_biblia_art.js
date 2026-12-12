@@ -62,7 +62,7 @@
     box(w+0.2,0.22,0.24,MAT.wood,0,y+4.75,z);
   }
   for(var tz=43;tz>=27;tz-=3.2)timberFrame(tz,0,5.1);
-  /* Marcs i llums càlides alternes (zebra) a les galeries dels 5 pisos */
+  /* Marcs i llums càlides alternes (zebra) a les galeries dels galeries */
   var lampM=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84d,emissiveIntensity:2.2});
   var n=0;
   FLOOR_INFO.forEach(function(f){
@@ -93,7 +93,7 @@
     });
   }
   rustyCart(-3.5,17.5,0.12); rustyCart(3.55,12.5,-0.08);
-  /* Bioluminescència cian: flors i cristalls a les parets dels pisos */
+  /* Bioluminescència cian: flors i cristalls a les parets dels galeries */
   var flowerM=new THREE.MeshStandardMaterial({color:0x39f2d8,emissive:0x14c8b0,emissiveIntensity:1.9,flatShading:true});
   var crystalM=new THREE.MeshStandardMaterial({color:0x54e0ff,emissive:0x1899c8,emissiveIntensity:1.6,flatShading:true});
   var flowers=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13,0),flowerM,260);

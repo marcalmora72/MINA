@@ -1,7 +1,7 @@
 /* =====================================================================
    MAPA GRAN DE LA MINA (2026-12-11)
    - S'obre tocant el GPS (o amb la tecla G): tota la mina i els seus
-     passadissos, pis a pis, amb noms, cables, portes, llacs i tresors.
+     passadissos, galeria a galeria, amb noms, cables, portes, llacs i tresors.
    - Toca el mapa per posar una marca 📌; toca una marca per treure-la.
      Les marques es guarden i també es veuen al GPS petit.
    - Zoom amb +/− o la roda; arrossega per moure't pel mapa.
@@ -46,13 +46,13 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     function X(x){ return t.cx+x*t.scaleX; } function Y(z){ return t.cy-z*s; }
     g.clearRect(0,0,t.W,t.H);
     g.fillStyle='#10160f'; g.fillRect(0,0,t.W,t.H);
-    /* Bandes de pis amb nom */
+    /* Bandes de galeria amb nom */
     var bandes=[{nom:'SUPERFÍCIE · ruta de la superfície',z0:112,z1:6,c:'rgba(120,180,110,.13)'},
-      {nom:'PIS 1 · La galeria de la boca',z0:6,z1:-38,c:'rgba(214,190,140,.10)'},
-      {nom:'PIS 2 · Les trinxeres',z0:-38,z1:-80,c:'rgba(200,160,110,.13)'},
-      {nom:'PIS 3 · Els túnels dels antics',z0:-80,z1:-122,c:'rgba(180,140,100,.10)'},
-      {nom:'PIS 4 · La galeria inundada',z0:-122,z1:-164,c:'rgba(90,150,200,.14)'},
-      {nom:'PIS 5 · Cambra del transformador',z0:-164,z1:-208,c:'rgba(220,120,80,.13)'}];
+      {nom:'La galeria de la boca',z0:6,z1:-38,c:'rgba(214,190,140,.10)'},
+      {nom:'Les trinxeres',z0:-38,z1:-80,c:'rgba(200,160,110,.13)'},
+      {nom:'Els túnels dels antics',z0:-80,z1:-122,c:'rgba(180,140,100,.10)'},
+      {nom:'La galeria inundada',z0:-122,z1:-164,c:'rgba(90,150,200,.14)'},
+      {nom:'Cambra del transformador',z0:-164,z1:-208,c:'rgba(220,120,80,.13)'}];
     g.textAlign='left';
     bandes.forEach(function(b){
       g.fillStyle=b.c; g.fillRect(0,Y(b.z0),t.W,(b.z0-b.z1)*s);
@@ -62,18 +62,18 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     /* Passadís principal i cambres laterals */
     g.fillStyle='rgba(232,214,170,.34)';
     g.fillRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
-    g.fillRect(X(4.6),Y(-97),9.4*t.scaleX,11*s);   /* cambra est pis 3 */
-    g.fillRect(X(-14),Y(-105),9.4*t.scaleX,11*s);  /* cambra oest pis 3 */
+    g.fillRect(X(4.6),Y(-97),9.4*t.scaleX,11*s);   /* cambra est galeria */
+    g.fillRect(X(-14),Y(-105),9.4*t.scaleX,11*s);  /* cambra oest galeria */
     g.strokeStyle='rgba(255,233,176,.5)'; g.lineWidth=2;
     g.strokeRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
-    /* Llacs del pis 1 */
+    /* Llacs de la galeria */
     g.fillStyle='rgba(90,180,230,.65)';
     g.fillRect(X(4.6),Y(2.5),6*t.scaleX,7*s); g.fillRect(X(-10.6),Y(-7.5),6*t.scaleX,7*s);
     g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif'; g.textAlign='center';
     g.fillText('Llac de l\'est',X(7.6),Y(4.2)); g.fillText('Llac de l\'oest',X(-7.6),Y(-13.5));
     /* Parades de la ruta */
     var parades=[[100,'Aparcament'],[82,'Centre d\'interpretació'],[64.4,'Mirador de la vall'],
-      [46.2,"Túnel d'entrada"],[22,'Pati de vagonetes'],[6.8,'Baixada al Pis 1']];
+      [46.2,"Túnel d'entrada"],[22,'Pati de vagonetes'],[6.8,'Baixada a la mina']];
     parades.forEach(function(p,i){
       g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(0),Y(p[0]),Math.max(6,0.7*s),0,7); g.fill();
       g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif';
@@ -113,7 +113,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     g.beginPath(); g.moveTo(0,-r2); g.lineTo(r2*0.7,r2*0.75); g.lineTo(0,r2*0.35); g.lineTo(-r2*0.7,r2*0.75);
     g.closePath(); g.fill(); g.stroke(); g.restore();
     g.fillStyle='#fff'; g.textAlign='left'; g.font='bold '+Math.max(16,3.2*s)+'px sans-serif';
-    g.fillText('En Bernat · Pis '+floorAt(G.pz).n,14,t.H-16);
+    g.fillText('En Bernat',14,t.H-16);
   };
   /* Tocar: marca nova o treure la tocada; arrossegar: moure el mapa */
   var drag=null;

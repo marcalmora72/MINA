@@ -2,7 +2,7 @@
    TANDA 2 (2026-12-10, peticions de l'usuari)
    1. Apuntar amunt i avall: el punt de mira es mou (ratolí, R/V, arrossegar)
    2. Portes: rètol a cada porta i avís clar quan en Bernat hi topa
-   3. Tutorial del pis 1: llista de tecles que es van marcant + dianes de pràctica
+   3. Tutorial de la galeria: llista de tecles que es van marcant + dianes de pràctica
    4. Personatges redissenyats: en Bernat i les quatre criatures
    ===================================================================== */
 
@@ -65,7 +65,7 @@ function aimTarget(){
 var _setFromCam=raycaster.setFromCamera.bind(raycaster);
 raycaster.setFromCamera=function(c,cam){ _setFromCam(aimTarget(),cam); };
 
-/* Dianes de pràctica del pis 1: una a terra, una a mitja alçada i una al sostre */
+/* Dianes de pràctica de la galeria: una a terra, una a mitja alçada i una al sostre */
 var practiceTargets=[];
 (function buildTargets(){
   var c=document.createElement('canvas'); c.width=c.height=128; var g=c.getContext('2d');
@@ -114,7 +114,7 @@ function gateSignDraw(gs){
   g.fillStyle='#ffd23f'; g.font='bold 46px Trebuchet MS, sans-serif';
   g.fillText('PORTA TANCADA',256,50);
   g.fillStyle='#f3e9d2'; g.font='bold 32px Trebuchet MS, sans-serif';
-  g.fillText(left>0?('Repara '+left+(left===1?' cable':' cables')+' del pis '+fi.n+' per obrir-la'):'Oberta',256,110);
+  g.fillText(left>0?('Repara '+left+(left===1?' cable':' cables')+' de la galeria '+fi.n+' per obrir-la'):'Oberta',256,110);
   gs.tex.needsUpdate=true;
 }
 var gateSigns=gates.map(function(gate){
@@ -142,16 +142,16 @@ gateBlock=function(fz,tz,tx){
   if(blocked&&G.mode==='playing'&&G.gateToastT<=0){
     G.gateToastT=3.5;
     var fi=floorAt(G.pz), left=floorCables(fi.n).filter(function(c){return !c.done;}).length;
-    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten al pis '+fi.n+
+    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten al galeria '+fi.n+
       ' (quadres amb bombeta vermella, mantén <b>E</b> o REPARA).'+nearestCableHint(fi.n),4.5,1);
     if(G.gateStoryT<=0){ G.gateStoryT=25;
-      story('En Bernat','Aquesta porta no es mou','Porta elèctrica sense corrent. Cal posar en verd tots els quadres del pis per obrir-la.',5); }
+      story('En Bernat','Aquesta porta no es mou','Porta elèctrica sense corrent. Cal posar en verd tots els quadres de la galeria per obrir-la.',5); }
   }
   return blocked;
 };
 
 /* ---------------------------------------------------------------------
-   3. TUTORIAL DEL PIS 1
+   3. TUTORIAL INICIAL
    --------------------------------------------------------------------- */
 var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var TUTO=[
@@ -207,7 +207,7 @@ function renderTuto(){
     var k=s.id==='targets'?('🎯 '+n+'/3'):s.k;
     h+='<div class="r'+(tutoDone[s.id]?' ok':'')+'"><span class="c">'+(tutoDone[s.id]?'✔':'○')+'</span><span class="k">'+k+'</span><span>'+s.t+'</span></div>';
   });
-  if(!compact)h+='<div class="nota">🔒 Les portes s\'obren soles quan tots els quadres del pis tenen la bombeta verda. '+
+  if(!compact)h+='<div class="nota">🔒 Les portes s\'obren soles quan tots els quadres de la galeria tenen la bombeta verda. '+
      (isTouch?'Més endavant: DINAMITA i BUSSEJA.':'Més endavant: <b>X</b> dinamita · <b>B</b> bussejar. <b>H</b> mostra/amaga aquesta ajuda.')+'</div>';
   d.innerHTML=h;
 }
@@ -222,7 +222,7 @@ function updateTuto(){
   if(G.sonicCd>0)tutoMark('sonic');
   if(G.cablesTotal>0)tutoMark('repair');
   if(G.mode==='quadern')tutoMark('book');
-  // En acabar el pis 1 amb tot après, l'ajuda es plega sola (H la torna a obrir)
+  // En acabar la galeria amb tot après, l'ajuda es plega sola (H la torna a obrir)
   if(!tutoClosed&&gates[0].open&&TUTO.every(function(s){return tutoDone[s.id];})){ tutoClosed=true; tutoVisible=false; tutoDirty=true; }
   if(tutoDirty){ tutoDirty=false; renderTuto(); }
   // Al mòbil no hi ha lloc per a tot: mentre parla la ràdio, l'ajuda s'aparta

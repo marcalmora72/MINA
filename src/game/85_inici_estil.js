@@ -1,5 +1,5 @@
 /* ================= PANTALLA D'INICI I ESTIL BÍBLIA D'ART (v2.9) =================
-   - Sense títol «Cinc pisos cap avall»: presentació curta.
+   - Sense títol «Cinc galeries cap avall»: presentació curta.
    - Ajustaments desplegables a l'inici: brillantor, so i instruccions.
    - Estil de les làmines: Bernat amb barba grisa, ulleres al casc,
      genolleres i guants marrons; arc de roca, cristalls vermells,
@@ -36,7 +36,7 @@
   card.innerHTML=
     '<div class="sub">Una mina de muntanya entre dos llacs · '+ver+'</div>'
     +'<p>La mina s\'ha quedat sense llum. Baixa amb en Bernat, repara els '
-    +'<b>cables</b> de cada pis i <b>investiga què ha pogut passar</b>.</p>'
+    +'<b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>'
     +'<button class="bigBtn" id="btnStart">JUGA ▶</button>'
     +'<div class="fold" id="foldAjust"><button type="button">⚙️ AJUSTAMENTS <span class="chev">▾</span></button>'
     +'<div class="foldBody">'
@@ -151,7 +151,7 @@
     top.position.set(Math.cos(ang)*3.1,4.4+Math.sin(ang)*1.1,46);
     top.rotation.set(a,a*2,0); top.castShadow=true; scene.add(top);
   }
-  /* Cristalls vermells com els del kit, als pisos */
+  /* Cristalls vermells com els del kit, als galeries */
   var redM=new THREE.MeshStandardMaterial({color:0xe4572e,emissive:0xb83a12,emissiveIntensity:1.15,flatShading:true,roughness:0.35});
   [[4.3,-30],[-4.3,-58],[4.3,-92],[-4.3,-140],[4.3,-178]].forEach(function(p){
     var y=FY(p[1]);

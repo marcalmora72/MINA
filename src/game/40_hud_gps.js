@@ -42,7 +42,7 @@
    '@media (min-width:700px){#gpsBox{width:138px}#gps{width:128px;height:162px}#story{width:min(480px,44vw)}}';
   document.head.appendChild(css);
 
-  /* Pastilla principal: pis, VIDA, cables, llum/sònic */
+  /* Pastilla principal: galeria, VIDA, cables, llum/sònic */
   var hud=document.getElementById('hud');
   var pill=document.createElement('div'); pill.id='hudPill'; hud.appendChild(pill);
   pill.appendChild(document.getElementById('levelName'));
@@ -68,23 +68,23 @@
   var STOPS=[
     {nom:'Aparcament d\'accés',x:-3.35,z:100},{nom:'Centre d\'interpretació',x:0.9,z:82},
     {nom:'Mirador de la vall',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
-    {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada al Pis 1',x:0,z:6.8}
+    {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada a la mina',x:0,z:6.8}
   ];
   function objectiveTarget(){
     if(G.pz>6){
       for(var i=0;i<STOPS.length;i++) if(STOPS[i].z<G.pz+3) return {nom:STOPS[i].nom,x:STOPS[i].x,z:STOPS[i].z,icon:'📍'};
-      return {nom:'Baixada al Pis 1',x:0,z:6.8,icon:'📍'};
+      return {nom:'Baixada a la mina',x:0,z:6.8,icon:'📍'};
     }
     var fi=floorAt(G.pz);
     if(fi.n===5&&!tapPoint.done) return {nom:'EL TAP',x:tapPoint.x,z:tapPoint.z,icon:'🔴'};
     var fc=floorCables(fi.n).filter(function(c){return !c.done;});
     if(fc.length){
       fc.sort(function(a,b){return Math.hypot(a.x-G.px,a.z-G.pz)-Math.hypot(b.x-G.px,b.z-G.pz);});
-      return {nom:'Cable del pis '+fi.n,x:fc[0].x,z:fc[0].z,icon:'⚡'};
+      return {nom:'Cable de la galeria '+fi.n,x:fc[0].x,z:fc[0].z,icon:'⚡'};
     }
     var gate=gates[fi.n-1];
-    if(gate&&!gate.open) return {nom:'Porta del pis '+(fi.n+1),x:0,z:gate.z,icon:'🚪'};
-    if(fi.n<5) return {nom:'Baixa al pis '+(fi.n+1),x:0,z:fi.z1-6,icon:'⬇️'};
+    if(gate&&!gate.open) return {nom:'Porta de la galeria '+(fi.n+1),x:0,z:gate.z,icon:'🚪'};
+    if(fi.n<5) return {nom:'Baixa al galeria '+(fi.n+1),x:0,z:fi.z1-6,icon:'⬇️'};
     return {nom:'Transformador',x:0,z:-203,icon:'🔌'};
   }
 
@@ -139,7 +139,7 @@
     g.beginPath(); g.moveTo(0,-15); g.lineTo(10,11); g.lineTo(0,5); g.lineTo(-10,11); g.closePath();
     g.fill(); g.stroke(); g.restore();
     g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
-    g.fillText('GPS · Pis '+floorAt(G.pz).n,10,22);
+    g.fillText('GPS · '+floorAt(G.pz).n,10,22);
     /* Text d'objectiu amb distància i fletxa relativa */
     var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);

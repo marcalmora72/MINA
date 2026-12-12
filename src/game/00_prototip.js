@@ -69,7 +69,7 @@ function box(w,h,d,mat,x,y,z,parent){
   (parent||scene).add(m); return m;
 }
 
-/* ================= FLOORS (5 pisos, descending) ================= */
+/* ================= FLOORS (galeries, descending) ================= */
 var SEG=[
   {flat:true, floor:1, z0:6,   z1:-38,  y:0},
   {flat:false,z0:-38, z1:-46,  y0:0,   y1:-3},
@@ -82,11 +82,11 @@ var SEG=[
   {flat:true, floor:5, z0:-172,z1:-208, y:-12}
 ];
 var FLOOR_INFO=[
-  {n:1,name:"Pis 1 · La galeria de la boca",z0:6,z1:-38},
-  {n:2,name:"Pis 2 · Les trinxeres antigues",z0:-46,z1:-80},
-  {n:3,name:"Pis 3 · Els túnels dels antics",z0:-88,z1:-122},
-  {n:4,name:"Pis 4 · La galeria inundada",z0:-130,z1:-164},
-  {n:5,name:"Pis 5 · La cambra del transformador",z0:-172,z1:-208}
+  {n:1,name:"La galeria de la boca",z0:6,z1:-38},
+  {n:2,name:"Les trinxeres antigues",z0:-46,z1:-80},
+  {n:3,name:"Els túnels dels antics",z0:-88,z1:-122},
+  {n:4,name:"La galeria inundada",z0:-130,z1:-164},
+  {n:5,name:"La cambra del transformador",z0:-172,z1:-208}
 ];
 function FY(z){
   for(var i=0;i<SEG.length;i++){ var s=SEG[i];
@@ -240,8 +240,8 @@ function makeCable(floor,x,z,label){
   var cp={floor:floor,x:x,z:z,y:y,label:label,done:false,group:g,bulbMat:bulbM,sparkT:0};
   cablePoints.push(cp); return cp;
 }
-makeCable(1, 4.55,-14,"Cable del pis 1");
-makeCable(1,-4.55,-30,"Cable del pis 1");
+makeCable(1, 4.55,-14,"Cable de la galeria");
+makeCable(1,-4.55,-30,"Cable de la galeria");
 makeCable(2,-4.55,-56,"Cable de les trinxeres");
 makeCable(2, 4.55,-73,"Cable de les trinxeres");
 makeCable(3, 4.55,-93,"Cable dels túnels");
@@ -297,9 +297,9 @@ var G={mode:'intro', health:100, score:0, kills:0, treasures:0, cablesTotal:0,
 var dyn=new THREE.Group(); scene.add(dyn);
 var enemies=[], treasures=[], particles=[], fallRocks=[], warnings=[], tracers=[];
 var spawnMarks=[];
-/* Inici tranquil: cap criatura a l'entrada ni a tot el pis 1, perquè el jugador
+/* Inici tranquil: cap criatura a l'entrada ni a tot la galeria, perquè el jugador
    aprengui a moure's, saltar i disparar sense perill. Els animals apareixen
-   a partir del pis 2, quan ja sap jugar. */
+   a partir de la galeria, quan ja sap jugar. */
 var SPAWNS=[-52,-62,-70,-92,-100,-112,-118,-136,-146,-154,-160,-180,-190,-198];
 SPAWNS.forEach(function(z){ spawnMarks.push({z:z,done:false}); });
 
@@ -532,21 +532,21 @@ function updateStory(dt){
 var BEATS={discover:false,f2:false,f3:false,f4:false,f5:false,tapHint:false};
 function checkBeats(){
   if(!BEATS.discover&&G.pz<-15){ BEATS.discover=true;
-    story('En Bernat · Pis 1','El quadre elèctric, negat','El quadre fumeja dins un bassal. L\'aigua puja de baix… hauré de baixar els cinc pisos fins al tap.',6); }
+    story('En Bernat','El quadre elèctric, negat','El quadre fumeja dins un bassal. L\'aigua puja de baix… hauré de baixar els les galeries fins al tap.',6); }
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
-    story('Ràdio · Marta','Pis 2 · Les trinxeres','Bernat, entres a les trinxeres antigues. Són fondes: busca els taulons o enganxa\'t a la tirolina.',5.5);
+    story('Ràdio · Marta','Les trinxeres','Bernat, entres a les trinxeres antigues. Són fondes: busca els taulons o enganxa\'t a la tirolina.',5.5);
     story('Ràdio · Marta','Fauna subterrània','Alerta amb les aranyes i els ratpenats: amb el tret sònic els espantaràs sense fer-los mal. Fugen i s\'amagen.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Pis 3 · Túnels amagats','Els plànols antics marquen túnels amagats darrere els taulons vells. Obre pas amb pedres o amb dinamita.',5.5); }
+    story('Ràdio · Marta','Túnels amagats','Els plànols antics marquen túnels amagats darrere els taulons vells. Obre pas amb pedres o amb dinamita.',5.5); }
   if(!BEATS.f4&&G.pz<-130){ BEATS.f4=true;
-    story('En Bernat · Pis 4','La galeria negada','Aigua fins als turmells i passos de tuneladora estrets. Sort de les cuques de llum.',5.5); }
+    story('En Bernat','La galeria negada','Aigua fins als turmells i passos de tuneladora estrets. Sort de les cuques de llum.',5.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
-    story('En Bernat · Pis 5','La cambra del transformador','El transformador escup espurnes dins l\'aigua. I allà a la paret: la vàlvula vermella. El tap!',6); }
+    story('En Bernat','La cambra del transformador','El transformador escup espurnes dins l\'aigua. I allà a la paret: la vàlvula vermella. El tap!',6); }
   /* Closed-gate hint: say why the door will not open and what is missing */
   gates.forEach(function(g){ if(g.open)return; var gk='gate'+g.z;
     if(!BEATS[gk]&&Math.abs(G.pz-g.z)<3.4&&Math.abs(G.px)<4.7){ BEATS[gk]=true;
       var fi=floorAt(g.z+2), fc=floorCables(fi.n), left=fc.filter(function(c){return !c.done;}).length;
-      if(left>0)story('En Bernat','La porta del pis '+(fi.n+1)+' no s\'obre','Sense llum, la porta no es mou. Em falten '+left+(left===1?' cable':' cables')+' per reparar en aquest pis: els quadres són als pals de les parets, amb la bombeta vermella encesa.',6.5); } });
+      if(left>0)story('En Bernat','La porta de la galeria '+(fi.n+1)+' no s\'obre','Sense llum, la porta no es mou. Em falten '+left+(left===1?' cable':' cables')+' per reparar en aquesta galeria: els quadres són als pals de les parets, amb la bombeta vermella encesa.',6.5); } });
 }
 
 /* ================= HUD ================= */
@@ -564,7 +564,7 @@ function updateHUD(){
   elHealth.style.width=Math.max(0,G.health)+'%';
   var fi=floorAt(G.pz); G.curFloor=fi.n;
   elLevel.textContent=fi.name;
-  elDepth.textContent='Profunditat · Pis '+fi.n+' de 5 · '+(Math.round(-G.py*1))+' m sota la boca';
+  elDepth.textContent='Profunditat · '+fi.n+' de 5 · '+(Math.round(-G.py*1))+' m sota la boca';
   var fc=floorCables(fi.n), done=fc.filter(function(c){return c.done;}).length;
   var pips=''; fc.forEach(function(c){ pips+='<span class="'+(c.done?'pipOn':'pipOff')+'">●</span>'; });
   elPips.innerHTML=pips; elCount.textContent=done+'/'+fc.length;
@@ -1018,7 +1018,7 @@ function currentInteract(){
   if(fireflies.jar&&!fireflies.active) list.push({x:-3.8,z:-78,btn:'ALLIBERA',dur:0.8,label:'Allibera les cuques de llum: t\'il·luminaran el camí',act:'jar'});
   var cartCables=floorCables(1).filter(function(c){return !c.done;}).length;
   if(cartCables>0) list.push({x:0,z:cart.z,btn:'🔒 VAGONETA',dur:0.5,
-    label:'🔒 No pots pujar a la vagoneta fins que reparis els '+cartCables+' cable'+(cartCables===1?'':'s')+' del pis 1 · segueix el GPS ⚡',act:'cartLocked'});
+    label:'🔒 No pots pujar a la vagoneta fins que reparis els '+cartCables+' cable'+(cartCables===1?'':'s')+' de la galeria · segueix el GPS ⚡',act:'cartLocked'});
   else list.push({x:0,z:cart.z,btn:'VAGONETA',dur:0.5,label:'Puja a la vagoneta i viatja per les vies',act:'cart'});
   for(i=0;i<baguls.length;i++){ c=baguls[i]; if(!c.opened)
     list.push({x:c.x,z:c.z,btn:'OBRE',dur:1.2,label:G.keys[c.key]?('Obre · '+c.label):(c.label+' · et falta la '+(c.key==='keyCopper'?'clau de coure':'clau de plata')),bg:c,act:'bagul'}); }
@@ -1034,13 +1034,13 @@ function doInteract(it){
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
-    if(done<fc.length) story('En Bernat','Cable reparat','Aquest tram ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquest pis.',4);
+    if(done<fc.length) story('En Bernat','Cable reparat','Aquest tram ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4);
     else {
       if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
-        story('Ràdio · Marta','Pis '+cp.floor+' il·luminat!','Tota la llum d\'aquest pis torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
+        story('Ràdio · Marta','Galeria '+cp.floor+' il·luminat!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
-        story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots cinc pisos s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
+        story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots les galeries s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
         G.pendingWin=3.2;
       }
     }
@@ -1101,7 +1101,7 @@ function doInteract(it){
     bg.opened=true; bg.lid.rotation.x=-1.8; G.maps[bg.mapFloor]=true;
     sPickup(); addScore(200);
     addPickup('can',bg.x+0.9,bg.z+0.6); addPickup('water',bg.x-0.9,bg.z+0.6);
-    story('En Bernat','Un mapa dins el bagul!','Sota les eines velles hi ha el mapa fet a mà d\'un miner antic: marca els cables del pis '+bg.mapFloor+'. A partir d\'ara, el mapa et guiarà cap al cable més proper d\'aquest pis.',6.5);
+    story('En Bernat','Un mapa dins el bagul!','Sota les eines velles hi ha el mapa fet a mà d\'un miner antic: marca els cables de la galeria '+bg.mapFloor+'. A partir d\'ara, el mapa et guiarà cap al cable més proper d\'aquesta galeria.',6.5);
   }
 }
 
@@ -1312,7 +1312,7 @@ function updateWorld(dt){
   /* flood wave on floor 4 */
   if(floorAt(G.pz).n===4){
     if(wave.state==='idle'){ wave.t-=dt;
-      if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop pel pis 4! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
+      if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop pla galeria! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
       if(wave.t<=0){ wave.state='run'; wave.z=-166; wave.mesh.visible=true; sDrain(); } }
     else { wave.z+=14*dt; wave.mesh.position.z=wave.z;
       if(Math.random()<dt*20)burst((Math.random()*8-4),-9+1.8,wave.z,0x9fd8ff,2,2,0.4,2);
@@ -1453,8 +1453,8 @@ function startGame(){
   G.mode='playing';
   camPos.set(G.px,G.py+3.1,G.pz+7);
   story('Ràdio · Marta','El transformador, negat','Bernat, et segueixo per ràdio. El transformador s\'ha negat i tota la mina és a les fosques.',5);
-  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —el centre d\'interpretació, el mirador de la vall i el túnel de les vies— trobaràs la boca de la mina. Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
-  story('En Bernat','La missió','Cinc pisos cap avall. A cada pis, arreglar els cables; al fons, trobar el tap.',5);
+  story('Ràdio · Marta','Cap a la boca de la mina','Seguint el camí —el centre d\'interpretació, el mirador de la vall i el túnel de les vies— trobaràs la boca de la mina. Al primer galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!',6.5);
+  story('En Bernat','La missió','Cinc galeries cap avall. A cada galeria, arreglar els cables; al fons, trobar el tap.',5);
   updateHUD();
 }
 function endGame(win){
@@ -1464,8 +1464,8 @@ function endGame(win){
   var es=document.getElementById('endScreen'); es.style.display='flex';
   document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'💔 Vida a zero: la foscor ha guanyat… aquesta vegada';
   document.getElementById('endText').textContent=win?
-    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel de les muntanyes. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, els 5 pisos de la mina tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. La mina torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
-    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. La mina continua a les fosques… però el camí ja el coneixes: els cables, el tap i els 5 pisos t\'esperen per a una nova baixada.';
+    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel de les muntanyes. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, les galeries de la mina tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. La mina torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
+    'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. La mina continua a les fosques… però el camí ja el coneixes: els cables, el tap i les galeries t\'esperen per a una nova baixada.';
   document.getElementById('endScore').textContent=G.score;
   document.getElementById('endCables').textContent=cablePoints.filter(function(c){return c.done;}).length+'/9';
   document.getElementById('endKills').textContent=G.kills;
@@ -1520,7 +1520,7 @@ document.getElementById('btnAgain').addEventListener('click',function(){
   document.getElementById('controls').style.display='flex';
   G.mode='playing'; G.endShown=false;
   camPos.set(0,3.1,10);
-  story('Ràdio · Marta','Una altra baixada','Som-hi, Bernat. Els 5 pisos, els cables i el tap, com abans. Aquesta vegada ho aconseguirem.',5);
+  story('Ràdio · Marta','Una altra baixada','Som-hi, Bernat. Els galeries, els cables i el tap, com abans. Aquesta vegada ho aconseguirem.',5);
 });
 
 /* ================= MAIN LOOP ================= */
@@ -1650,10 +1650,10 @@ function makeSign(text,x,y,z,big,rotY){
   staticBlockers.push({x0:2.4,x1:4.3,z0:20.5,z1:17.5});
   staticBlockers.push({x0:-4.3,x1:-2.4,z0:11.5,z1:8.5});
   makeSign('Pati de vagonetes',4.35,0,22,true);
-  makeSign('Baixada al Pis 1 · la galeria de la boca',0,0,6.8,true);
+  makeSign('Baixada al la galeria de la boca',0,0,6.8,true);
 })();
 
-/* ---- Els llacs dins el pis 1: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
+/* ---- Els llacs dins la galeria: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
 (function lakes(){
   function alcove(cx,cz,backX,rotY,name){
     box(6.4,0.4,7,MAT.floor,cx,-0.2,cz).castShadow=false;
@@ -1673,7 +1673,7 @@ function makeSign(text,x,y,z,big,rotY){
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
 
-/* ---- Cada pis reprodueix la ruta circular de la superfície, sota terra ---- */
+/* ---- Cada galeria reprodueix la ruta circular de la superfície, sota terra ---- */
 var ROUTE_STOPS=['Aparcament','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
 (function floorStations(){
   var lakePanelM=new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:1.1,roughness:0.2});
@@ -1733,7 +1733,7 @@ var boatGroup=new THREE.Group();
   var carm=box(5.5,0.22,0.22,MAT.metal,2.2,9.3,0,crane);
   makeSign('Dic de contenció',108.6,0,-178,true);
   makeSign("Perquè la mina no es torni a inundar",108.6,0,-190.5,false);
-  // Conducte de sortida al pis 5 (vora el transformador)
+  // Conducte de sortida a la galeria (vora el transformador)
   var ductM=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
   box(0.4,2.8,0.4,ductM,4.8,-12+1.4,-199.2); box(0.4,2.8,0.4,ductM,4.8,-12+1.4,-202.8);
   box(0.4,0.4,4,ductM,4.8,-12+2.9,-201);
@@ -1784,7 +1784,7 @@ updateWorld=function(dt){
   }
   if(G.mode==='playing'&&G.finaleStage===0&&G.pz<6&&G.pz>-40){
     if(G.routeFloor!==1){ G.routeFloor=1;
-      story('En Bernat','La ruta, sota terra','Aquest pis reprodueix la ruta circular de la superfície, galeria a galeria: aparcament, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
+      story('En Bernat','La ruta, sota terra','Aquest galeria reprodueix la ruta circular de la superfície, galeria a galeria: aparcament, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
   }
 };
 var _updateCamera2=updateCamera;
