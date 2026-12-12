@@ -1242,9 +1242,10 @@ function updateWorld(dt){
     if(e.flee>0){ fleeStep(e,i,dt); continue; }
     if(e.stun>0){ stunStep(e,dt); continue; }
     var dx=G.px-e.x, dz=G.pz-e.z, d=Math.hypot(dx,dz);
-    if(d<26&&d>0.01){
-      var sp=e.speed*(d>1.15?1:0);
-      var ex=e.x+dx/d*sp*dt, ez=e.z+dz/d*sp*dt;
+    /* Les criatures NO ataquen mai: si en Bernat s'acosta, fugen i s'amagen */
+    if(d<7&&d>0.01){
+      var sp=e.speed*1.35;
+      var ex=e.x-dx/d*sp*dt, ez=e.z-dz/d*sp*dt;
       if(inWalk(ex,ez)&&!blockedAt(ex,ez)){ e.x=ex; e.z=ez; }
       else if(inWalk(ex,e.z)&&!blockedAt(ex,e.z))e.x=ex;
       else if(inWalk(e.x,ez)&&!blockedAt(e.x,ez))e.z=ez;
@@ -1255,7 +1256,7 @@ function updateWorld(dt){
     else if(e.kind==='lizard'){ e.g.position.set(e.x,ey+Math.abs(Math.sin(e.flap*1.6))*0.05,e.z); }
     else e.g.position.set(e.x,ey,e.z);
     e.g.rotation.y=Math.atan2(-(G.px-e.x),-(G.pz-e.z))+Math.PI;
-    if(d<1.3&&e.atkCd<=0){ e.atkCd=0.95; hurtPlayer(e.dmg); burst(G.px,G.py+1,G.pz,0xff5545,6,2.5,0.3,5); }
+    /* sense atac: mai no fan mal ni atrapen en Bernat */
   }
   /* nests: guardians + discovery */
   nests.forEach(function(n){
