@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v8.6</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v8.7</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -10169,6 +10169,32 @@ updateCamera=function(dt){
       if(nivell>0&&typeof toast==='function')toast('🗺️ Nova zona dibuixada al mapa',2.6,1);
     }
   },900);
+  /* Anti-encallada fort + botó DESENCALLA'M */
+  var b=document.createElement('button'); b.textContent='🆘 DESENCALLA\'M';
+  b.style.cssText='position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:25;'+
+    'padding:10px 12px;border-radius:14px;border:2px solid #ffb0a0;background:rgba(60,20,14,.92);'+
+    'color:#ffe9e0;font-weight:800;font-size:14px';
+  b.addEventListener('click',function(){
+    G.px=0; if(typeof toast==='function')toast('🆘 En Bernat torna a la via',2.6,1);
+  });
+  document.body.appendChild(b);
+  setInterval(function(){
+    b.style.display=(typeof G!=='undefined'&&G.started)?'block':'none';
+    if(typeof G==='undefined'||!G.started)return;
+    /* si en Bernat és dins un bloquejador, surt cap a la via */
+    if(typeof staticBlockers!=='undefined'){
+      staticBlockers.forEach(function(r){
+        if(G.px>r.x0&&G.px<r.x1&&G.pz>r.z0&&G.pz<r.z1)G.px=0;
+      });
+    }
+    /* càmera mai enganxada a una paret: a prop d'en Bernat */
+    if(typeof camera!=='undefined'&&G.pz<10){
+      var dx=camera.position.x-G.px, dz=camera.position.z-G.pz;
+      var d=Math.hypot(dx,dz);
+      if(d>6){ camera.position.x=G.px+dx/d*6; camera.position.z=G.pz+dz/d*6; }
+      if(Math.abs(camera.position.x)>3.8)camera.position.x=Math.sign(camera.position.x)*3.8;
+    }
+  },120);
 })();
 
 /* ===== 98_exploracio.js ===== */
