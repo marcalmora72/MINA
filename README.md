@@ -1,6 +1,5 @@
 # La Mina
 
-Un joc que combina 3D amb plataforma 2D: cada nivell canvia de càmera (tercera persona, 2D de costat, foscor amb llanterna, laberint 2D de lluny i final 3D). · Cinc galeries cap avall
 
 Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa galeries reparant cables per tornar la llum, investiga què ha pogut passar i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
 

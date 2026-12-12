@@ -37,7 +37,6 @@
     '<div class="sub">Una mina de muntanya entre dos llacs · '+ver+'</div>'
     +'<p>La mina s\'ha quedat sense llum. Baixa amb en Bernat, repara els '
     +'<b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>'
-    +'<p><b>Un joc que combina 3D amb plataforma 2D</b>: cada nivell canvia de càmera.</p>'
     +'<button class="bigBtn" id="btnStart">JUGA ▶</button>'
     +'<div class="fold" id="foldAjust"><button type="button">⚙️ AJUSTAMENTS <span class="chev">▾</span></button>'
     +'<div class="foldBody">'
