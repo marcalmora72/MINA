@@ -69,4 +69,11 @@
    [5,'Nivell 5 · Cambra del transformador',-170]].forEach(function(t){
     makeSign(t[1],0,FY(t[2])+1.4,t[2],true,0);
   });
+  /* Zones dels plans de Marçal, estrictes per a aquest joc */
+  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-58],
+   ['Galeria de Ferro',-98],['Fossa de l\'Explotació',-108],
+   ['Pou de Ventilació',-138],['Polvorí',-150],
+   ['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){
+    makeSign(t[0],-3.6,FY(t[1])+0.6,t[1],false,0);
+  });
 })();
