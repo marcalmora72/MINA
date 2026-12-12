@@ -84,7 +84,7 @@
     }
     var gate=gates[fi.n-1];
     if(gate&&!gate.open) return {nom:'Porta de la galeria '+(fi.n+1),x:0,z:gate.z,icon:'🚪'};
-    if(fi.n<5) return {nom:'Baixa al galeria '+(fi.n+1),x:0,z:fi.z1-6,icon:'⬇️'};
+    if(fi.n<5) return {nom:'Continua baixant',x:0,z:fi.z1-6,icon:'⬇️'};
     return {nom:'Transformador',x:0,z:-203,icon:'🔌'};
   }
 
@@ -139,7 +139,7 @@
     g.beginPath(); g.moveTo(0,-15); g.lineTo(10,11); g.lineTo(0,5); g.lineTo(-10,11); g.closePath();
     g.fill(); g.stroke(); g.restore();
     g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
-    g.fillText('GPS · '+floorAt(G.pz).n,10,22);
+    g.fillText('GPS',10,22);
     /* Text d'objectiu amb distància i fletxa relativa */
     var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
