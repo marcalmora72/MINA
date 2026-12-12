@@ -9,7 +9,7 @@
   var css=document.createElement('style');
   css.textContent=
    /* fora del HUD: veu, subtítols, quadern i fila de llum */
-   '#btnVeu,#btnSubtitols,#btnQuadern{display:none!important}'+
+   '#btnVeu,#btnSubtitols,#btnQuadern,#tuto,#tutoBtn{display:none!important}'+
    /* vida neta: barra gran, número, nom de galeria petit */
    '#hudPill{padding:7px 10px;border-radius:14px;min-width:150px}'+
    '#hudPill #levelName{font-size:11px;opacity:.85}'+

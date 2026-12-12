@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v4.5</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v4.6</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -9586,7 +9586,7 @@ updateCamera=function(dt){
   var css=document.createElement('style');
   css.textContent=
    /* fora del HUD: veu, subtítols, quadern i fila de llum */
-   '#btnVeu,#btnSubtitols,#btnQuadern{display:none!important}'+
+   '#btnVeu,#btnSubtitols,#btnQuadern,#tuto,#tutoBtn{display:none!important}'+
    /* vida neta: barra gran, número, nom de galeria petit */
    '#hudPill{padding:7px 10px;border-radius:14px;min-width:150px}'+
    '#hudPill #levelName{font-size:11px;opacity:.85}'+
@@ -9679,6 +9679,12 @@ updateCamera=function(dt){
    centre -> aliments; mirador -> queviures; boca -> avís d'entrada;
    pati de vagonetes -> segueix, avituallament pel camí. */
 (function guioMarta(){
+  /* Queviures per recollir dins la botiga del centre */
+  if(typeof addPickup==='function'){
+    addPickup('water',-2.2,84.5); addPickup('can',-1.4,84.5);
+    addPickup('water',2.4,83); addPickup('can',3.1,83);
+    addPickup('water',-2.2,79.5); addPickup('can',2.6,79.5);
+  }
   var dit={};
   var ZONES=[
     {id:'centre', z:92, titol:'Entra al centre, Bernat',

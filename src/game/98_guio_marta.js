@@ -3,6 +3,12 @@
    centre -> aliments; mirador -> queviures; boca -> avís d'entrada;
    pati de vagonetes -> segueix, avituallament pel camí. */
 (function guioMarta(){
+  /* Queviures per recollir dins la botiga del centre */
+  if(typeof addPickup==='function'){
+    addPickup('water',-2.2,84.5); addPickup('can',-1.4,84.5);
+    addPickup('water',2.4,83); addPickup('can',3.1,83);
+    addPickup('water',-2.2,79.5); addPickup('can',2.6,79.5);
+  }
   var dit={};
   var ZONES=[
     {id:'centre', z:92, titol:'Entra al centre, Bernat',
