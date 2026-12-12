@@ -24,7 +24,7 @@
    '#gpsObj{font-size:11px;line-height:1.3;color:#dff5d8;padding:4px 2px 1px;text-align:center}'+
    '#gpsObj b{color:#ffe27a}#gpsFletxa{display:inline-block;font-size:14px;color:#7dff8a}'+
    '#gpsBox.gran{width:min(78vw,340px)}#gpsBox.gran #gps{width:100%;height:min(62vh,480px)}'+
-   '#story{top:calc(8px + env(safe-area-inset-top,0px)) !important;width:min(430px,58vw);padding:7px 11px;background:rgba(14,10,6,.78)}'+
+   '#story{top:calc(122px + env(safe-area-inset-top,0px)) !important;width:min(430px,58vw);padding:7px 11px;background:rgba(14,10,6,.78)}'+
    '#story h3{font-size:13px}#story p{font-size:12.5px;line-height:1.35}'+
    '#toast{top:auto !important;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:92vw;text-align:center;background:rgba(14,10,6,.85)}'+
    '#objective{bottom:calc(118px + env(safe-area-inset-bottom,0px));font-size:13px;padding:6px 12px;background:rgba(14,10,6,.82)}'+
