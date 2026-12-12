@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v5.1</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v5.2</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -6511,7 +6511,7 @@ function makeSign(text,x,y,z,big,rotY){
 })();
 
 /* ---- Cada galeria reprodueix la ruta circular de la superfície, sota terra ---- */
-var ROUTE_STOPS=['Aparcament','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
+var ROUTE_STOPS=['Entrada de la mina','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
 (function floorStations(){
   var lakePanelM=new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:1.1,roughness:0.2});
   FLOOR_INFO.forEach(function(fi){
@@ -6621,7 +6621,7 @@ updateWorld=function(dt){
   }
   if(G.mode==='playing'&&G.finaleStage===0&&G.pz<6&&G.pz>-40){
     if(G.routeFloor!==1){ G.routeFloor=1;
-      story('En Bernat','La ruta, sota terra','Aquest galeria reprodueix la ruta circular de la superfície, galeria a galeria: aparcament, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
+      story('En Bernat','La ruta, sota terra','Aquest galeria reprodueix la ruta circular de la superfície, galeria a galeria: entrada, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
   }
 };
 var _updateCamera2=updateCamera;
