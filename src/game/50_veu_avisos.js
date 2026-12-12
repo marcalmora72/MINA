@@ -87,7 +87,7 @@ var soOn=true;
   var _toast=toast;
   toast=function(html,dur,who){
     _toast(html,dur,who);
-    if(html.indexOf('📍')===0)parla('En Bernat',html.replace(/<[^>]+>/g,'').replace('📍','').trim());
+    /* els rètols no es llegeixen: només la Marta i en Bernat parlen */
   };
 
   /* ---- Sons de gruta: aire, gotes amb eco i cruixits llunyans ---- */

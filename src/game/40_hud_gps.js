@@ -71,6 +71,8 @@
     {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada a la mina',x:0,z:6.8}
   ];
   function objectiveTarget(){
+    if(G.finaleStage===1)return {nom:'Conducte al llac · nedant!',x:3.4,z:-201,icon:'🌊'};
+    if(G.finaleStage===2)return {nom:'La barca de la Marta',x:124,z:-188,icon:'⛵'};
     if(G.pz>6){
       for(var i=0;i<STOPS.length;i++) if(STOPS[i].z<G.pz+3) return {nom:STOPS[i].nom,x:STOPS[i].x,z:STOPS[i].z,icon:'📍'};
       return {nom:'Baixada a la mina',x:0,z:6.8,icon:'📍'};
@@ -80,10 +82,10 @@
     var fc=floorCables(fi.n).filter(function(c){return !c.done;});
     if(fc.length){
       fc.sort(function(a,b){return Math.hypot(a.x-G.px,a.z-G.pz)-Math.hypot(b.x-G.px,b.z-G.pz);});
-      return {nom:'Cable de la galeria '+fi.n,x:fc[0].x,z:fc[0].z,icon:'⚡'};
+      return {nom:'Interruptor pendent',x:fc[0].x,z:fc[0].z,icon:'🔴'};
     }
     var gate=gates[fi.n-1];
-    if(gate&&!gate.open) return {nom:'Porta de la galeria '+(fi.n+1),x:0,z:gate.z,icon:'🚪'};
+    if(gate&&!gate.open) return {nom:'Porta següent',x:0,z:gate.z,icon:'🚪'};
     if(fi.n<5) return {nom:'Continua baixant',x:0,z:fi.z1-6,icon:'⬇️'};
     return {nom:'Transformador',x:0,z:-203,icon:'🔌'};
   }

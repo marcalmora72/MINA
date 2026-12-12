@@ -1115,7 +1115,7 @@ function collectPickups(){
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
       else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        story('En Bernat','Dinamita','Un cartutx de dinamita dels antics miners. Amb el botó DINAMITA el puc llançar: obrirà parets esquerdades… i farà molt de soroll.',5); }
+        story('En Bernat','Dinamita','Un cartutx de dinamita. Serveix per obrir parets esquerdades: posa-t\'hi a prop, prem DINAMITA i allunya-t\'en. Sense dinamita, aquelles parets no s\'obren.',6); }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
@@ -1779,10 +1779,10 @@ doInteract=function(it){
   if(it.act==='exitLake'){
     fadeEl.style.opacity='1'; sDrain();
     setTimeout(function(){
-      G.px=120; G.pz=-173; G.py=0; G.yaw=0; G.vy=0; G.diving=false;
-      camPos.set(120,3.4,-165);
+      G.px=118; G.pz=-184; G.py=0; G.yaw=0; G.vy=0; G.diving=false;
+      camPos.set(118,3.4,-176);
       G.finaleStage=2;
-      story('En Bernat','AIRE! EL LLAC!','El conducte surt directe al llac! Allà hi ha la barca de rescat… i quan aixequem el dic de contenció, la mina quedarà protegida per sempre.',7);
+      story('En Bernat','AIRE! EL LLAC!','He sortit nedant al mig del llac! Allà hi ha la barca de la Marta esperant-me. Nedant cap allà!',7);
       fadeEl.style.opacity='0';
     },750);
     return;
@@ -1791,7 +1791,7 @@ doInteract=function(it){
   _doInteract2(it);
   if(it.act==='cable'&&it.cp&&it.cp.floor===5&&it.cp.done){
     G.pendingWin=0; G.finaleStage=1;
-    story('En Bernat','La sortida és sota l\'aigua','La galeria de pujada ha quedat negada i tallada per l\'ensorrament. L\'única sortida és el conducte inundat de la paret est, que desemboca al llac. Busseja-hi: a l\'altra banda hi ha l\'aire i la llum.',8);
+    story('En Bernat','EL GENERADOR FUNCIONA!','El generador ha arrencat i tota la mina s\'ha encès! Però l\'aigua puja: he de sortir nedant pel conducte de la paret est, fins al mig del llac, on m\'espera la barca de la Marta. Segueix el GPS!',9);
   }
 };
 var _updateWorld2=updateWorld;
