@@ -290,6 +290,14 @@
         g.font='bold '+Math.max(26,rowH*0.36)+'px sans-serif';
         g.fillText('? ? ?',W/2,gy+gh/2+10);
       }
+      /* Ascensor de subministraments (galeria de la boca) */
+      if(p.n===1&&typeof elevator!=='undefined'){
+        var ex=ZX(elevator.z);
+        g.font='bold '+Math.max(22,rowH*0.3)+'px sans-serif'; g.textAlign='center';
+        g.fillText('🛗',ex,gy-8);
+        g.fillStyle='#ffe9b0'; g.font='bold '+Math.max(15,rowH*0.17)+'px sans-serif';
+        g.fillText(elevator.repaired?'Ascensor ✓':'Ascensor',ex,gy+gh+22);
+      }
       /* En Bernat */
       if(esActual){
         var bx=ZX(Math.max(p.z1,Math.min(p.z0,G.pz)));
@@ -303,6 +311,6 @@
     var fets=cablePoints.filter(function(c){return c.done;}).length;
     g.fillStyle='#ffe9b0'; g.textAlign='center';
     g.font='bold '+Math.max(24,H*0.03)+'px sans-serif';
-    g.fillText('🔴 interruptor pendent · 🟢 reparat · Cables '+fets+'/'+cablePoints.length,W/2,H-18);
+    g.fillText('🔴 interruptor pendent · 🟢 reparat · 🛗 ascensor · Cables '+fets+'/'+cablePoints.length,W/2,H-18);
   };
 })();
