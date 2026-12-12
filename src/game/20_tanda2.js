@@ -11,36 +11,42 @@
    aimX/aimY en coordenades de pantalla normalitzades (-1..1). El tret surt
    de la càmera cap al punt de mira, no cap al centre.
    --------------------------------------------------------------------- */
-G.aimX=0; G.aimY=TUNING.mira.inicialY;
+G.aimX=0; G.aimY=TUNING.mira.inicialY; G.aimTX=0; G.aimTY=TUNING.mira.inicialY;
 var elCross=document.getElementById('crosshair'), elCrossDot=document.getElementById('crossDot');
 function clampAim(){
-  G.aimX=Math.max(-TUNING.mira.maxX,Math.min(TUNING.mira.maxX,G.aimX));
-  G.aimY=Math.max(TUNING.mira.minY,Math.min(TUNING.mira.maxY,G.aimY));
+  /* Es limita l'objectiu; la mira hi arriba suaument (80_controls_fona.js) */
+  G.aimTX=Math.max(-TUNING.mira.maxX,Math.min(TUNING.mira.maxX,G.aimTX));
+  G.aimTY=Math.max(TUNING.mira.minY,Math.min(TUNING.mira.maxY,G.aimTY));
 }
 function placeCrosshair(){
   var l=((G.aimX+1)/2*100)+'%', t=((1-G.aimY)/2*100)+'%';
   elCross.style.left=l; elCross.style.top=t; elCrossDot.style.left=l; elCrossDot.style.top=t;
 }
-var aimTouch={id:null,ly:0};
+var aimTouch={id:null,lx:0,ly:0};
 renderer.domElement.addEventListener('pointerdown',function(e){
-  if(e.pointerType!=='mouse'){ aimTouch.id=e.pointerId; aimTouch.ly=e.clientY; }
+  if(e.pointerType!=='mouse'){ aimTouch.id=e.pointerId; aimTouch.lx=e.clientX; aimTouch.ly=e.clientY; }
 });
 window.addEventListener('pointermove',function(e){
   if(G.mode!=='playing')return;
   if(e.pointerType==='mouse'){
     // Ratolí: el punt de mira segueix el cursor
-    G.aimX=(e.clientX/window.innerWidth)*2-1; G.aimY=-((e.clientY/window.innerHeight)*2-1);
-    clampAim(); placeCrosshair(); tutoMark('aim');
+    G.aimTX=(e.clientX/window.innerWidth)*2-1; G.aimTY=-((e.clientY/window.innerHeight)*2-1);
+    clampAim(); tutoMark('aim');
   } else if(aimTouch.id===e.pointerId){
-    // Pantalla tàctil: arrossegar amunt/avall mou la mira en vertical
-    var dy=e.clientY-aimTouch.ly; aimTouch.ly=e.clientY;
-    G.aimY-=dy*TUNING.mira.tactil; clampAim(); placeCrosshair(); if(Math.abs(dy)>2)tutoMark('aim');
+    // Pantalla tàctil: arrossegar mou la mira en totes direccions, suau;
+    // si la mira arriba a la vora, en Bernat gira seguint-la
+    var dx=e.clientX-aimTouch.lx, dy=e.clientY-aimTouch.ly;
+    aimTouch.lx=e.clientX; aimTouch.ly=e.clientY;
+    G.aimTX+=dx*TUNING.mira.tactil*1.6; G.aimTY-=dy*TUNING.mira.tactil*1.6;
+    if(G.aimTX>TUNING.mira.maxX)G.yaw-=(G.aimTX-TUNING.mira.maxX)*1.4;
+    if(G.aimTX<-TUNING.mira.maxX)G.yaw-=(G.aimTX+TUNING.mira.maxX)*1.4;
+    clampAim(); if(Math.abs(dx)+Math.abs(dy)>2)tutoMark('aim');
   }
 });
 window.addEventListener('pointerup',function(e){ if(aimTouch.id===e.pointerId)aimTouch.id=null; });
 window.addEventListener('wheel',function(e){
   if(G.mode!=='playing')return;
-  G.aimY-=Math.sign(e.deltaY)*0.06; clampAim(); placeCrosshair(); tutoMark('aim');
+  G.aimTY-=Math.sign(e.deltaY)*0.06; clampAim(); tutoMark('aim');
 },{passive:true});
 
 /* Ajuda a la punteria: si la mira passa a prop d'una criatura, el tret hi va */
@@ -149,10 +155,10 @@ gateBlock=function(fz,tz,tx){
    --------------------------------------------------------------------- */
 var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var TUTO=[
-  {id:'move',   k:isTouch?'▲ ▼':'W A S D',          t:isTouch?'Camina':'Camina (A/D: de costat)'},
+  {id:'move',   k:isTouch?'◯ joystick':'W A S D',     t:isTouch?'Camina i gira amb el cercle':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
-  {id:'aim',    k:isTouch?'arrossega ↑↓':'ratolí · R/V · roda', t:'Mou la mira amunt i avall'},
-  {id:'shoot',  k:isTouch?'🪨 PEDRA':'clic · F',      t:'Llança una pedra on hi ha la mira'},
+  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Mou la mira, sempre activa'},
+  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Llança la pedra amb arc de fona on hi ha la mira'},
   {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
   {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},
@@ -224,8 +230,8 @@ function updateTuto(){
 }
 window.addEventListener('keydown',function(e){
   if(G.mode!=='playing')return;
-  if(e.code==='KeyR'){ G.aimY+=0.12; clampAim(); placeCrosshair(); tutoMark('aim'); }
-  if(e.code==='KeyV'){ G.aimY-=0.12; clampAim(); placeCrosshair(); tutoMark('aim'); }
+  if(e.code==='KeyR'){ G.aimTY+=0.12; clampAim(); tutoMark('aim'); }
+  if(e.code==='KeyV'){ G.aimTY-=0.12; clampAim(); tutoMark('aim'); }
 });
 
 /* ---------------------------------------------------------------------
@@ -449,7 +455,7 @@ toggleJournal=function(){ _tjT2(); if(G.mode==='quadern')tutoMark('book'); rende
 var _rgT2=resetGame;
 resetGame=function(){
   _rgT2();
-  G.aimX=0; G.aimY=TUNING.mira.inicialY; placeCrosshair();
+  G.aimX=0; G.aimY=TUNING.mira.inicialY; G.aimTX=0; G.aimTY=TUNING.mira.inicialY; placeCrosshair();
   G.gateToastT=0; G.gateStoryT=0;
   practiceTargets.forEach(function(t){ t.hit=false; t.g.rotation.y=0; t.face.material.color.setHex(0xffffff); t.face.material.emissive.setHex(0x331a08); });
   gateSigns.forEach(function(gs){ gs.left=-1; gateSignDraw(gs); });

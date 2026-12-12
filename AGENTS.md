@@ -16,6 +16,7 @@
 - `src/game/35_organic.js`: gràfics orgànics (roques, estalactites, còdols, pins) amb InstancedMesh; només visual.
 - `src/game/40_hud_gps.js`: HUD mínim amb barra de vida sempre visible, mapa GPS (toca'l per ampliar) i rètols que apareixen en acostar-s'hi.
 - `src/game/75_centre_mirador.js`: centre d'interpretació travessable amb botiga de records i mirador-balco amb vistes (v2.4).
+- `src/game/80_controls_fona.js`: joystick circular, càmera de casa al costat del casc, mira suau i fona amb arc i trajectòria (v2.5).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -59,3 +60,4 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 23. Lluminositat graduable amb el lliscador ☀️ Llum de la pastilla (50–210%, es guarda); per defecte més llum que abans, la foscor és ambient, no un obstacle.
 14. Tutorial del pis 1 visible des de l'inici; al mòbil només 2 passos i s'aparta quan parla la ràdio.
 24. Centre d'interpretació: casa gran que es travessa entrant per una porta i sortint per l'altra, botiga de records dins. Mirador de la vall: balcó obert amb barana i vistes a la vall.
+25. Controls mòbils: joystick circular analògic (res de 4 botons); dins la casa-botiga la càmera va al costat del casc i en sortir torna a tercera persona; punt de mira sempre actiu i suau; la pedra surt com una fona, amb arc semicircular i punts de trajectòria prevista.

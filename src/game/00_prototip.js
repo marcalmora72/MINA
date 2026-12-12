@@ -499,11 +499,11 @@ function bindBtn(id,prop){
   el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off);
   el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off);
 }
-bindBtn('btnUp','up'); bindBtn('btnDown','down'); bindBtn('btnLeft','left'); bindBtn('btnRight','right');
+/* Els 4 botons de direcció s'han substituït pel joystick circular (80) */
 bindBtn('btnShoot','shoot'); bindBtn('btnJump','jump'); bindBtn('btnRepair','repair');
 /* drag to look + tap canvas to shoot */
 var dragLook={active:false,lx:0,moved:0};
-renderer.domElement.addEventListener('pointerdown',function(e){ dragLook.active=true; dragLook.lx=e.clientX; dragLook.moved=0; });
+renderer.domElement.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; dragLook.active=true; dragLook.lx=e.clientX; dragLook.moved=0; });
 window.addEventListener('pointermove',function(e){
   if(!dragLook.active||G.mode!=='playing')return;
   var dx=e.clientX-dragLook.lx; dragLook.lx=e.clientX; dragLook.moved+=Math.abs(dx);
