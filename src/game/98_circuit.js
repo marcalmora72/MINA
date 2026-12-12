@@ -15,7 +15,7 @@
       for(var r=0;r<5;r++){
         var rk=new THREE.Mesh(rockGeo,MAT.rock);
         rk.position.set(cx+dir*(r*0.9-1.8),y+0.9+((r%2)*0.7),z+((r%3)-1)*0.7);
-        rk.scale.set(1.5,2.2,1.3); rk.rotation.y=r*1.3; rk.castShadow=true; scene.add(rk);
+        rk.scale.set(0.9,1.5,0.9); rk.rotation.y=r*1.3; rk.castShadow=true; scene.add(rk);
       }
       box(4.6,4.6,1.1,MAT.rock,cx-dir*1.2,y+2.3,z).castShadow=false;
       if(typeof staticBlockers!=='undefined')

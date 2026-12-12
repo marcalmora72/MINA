@@ -164,7 +164,7 @@
       var e=k*k*(3-2*k);
       s.grp.visible=e>0.02;
       s.grp.scale.setScalar(Math.max(0.001,e));
-      if(d<10&&!signSeen[s.text]&&STOPS.some(function(st){return s.text.indexOf(st.nom.split('·')[0].trim())===0;})){
+      if(s.z>6&&d<10&&!signSeen[s.text]&&STOPS.some(function(st){return s.text.indexOf(st.nom.split('·')[0].trim())===0;})){
         signSeen[s.text]=true; toast('📍 <b>'+s.text+'</b>',2.6,0);
       }
     });

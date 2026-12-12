@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v7.2</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v7.3</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -7883,7 +7883,7 @@ if(ESTETICA){
       var e=k*k*(3-2*k);
       s.grp.visible=e>0.02;
       s.grp.scale.setScalar(Math.max(0.001,e));
-      if(d<10&&!signSeen[s.text]&&STOPS.some(function(st){return s.text.indexOf(st.nom.split('·')[0].trim())===0;})){
+      if(s.z>6&&d<10&&!signSeen[s.text]&&STOPS.some(function(st){return s.text.indexOf(st.nom.split('·')[0].trim())===0;})){
         signSeen[s.text]=true; toast('📍 <b>'+s.text+'</b>',2.6,0);
       }
     });
@@ -9761,7 +9761,7 @@ updateCamera=function(dt){
       for(var r=0;r<5;r++){
         var rk=new THREE.Mesh(rockGeo,MAT.rock);
         rk.position.set(cx+dir*(r*0.9-1.8),y+0.9+((r%2)*0.7),z+((r%3)-1)*0.7);
-        rk.scale.set(1.5,2.2,1.3); rk.rotation.y=r*1.3; rk.castShadow=true; scene.add(rk);
+        rk.scale.set(0.9,1.5,0.9); rk.rotation.y=r*1.3; rk.castShadow=true; scene.add(rk);
       }
       box(4.6,4.6,1.1,MAT.rock,cx-dir*1.2,y+2.3,z).castShadow=false;
       if(typeof staticBlockers!=='undefined')
@@ -10494,8 +10494,8 @@ updateCamera=function(dt){
     [-1,1].forEach(function(dir){
       for(var f=0;f<3;f++){
         var rk=new THREE.Mesh(rockGeo,f===1?MAT.rockDark||MAT.rock:MAT.rock);
-        rk.position.set(dir*(4.9+rng()*0.5),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
-        rk.scale.set(1.1+rng()*0.7,1.3+rng()*0.8,1.6+rng());
+        rk.position.set(dir*(5.9+rng()*0.5),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
+        rk.scale.set(0.8+rng()*0.4,1.0+rng()*0.5,1.1+rng()*0.6);
         rk.rotation.set(rng()*0.6,rng()*3,rng()*0.6);
         scene.add(rk);
       }
