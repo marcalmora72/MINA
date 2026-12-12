@@ -43,7 +43,7 @@
     if(!G.started||G.over)return;
     if(G.pz<6&&G.pz>-210){
       var enRamall=RAMALLS.some(function(z){return Math.abs(G.pz-z)<3.2;});
-      if(!enRamall&&Math.abs(G.px)>4.15)G.px=Math.sign(G.px)*4.15;
+      if(!enRamall&&Math.abs(G.px)>4.7)G.px=Math.sign(G.px)*4.7;
     }
     /* Càmera a prop d'en Bernat per poder girar, mai dins les pedres */
     if(typeof camera!=='undefined'&&G.pz<10){

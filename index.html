@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v7.4</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v7.5</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -9845,7 +9845,7 @@ updateCamera=function(dt){
     if(!G.started||G.over)return;
     if(G.pz<6&&G.pz>-210){
       var enRamall=RAMALLS.some(function(z){return Math.abs(G.pz-z)<3.2;});
-      if(!enRamall&&Math.abs(G.px)>4.15)G.px=Math.sign(G.px)*4.15;
+      if(!enRamall&&Math.abs(G.px)>4.7)G.px=Math.sign(G.px)*4.7;
     }
     /* Càmera a prop d'en Bernat per poder girar, mai dins les pedres */
     if(typeof camera!=='undefined'&&G.pz<10){
@@ -10507,7 +10507,7 @@ updateCamera=function(dt){
     [-1,1].forEach(function(dir){
       for(var f=0;f<3;f++){
         var rk=new THREE.Mesh(rockGeo,f===1?MAT.rockDark||MAT.rock:MAT.rock);
-        rk.position.set(dir*(5.9+rng()*0.5),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
+        rk.position.set(dir*(6.8+rng()*0.6),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
         rk.scale.set(0.8+rng()*0.4,1.0+rng()*0.5,1.1+rng()*0.6);
         rk.rotation.set(rng()*0.6,rng()*3,rng()*0.6);
         scene.add(rk);

@@ -15,7 +15,7 @@
     [-1,1].forEach(function(dir){
       for(var f=0;f<3;f++){
         var rk=new THREE.Mesh(rockGeo,f===1?MAT.rockDark||MAT.rock:MAT.rock);
-        rk.position.set(dir*(5.9+rng()*0.5),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
+        rk.position.set(dir*(6.8+rng()*0.6),y+0.8+f*1.7+rng()*0.4,z+rng()*2-1);
         rk.scale.set(0.8+rng()*0.4,1.0+rng()*0.5,1.1+rng()*0.6);
         rk.rotation.set(rng()*0.6,rng()*3,rng()*0.6);
         scene.add(rk);
