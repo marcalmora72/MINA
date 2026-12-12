@@ -18,6 +18,7 @@
 - `src/game/75_centre_mirador.js`: centre d'interpretació travessable amb botiga de records i mirador-balco amb vistes (v2.4).
 - `src/game/80_controls_fona.js`: joystick circular, càmera de casa al costat del casc, mira suau i fona amb arc i trajectòria (v2.5).
 - `src/game/85_inici_estil.js`: pantalla d'inici curta amb desplegables (brillantor, so, com es juga) i estil Bíblia d'Art (v2.9).
+- `src/game/90_bernat_organic.js`: en Bernat orgànic amb splines (lathe + tubs), sense caixes (v3.2).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
