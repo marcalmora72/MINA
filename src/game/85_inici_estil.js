@@ -10,7 +10,7 @@
   var card=document.querySelector('#introScreen .card'); if(!card)return;
   var st=document.createElement('style');
   st.textContent=
-   '#introScreen .card{background:linear-gradient(160deg,rgba(22,34,48,.20),rgba(10,18,28,.20));'
+   '#introScreen .card{background:linear-gradient(160deg,rgba(22,34,48,.80),rgba(10,18,28,.80));'
    +'border:1.5px solid rgba(120,200,230,.45);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,190,90,.15)}'
    +'#introScreen .sub{color:#7fd8e8;letter-spacing:.22em}'
    +'#introScreen p{font-size:16px;line-height:1.5;color:#e8f2f8}'
