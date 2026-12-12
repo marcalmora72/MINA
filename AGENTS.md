@@ -20,6 +20,7 @@
 - `src/game/85_inici_estil.js`: pantalla d'inici curta amb desplegables (brillantor, so, com es juga) i estil Bíblia d'Art (v2.9).
 - `src/game/90_bernat_organic.js`: en Bernat orgànic amb splines (lathe + tubs), sense caixes (v3.2).
 - `src/game/95_telescopi.js`: telescopi del mirador, botó a prop i vista del pic 4 segons (v3.5).
+- `src/game/96_redisseny.js`: redisseny v3.8 (fora dianes, indicadors de quadre, esvorancs amb punt de control, prestatges de menjar/beure, vagoneta buida, arc des del pis 2, mapa lateral 2D).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -67,3 +68,4 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 26. Inici sense títol de pisos, text curt, ajustaments i instruccions desplegables; aspecte segons les làmines de la Bíblia d'Art.
 27. La càmera no travessa parets: en primer pla i en tercera persona, si cauria dins una paret s'acosta a en Bernat fins a espai lliure.
 28. Telescopi del mirador: a prop surt el botó 🔭, i durant 4 segons es veu el pic de ben a prop.
+29. Sense dianes; tutorial inicial i indicadors ⚡ als quadres amb avís a prop; esvorancs amb vora groga/negra i ⚠, caiguda = punt de control amb pampallugues i avís de veu; vies desallotjades; menjar i beure junts en prestatge; vagoneta estilitzada i buida, recorregut 5x; tir amb arc només des del pis 2; mapa global lateral 2D amb pis actual marcat i no començats foscos.

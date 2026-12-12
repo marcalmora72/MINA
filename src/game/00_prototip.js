@@ -1091,7 +1091,7 @@ function doInteract(it){
   }
   else if(it.act==='cart'){
     var target=(cart.at==='A')?cart.zB:cart.zA;
-    G.anim={type:'cart',t:0,dur:Math.abs(target-cart.z)/7.5,z0:cart.z,z1:target};
+    G.anim={type:'cart',t:0,dur:Math.abs(target-cart.z)/1.5 /* recorregut 5x més llarg */,z0:cart.z,z1:target};
     beep(220,180,0.4,'triangle',0.1);
     story('En Bernat','En marxa, vagoneta!','Les rodes grinyolen sobre les vies i la vagoneta s\'emporta en Bernat galeria endins, amb la làmpada ballant.',3.5);
   }
