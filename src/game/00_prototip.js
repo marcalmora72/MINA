@@ -476,8 +476,8 @@ function makeSpike(x,z){
   var s={g:g,tips:tips,x:x,z:z,phase:Math.random()*2.6};
   spikes.push(s); return s;
 }
-makeSpike(1.8,-33); makeSpike(-1.8,-53); makeSpike(0.5,-76); makeSpike(-2.2,-95);
-makeSpike(2.0,-138); makeSpike(-0.8,-160); makeSpike(1.6,-186);
+
+
 
 /* Falling-rock trap trigger lines */
 var rockTraps=[{z:-20,done:false},{z:-50,done:false},{z:-90,done:false},{z:-133,done:false},{z:-175,done:false}];
