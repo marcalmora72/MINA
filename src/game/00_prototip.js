@@ -812,8 +812,8 @@ function addPickup(kind,x,z,opts){
     ctr.position.y=0.54; g.add(ctr);
   } else if(kind==='mineral'){
     var mm=new THREE.MeshStandardMaterial({color:0xb46bff,emissive:0x7a2be0,emissiveIntensity:0.9,roughness:0.15});
-    for(var k=0;k<3;k++){ var cr=new THREE.Mesh(new THREE.OctahedronGeometry(0.2),mm);
-      cr.position.set((k-1)*0.18,0.4+((k===1)?0.18:0),0); cr.scale.y=1.9; cr.rotation.y=k; g.add(cr); }
+    for(var k=0;k<3;k++){ var cr=new THREE.Mesh(new THREE.OctahedronGeometry(0.1),mm);
+      cr.position.set((k-1)*0.09,0.22+((k===1)?0.09:0),0); cr.scale.y=1.9; cr.rotation.y=k; g.add(cr); }
   }
   var pk={kind:kind,g:g,x:x,z:z,taken:false,needDive:!!opts.needDive,bob:Math.random()*6,fromElevator:!!opts.fromElevator};
   pickups.push(pk); return pk;
@@ -1120,8 +1120,8 @@ function collectPickups(){
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
       else if(p.kind==='mineral'){ G.minerals++; document.getElementById('mineralCount').textContent=G.minerals+'/4'; addScore(150);
-        if(G.minerals===1)story('En Bernat','Un mineral desconegut','Aquest cristall violeta no surt a cap catàleg de minerals. La mina encara guarda secrets que no són d\'or.',5);
-        if(G.minerals===4)story('En Bernat','Tots els minerals','Has descobert els 4 minerals no catalogats. El museu de geologia no s\'ho creurà.',4.5); }
+        if(G.minerals===1)story('En Bernat','Un mineral desconegut','Aquest cristall violeta no surt a cap catàleg de minerals. La mina encara guarda secrets que no són d\'or.',3);
+        if(G.minerals===4)story('En Bernat','Tots els minerals','Has descobert els 4 minerals no catalogats. El museu de geologia no s\'ho creurà.',3); }
       else if(p.kind==='keyCopper'){ G.keys.keyCopper=true; addScore(75);
         story('En Bernat','La clau de coure','Una clau pesada de coure, amb pols de fa cinquanta anys. Ha d\'obrir algun bagul d\'aquesta mina.',4.5); }
       else if(p.kind==='keySilver'){ G.keys.keySilver=true; addScore(75);
