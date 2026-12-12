@@ -108,17 +108,17 @@ function slingAim(){
   var to=camera.position.clone().add(raycaster.ray.direction.clone().multiplyScalar(26));
   if(hits.length)to.copy(hits[0].point);
   /* Que l'arc sigui de debò semicircular: com a mínim 7 m de vol */
-  if(from.distanceTo(to)<7){
+  if(from.distanceTo(to)<4.5){
     var dir=to.clone().sub(from).normalize();
-    to=from.clone().add(dir.multiplyScalar(7)); to.y=Math.max(to.y,G.py+0.4);
+    to=from.clone().add(dir.multiplyScalar(4.5)); to.y=Math.max(to.y,G.py+0.4);
   }
   return {from:from,to:to,hit:hits.length?hits[0]:null};
 }
 function slingVelocity(from,to){
   var dist=from.distanceTo(to);
-  var T=Math.max(0.55,Math.min(1.35,dist/13));
+  var T=Math.max(0.45,Math.min(1.0,dist/16));
   var v=to.clone().sub(from).divideScalar(T);
-  v.y+=0.5*14*T; /* gravetat de la fona: puja i cau com una pilota de bàsquet */
+  v.y+=0.5*8*T; /* arc suau, poc pronunciat */
   return {v:v,T:T};
 }
 function updateTraj(dt){
@@ -127,12 +127,23 @@ function updateTraj(dt){
   if(trajTimer<=0){ trajTimer=0.09; slingTarget=slingAim(); }
   if(!slingTarget)return;
   var sv=slingVelocity(slingTarget.from,slingTarget.to);
+  /* La creu va al mig de la curvatura (el cim de l'arc), no al final */
+  var cross=document.getElementById('crosshair');
+  if(cross){
+    var ta=sv.T/2;
+    var apex=new THREE.Vector3(
+      slingTarget.from.x+sv.v.x*ta,
+      slingTarget.from.y+sv.v.y*ta-4*ta*ta,
+      slingTarget.from.z+sv.v.z*ta).project(camera);
+    cross.style.left=((apex.x*0.5+0.5)*100)+'%';
+    cross.style.top=((-apex.y*0.5+0.5)*100)+'%';
+  }
   for(var i=0;i<trajDots.length;i++){
     var t=sv.T*(i+1)/(trajDots.length+1);
     var d=trajDots[i];
     d.position.set(
       slingTarget.from.x+sv.v.x*t,
-      slingTarget.from.y+sv.v.y*t-7*t*t,
+      slingTarget.from.y+sv.v.y*t-4*t*t,
       slingTarget.from.z+sv.v.z*t);
     var s=1-i/trajDots.length*0.45; d.scale.set(s,s,s);
     d.visible=true;
@@ -193,7 +204,7 @@ updateWorld=function(dt){
   if(!touch.shoot&&!keys.KeyF)pressLatch=false;
   for(var i=slingStones.length-1;i>=0;i--){
     var s=slingStones[i]; s.t+=dt;
-    s.m.position.set(s.from.x+s.v.x*s.t, s.from.y+s.v.y*s.t-7*s.t*s.t, s.from.z+s.v.z*s.t);
+    s.m.position.set(s.from.x+s.v.x*s.t, s.from.y+s.v.y*s.t-4*s.t*s.t, s.from.z+s.v.z*s.t);
     s.m.rotation.x+=dt*11; s.m.rotation.z+=dt*7;
     if(s.t>=s.T){
       burst(s.m.position.x,s.m.position.y,s.m.position.z,0xc9b18a,5,2,0.35,5);

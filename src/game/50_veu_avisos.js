@@ -8,7 +8,7 @@
    - Quadern: quan hi entra una descoberta, el botó creix uns segons.
    ===================================================================== */
 var veuOn=localStorage.getItem('mina.veu')!=='0';
-var subOn=localStorage.getItem('mina.subtitols')!=='0';
+var subOn=localStorage.getItem('mina.subtitols')==='1'; /* desactivats per defecte */
 var soOn=true;
 (function veuAvisos(){
   var css=document.createElement('style');
@@ -138,6 +138,17 @@ var soOn=true;
   var _start=startGame;
   startGame=function(){ _start(); startAmbience(); };
 
+  /* ---- Explicació de menjar i beure, abans que faci falta ---- */
+  var survExplained=false;
+  setInterval(function(){
+    if(survExplained||G.mode!=='playing')return;
+    if(G.thirst<82||G.hunger<82){
+      survExplained=true;
+      story('Ràdio · Marta','Menja i beu, Bernat',
+        'Bernat, vigila la set i la gana de dalt: per beure, passa per sobre de les ampolles blaves 💧; per menjar, passa per sobre de les llaunes 🥫. No cal cap botó: només camina-hi a sobre.',7);
+      if(typeof say==='function')say('marta','Bernat, vigila la set i la gana. Per beure, passa per sobre de les ampolles blaves. Per menjar, passa per sobre de les llaunes. No cal cap botó: només camina-hi a sobre.');
+    }
+  },900);
   /* ---- Avisos de vida, set i gana: color + parpelleig als mínims ---- */
   function pintaBarra(id,val,normal){
     var el=document.getElementById(id); if(!el)return;
