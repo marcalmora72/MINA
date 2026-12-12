@@ -1,85 +1,89 @@
 
-/* Mapa en planta (v7.8, idees de Marçal): com els mapes de joc que
-   ha enviat —planta orgànica, vies que es ramifiquen, zones amb nom
-   i llacs— mantenint el circuit de la ruta: aparcament → centre →
-   mirador → túnel → pati → llac est → mirador entre llacs → llac oest,
-   i els nivells numerats sota terra. */
-(function mapaPlanta(){
+/* Mapa isomètric (v7.9, Marçal): terreny en rombe isomètric, llacs
+   a les valls (no sobre les muntanyes), ascensor a prop del pati de
+   vagonetes i quadres elèctrics dibuixats com a quadres ⚡ amb
+   llegenda clara. Circuit de la ruta mantingut. */
+(function mapaIso(){
   window.drawBigMap=function(){
     var cv=document.getElementById('bmCanvas'); if(!cv)return;
     var W=cv.width=cv.clientWidth*2||720, H=cv.height=cv.clientHeight*2||1000;
     var g=cv.getContext('2d');
-    /* fons pergamí amb taques */
-    g.fillStyle='#cbb98f'; g.fillRect(0,0,W,H);
-    for(var i=0;i<70;i++){
-      g.fillStyle='rgba(120,95,60,'+(0.05+Math.random()*0.08)+')';
-      g.beginPath(); g.ellipse(Math.random()*W,Math.random()*H,30+Math.random()*90,20+Math.random()*60,Math.random()*3,0,7); g.fill();
+    g.fillStyle='#b8d4e8'; g.fillRect(0,0,W,H);
+    /* projecció isomètrica: x,y del món -> pantalla */
+    function P(x,y,z){ z=z||0;
+      return [W/2+(x-y)*W*0.021, H*0.16+(x+y)*H*0.0115-z*H*0.02]; }
+    function poly(pts,fill,stroke){
+      g.beginPath(); pts.forEach(function(p,i){ if(i===0)g.moveTo(p[0],p[1]); else g.lineTo(p[0],p[1]); });
+      g.closePath(); g.fillStyle=fill; g.fill();
+      if(stroke){ g.strokeStyle=stroke; g.lineWidth=2; g.stroke(); }
     }
-    function X(v){return v/100*W;} function Y(v){return v/100*H;}
-    /* muntanyes */
-    g.fillStyle='#8a7a5c'; g.strokeStyle='#5d4f38'; g.lineWidth=3;
-    [[12,8],[30,5],[52,7],[74,5],[90,9],[8,30],[93,34]].forEach(function(m){
-      g.beginPath(); g.moveTo(X(m[0]-7),Y(m[1]+4)); g.lineTo(X(m[0]),Y(m[1]-4)); g.lineTo(X(m[0]+7),Y(m[1]+4)); g.closePath(); g.fill(); g.stroke();
-    });
-    /* llacs orgànics */
-    function llac(cx,cy,rx,ry,nom){
-      g.fillStyle='#2e5f7a'; g.strokeStyle='#173a4d'; g.lineWidth=4;
-      g.beginPath();
-      for(var a=0;a<=6.3;a+=0.35){
-        var r=1+0.18*Math.sin(a*3+cx);
-        var px=X(cx+Math.cos(a)*rx*r), py=Y(cy+Math.sin(a)*ry*r);
-        if(a===0)g.moveTo(px,py); else g.lineTo(px,py);
-      }
-      g.closePath(); g.fill(); g.stroke();
-      g.fillStyle='#eaf4fa'; g.font='bold '+Math.round(W*0.032)+'px sans-serif';
-      g.textAlign='center'; g.fillText(nom,X(cx),Y(cy));
+    /* base del terreny */
+    poly([P(0,0),P(20,0),P(20,20),P(0,20)],'#7fae5a','#5d8140');
+    poly([P(0,20),P(20,20),[P(20,20)[0],P(20,20)[1]+H*0.05],[P(0,20)[0],P(0,20)[1]+H*0.05]],'#6b4f33');
+    poly([P(20,0),P(20,20),[P(20,20)[0],P(20,20)[1]+H*0.05],[P(20,0)[0],P(20,0)[1]+H*0.05]],'#5a4230');
+    /* muntanyes al fons */
+    function muntanya(x,y,h){
+      var b=P(x,y), l=P(x-2.2,y+1), r=P(x+1,y-2.2), t=P(x,y,h);
+      poly([l,b,t],'#8d99a6','#5d6a76'); poly([b,r,t],'#aeb9c4','#5d6a76');
+      poly([[t[0]-W*0.02,t[1]+H*0.025],t,[t[0]+W*0.02,t[1]+H*0.025]],'#ffffff');
     }
-    llac(24,30,15,9,'Llac de l\u2019oest');
-    llac(76,30,15,9,'Llac de l\u2019est');
-    /* circuit de la ruta */
-    var ruta=[[50,92,'Aparcament'],[50,76,'Centre d\u2019interpretació'],[34,62,'Mirador de la vall'],
-      [50,50,'Túnel d\u2019entrada'],[50,40,'Pati de vagonetes'],[66,44,'Mirador entre llacs']];
-    g.strokeStyle='#6b543a'; g.lineWidth=W*0.012; g.setLineDash([W*0.02,W*0.012]);
-    g.beginPath(); ruta.forEach(function(p,i){ if(i===0)g.moveTo(X(p[0]),Y(p[1])); else g.lineTo(X(p[0]),Y(p[1])); });
-    g.stroke(); g.setLineDash([]);
+    muntanya(3,2,4.5); muntanya(8,1,5.5); muntanya(13,2,4.8); muntanya(18,3,4);
+    /* llacs a les valls, plans sobre el terreny */
+    function llac(x,y,rx,ry,nom){
+      var c=P(x,y); g.beginPath();
+      g.ellipse(c[0],c[1],rx*W*0.021,ry*H*0.016,0,0,7);
+      g.fillStyle='#2e6b9a'; g.fill(); g.strokeStyle='#1d4a6b'; g.lineWidth=3; g.stroke();
+      g.fillStyle='#eaf4fa'; g.font='bold '+Math.round(W*0.03)+'px sans-serif';
+      g.textAlign='center'; g.fillText(nom,c[0],c[1]);
+    }
+    llac(4.5,10,3.4,2.6,'Llac de l\u2019oest');
+    llac(15.5,10,3.4,2.6,'Llac de l\u2019est');
+    /* circuit */
+    var ruta=[[10,19,'Aparcament'],[10,15.5,'Centre d\u2019interpretació'],[6.5,13,'Mirador de la vall'],
+      [10,11,'Túnel d\u2019entrada'],[10,8.5,'Pati de vagonetes'],[13.5,12.5,'Mirador entre llacs']];
+    g.strokeStyle='#8a6a45'; g.lineWidth=W*0.014; g.setLineDash([W*0.02,W*0.012]);
+    g.beginPath(); ruta.forEach(function(p,i){ var s=P(p[0],p[1]);
+      if(i===0)g.moveTo(s[0],s[1]); else g.lineTo(s[0],s[1]); }); g.stroke(); g.setLineDash([]);
+    /* casa del centre */
+    var hc=P(10,15.5);
+    poly([[hc[0]-W*0.05,hc[1]],[hc[0],hc[1]-H*0.035],[hc[0]+W*0.05,hc[1]],[hc[0],hc[1]+H*0.02]],'#e8dcc0','#8a6a45');
+    poly([[hc[0]-W*0.055,hc[1]-H*0.01],[hc[0],hc[1]-H*0.06],[hc[0]+W*0.055,hc[1]-H*0.01]],'#b03a2a','#7a2418');
     ruta.forEach(function(p){
+      var s=P(p[0],p[1]);
       g.fillStyle='#fff3d6'; g.strokeStyle='#5d4f38'; g.lineWidth=3;
-      g.beginPath(); g.arc(X(p[0]),Y(p[1]),W*0.014,0,7); g.fill(); g.stroke();
-      g.fillStyle='#33270f'; g.font='bold '+Math.round(W*0.03)+'px sans-serif'; g.textAlign='center';
-      g.fillText(p[2],X(p[0]),Y(p[1])-W*0.025);
+      g.beginPath(); g.arc(s[0],s[1],W*0.013,0,7); g.fill(); g.stroke();
+      g.fillStyle='#26331c'; g.font='bold '+Math.round(W*0.028)+'px sans-serif'; g.textAlign='center';
+      g.fillText(p[2],s[0],s[1]-H*0.022);
     });
-    /* nivells sota terra: vies que es ramifiquen */
-    var nivells=['Nivell 1 · La galeria de la boca','Nivell 2 · Les trinxeres',
-      'Nivell 3 · Els túnels dels antics','Nivell 4 · La galeria inundada',
-      'Nivell 5 · Cambra del transformador'];
-    nivells.forEach(function(nom,i){
-      var y=58+i*0; /* els nivells van a la banda inferior dreta */
-    });
-    g.fillStyle='rgba(60,45,25,0.92)'; g.fillRect(X(4),Y(95.5),X(92),Y(4));
-    g.fillStyle='#ffe9b0'; g.font='bold '+Math.round(W*0.026)+'px sans-serif'; g.textAlign='center';
-    g.fillText('⛏️ '+nivells.map(function(n){return n.split(' ·')[0];}).join('  →  '),X(50),Y(98.3));
-    /* interruptors i ascensor */
+    /* ascensor A PROP del pati de vagonetes */
+    var asc=P(11.8,8.5);
+    g.font=Math.round(W*0.055)+'px sans-serif'; g.textAlign='center';
+    g.fillText('🛗',asc[0],asc[1]);
+    g.fillStyle='#26331c'; g.font='bold '+Math.round(W*0.027)+'px sans-serif';
+    g.fillText((typeof elevator!=='undefined'&&elevator.repaired)?'Ascensor ✓':'Ascensor',asc[0],asc[1]+H*0.03);
+    /* quadres elèctrics: caixes amb ⚡, vermell pendent / verd reparat */
     if(typeof cablePoints!=='undefined'){
-      cablePoints.forEach(function(c,idx){
-        var px=X(12+idx*10), py=Y(12);
-        g.font=Math.round(W*0.045)+'px sans-serif'; g.textAlign='center';
-        g.fillText(c.done?'🟢':'🔴',px,py);
+      cablePoints.forEach(function(c,i){
+        var s=P(3+i*1.75,18.6), w=W*0.045, h=H*0.035;
+        g.fillStyle=c.done?'#2e9a4a':'#c0392b';
+        g.strokeStyle='#33270f'; g.lineWidth=2;
+        g.fillRect(s[0]-w/2,s[1]-h,w,h); g.strokeRect(s[0]-w/2,s[1]-h,w,h);
+        g.fillStyle='#ffe94a'; g.font='bold '+Math.round(W*0.032)+'px sans-serif';
+        g.textAlign='center'; g.fillText('⚡',s[0],s[1]-h*0.18);
       });
-      g.fillStyle='#33270f'; g.font='bold '+Math.round(W*0.028)+'px sans-serif';
-      g.fillText('Quadres elèctrics',X(50),Y(16));
+      var lc=P(10,19.8);
+      g.fillStyle='#26331c'; g.font='bold '+Math.round(W*0.028)+'px sans-serif';
+      g.fillText('Quadres elèctrics:  ⚡ vermell = per reparar · verd = reparat',lc[0],H*0.965);
     }
-    if(typeof elevator!=='undefined'){
-      g.font=Math.round(W*0.05)+'px sans-serif'; g.textAlign='center';
-      g.fillText('🛗',X(90),Y(50));
-      g.fillStyle='#33270f'; g.font='bold '+Math.round(W*0.026)+'px sans-serif';
-      g.fillText(elevator.repaired?'Ascensor ✓':'Ascensor',X(90),Y(54));
-    }
+    /* nivells */
+    g.fillStyle='rgba(38,51,28,0.92)'; g.fillRect(W*0.04,H*0.905,W*0.92,H*0.038);
+    g.fillStyle='#ffe9b0'; g.font='bold '+Math.round(W*0.027)+'px sans-serif'; g.textAlign='center';
+    g.fillText('⛏️ Nivell 1 → Nivell 2 → Nivell 3 → Nivell 4 → Nivell 5',W/2,H*0.933);
     /* en Bernat */
     var bz=(typeof G!=='undefined')?G.pz:100;
-    var by=bz>6?92-(110-bz)*0.45:40;
-    g.font=Math.round(W*0.06)+'px sans-serif'; g.textAlign='center';
-    g.fillText('⛏️',X(50),Y(Math.max(20,Math.min(94,by))));
-    g.fillStyle='#7a1d12'; g.font='bold '+Math.round(W*0.03)+'px sans-serif';
-    g.fillText('← ETS AQUÍ',X(63),Y(Math.max(20,Math.min(94,by))));
+    var bp=bz>6?P(10,19-(110-bz)*0.09):P(10,8.5);
+    g.font=Math.round(W*0.055)+'px sans-serif'; g.fillText('⛏️',bp[0],bp[1]-H*0.02);
+    g.fillStyle='#7a1d12'; g.font='bold '+Math.round(W*0.028)+'px sans-serif';
+    g.fillText('← ETS AQUÍ',bp[0]+W*0.11,bp[1]-H*0.025);
   };
 })();
