@@ -1658,7 +1658,7 @@ function makeSign(text,x,y,z,big,rotY){
   function alcove(cx,cz,backX,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
     var dir=backX>0?1:-1, llarg=30;
-    box(llarg,0.4,16,MAT.floor,cx+dir*llarg/2,-0.25,cz).castShadow=false;
+    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
     var g2=cv.getContext('2d'), gr=g2.createLinearGradient(0,0,256,0);

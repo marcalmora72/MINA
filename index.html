@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v5.2</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v5.3</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -6475,7 +6475,7 @@ function makeSign(text,x,y,z,big,rotY){
   function alcove(cx,cz,backX,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
     var dir=backX>0?1:-1, llarg=30;
-    box(llarg,0.4,16,MAT.floor,cx+dir*llarg/2,-0.25,cz).castShadow=false;
+    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
     var g2=cv.getContext('2d'), gr=g2.createLinearGradient(0,0,256,0);
@@ -9609,7 +9609,7 @@ updateCamera=function(dt){
    /* fora del HUD: veu, subtítols, quadern i fila de llum */
    '#btnVeu,#btnSubtitols,#btnQuadern,#tuto,#tutoBtn{display:none!important}'+
    /* vida neta: barra gran, número, nom de galeria petit */
-   '#hudPill{padding:7px 10px;border-radius:14px;min-width:150px}'+
+   '#hudPill{padding:7px 10px;border-radius:14px;min-width:140px;max-width:calc(100vw - 205px)}'+
    '#hudPill #levelName{font-size:11px;opacity:.85}'+
    '#vidaRow{display:flex;align-items:center;gap:7px;margin-top:3px}'+
    '#vidaRow .vidaLbl{font-size:11px;font-weight:900;letter-spacing:.08em}'+

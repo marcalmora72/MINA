@@ -11,7 +11,7 @@
    /* fora del HUD: veu, subtítols, quadern i fila de llum */
    '#btnVeu,#btnSubtitols,#btnQuadern,#tuto,#tutoBtn{display:none!important}'+
    /* vida neta: barra gran, número, nom de galeria petit */
-   '#hudPill{padding:7px 10px;border-radius:14px;min-width:150px}'+
+   '#hudPill{padding:7px 10px;border-radius:14px;min-width:140px;max-width:calc(100vw - 205px)}'+
    '#hudPill #levelName{font-size:11px;opacity:.85}'+
    '#vidaRow{display:flex;align-items:center;gap:7px;margin-top:3px}'+
    '#vidaRow .vidaLbl{font-size:11px;font-weight:900;letter-spacing:.08em}'+
