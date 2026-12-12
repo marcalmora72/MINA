@@ -1594,9 +1594,9 @@ function makeSign(text,x,y,z,big,rotY){
   var fusta=box(amplada,big?1.05:0.72,0.09,MAT.wood,0,big?1.75:1.55,-0.06,grp);
   fusta.castShadow=true;
   [-1,1].forEach(function(cd){
-    var cadena=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,1.5,5),MAT.darkMetal);
-    cadena.position.set(cd*amplada*0.38,(big?1.75:1.55)+0.95,-0.06);
-    cadena.rotation.z=cd*0.22; grp.add(cadena);
+    var cadena=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,5.2,5),MAT.darkMetal);
+    cadena.position.set(cd*amplada*0.38,(big?1.75:1.55)+2.8,-0.06);
+    cadena.rotation.z=cd*0.06; grp.add(cadena);
   });
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
   plate.position.y=big?1.75:1.55; grp.add(plate);
