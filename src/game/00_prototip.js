@@ -1464,7 +1464,7 @@ function endGame(win){
   var es=document.getElementById('endScreen'); es.style.display='flex';
   document.getElementById('endTitle').textContent=win?'☀ La mina torna a brillar':'💔 Vida a zero: la foscor ha guanyat… aquesta vegada';
   document.getElementById('endText').textContent=win?
-    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel de les muntanyes. A pocs metres, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, les galeries de la mina tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. La mina torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
+    'En Bernat busseja pel conducte inundat i emergeix, xop i sense alè, a l\'aigua freda del llac, sota el cel de les muntanyes. A prop, una barca de rescat que patrullava el llac el recull del fons de la mina per on ha sortit. Darrere seu, les galeries de la mina tornen a estar il·luminats i el transformador brunz com nou. I l\'epíleg: a un costat del llac s\'hi construeix un dic de contenció, perquè l\'aigua no torni a entrar mai més a la mina. La mina torna a ser dels miners… i dels visitants que cada dia fan la seva ruta circular.':
     'La barra de vida d\'en Bernat ha arribat a zero i ha hagut de retrocedir cap a la boca de la mina. La pròxima vegada: vigila la barra de dalt a l\'esquerra, beu i menja pel camí, i espanta les criatures amb el sònic abans que t\'arribin. La mina continua a les fosques… però el camí ja el coneixes: els cables, el tap i les galeries t\'esperen per a una nova baixada.';
   document.getElementById('endScore').textContent=G.score;
   document.getElementById('endCables').textContent=cablePoints.filter(function(c){return c.done;}).length+'/9';
@@ -1636,7 +1636,7 @@ function makeSign(text,x,y,z,big,rotY){
     box(0.35,5.4,0.35,MAT.wood,-2.6,2.7,az); box(0.35,5.4,0.35,MAT.wood,2.6,2.7,az);
     box(5.6,0.35,0.35,MAT.wood,0,5.25,az);
   });
-  makeSign("Túnel d'entrada · uns 20 m · per les vies",0,0,46.2,true);
+  makeSign("Túnel d'entrada · per les vies",0,0,46.2,true);
   // Zona de la mina a cel obert: old carts by the rails
   function miniCart(x,z,rot){
     var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);

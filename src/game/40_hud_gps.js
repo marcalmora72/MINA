@@ -140,11 +140,11 @@
     g.fill(); g.stroke(); g.restore();
     g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
     g.fillText('GPS',10,22);
-    /* Text d'objectiu amb distància i fletxa relativa */
+    /* Text d'objectiu amb fletxa relativa, sense distàncies */
     var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
     gpsObj.innerHTML=ob.icon+' <b>'+ob.nom+'</b><br><span id="gpsFletxa" style="transform:rotate('+
-      Math.round(rel*180/Math.PI)+'deg)">⬆</span> '+Math.round(dist)+' m · ⭐ '+G.score;
+      Math.round(rel*180/Math.PI)+'deg)">⬆</span> ⭐ '+G.score;
   }
 
   /* Rètols: apareixen en acostar-s'hi, amb un petit salt */
