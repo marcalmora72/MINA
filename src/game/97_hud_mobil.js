@@ -45,7 +45,17 @@
    '#bigMap{inset:14px;border:4px solid #2b2f36;border-radius:34px;overflow:hidden;'+
    'box-shadow:0 24px 60px rgba(0,0,0,.7)}'+
    '#journal .book{border:4px solid #2b2f36;border-radius:34px}'+
-   '#bigMapHead .tab{opacity:.65}#bigMapHead .tab.actiu{opacity:1;background:rgba(255,210,90,.28)}';
+   '#bigMapHead .tab{opacity:.65}#bigMapHead .tab.actiu{opacity:1;background:rgba(255,210,90,.28)}'+
+   /* mòbil minimitzat: icona petita que no molesta */
+   '#gpsBox.minimitzat{width:50px;height:50px;padding:0;border-radius:16px;display:flex;'+
+   'align-items:center;justify-content:center;cursor:pointer}'+
+   '#gpsBox.minimitzat:before{display:none}'+
+   '#gpsBox.minimitzat #gps,#gpsBox.minimitzat #gpsObj,#gpsBox.minimitzat #gpsMin{display:none}'+
+   '#gpsIcona{display:none;font-size:25px;line-height:1}'+
+   '#gpsBox.minimitzat #gpsIcona{display:block}'+
+   '#gpsMin{position:absolute;top:-9px;right:-9px;width:30px;height:30px;min-height:30px;'+
+   'border-radius:50%;background:#ffd23f;color:#23160a;border:2px solid #2b2f36;'+
+   'font-size:17px;font-weight:900;line-height:1;z-index:3;pointer-events:auto}';
   document.head.appendChild(css);
 
   /* --- Configuració --- */
@@ -76,6 +86,27 @@
     var bv=document.getElementById('btnVeu'); if(bv)bv.click(); syncCfg(); });
   document.getElementById('cfgSub').addEventListener('click',function(){
     var bs=document.getElementById('btnSubtitols'); if(bs)bs.click(); syncCfg(); });
+
+  /* --- Mòbil desplegable: icona petita -> GPS -> mapa gran --- */
+  var gpsBox=document.getElementById('gpsBox');
+  if(gpsBox){
+    var icona=document.createElement('span'); icona.id='gpsIcona'; icona.textContent='📱';
+    gpsBox.appendChild(icona);
+    var bMin=document.createElement('button'); bMin.id='gpsMin'; bMin.textContent='–';
+    bMin.setAttribute('aria-label','Minimitza el mòbil');
+    gpsBox.appendChild(bMin);
+    gpsBox.classList.add('minimitzat');
+    gpsBox.addEventListener('click',function(e){
+      if(gpsBox.classList.contains('minimitzat')){
+        e.stopPropagation(); e.preventDefault();
+        gpsBox.classList.remove('minimitzat');
+      }
+    },true);
+    bMin.addEventListener('click',function(e){
+      e.stopPropagation(); e.preventDefault();
+      gpsBox.classList.add('minimitzat');
+    });
+  }
 
   /* --- Quadern dins el mòbil: pestanya al mapa --- */
   var head=document.getElementById('bigMapHead');
