@@ -69,6 +69,7 @@ movePlayer=function(dt){
   var speed=5.2*Math.abs(fwd);
   if(inPool(G.px,G.pz))speed*=0.6;
   if(G.thirst<15||G.hunger<15)speed*=0.55;
+  if(window.__corre)speed*=1.75; /* córrer mantenint premut */
   var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
   var dir=fwd<0?-1:1, moving=Math.abs(fwd)>0.05;
   if(moving){

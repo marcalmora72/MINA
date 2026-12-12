@@ -1156,6 +1156,7 @@ function movePlayer(dt){
   var speed=5.2;
   if(inPool(G.px,G.pz))speed=3.1;
   if(G.thirst<15||G.hunger<15)speed*=0.55;
+  if(window.__corre)speed*=1.75;
   var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
   var rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
   var mx=(fx*fwd+rx*str), mz=(fz*fwd+rz*str);
