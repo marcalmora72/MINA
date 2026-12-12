@@ -1666,9 +1666,10 @@ function makeSign(text,x,y,z,big,rotY){
     gr.addColorStop(0.7,'#173d5c'); gr.addColorStop(1,'#081826');
     g2.fillStyle=gr; g2.fillRect(0,0,256,8);
     var tex=new THREE.CanvasTexture(cv);
+    if(dir<0){ tex.wrapS=THREE.RepeatWrapping; tex.repeat.x=-1; }
     var water=new THREE.Mesh(new THREE.PlaneGeometry(llarg,15),
       new THREE.MeshStandardMaterial({map:tex,emissive:0x0d3350,emissiveIntensity:0.55,roughness:0.18}));
-    water.rotation.x=-Math.PI/2; water.rotation.z=dir>0?0:Math.PI;
+    water.rotation.x=-Math.PI/2; /* sense gir z: l'aigua no envaeix la galeria */
     water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
     /* riba llunyana fosca i muntanyes en silueta, com al mirador */
     var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
