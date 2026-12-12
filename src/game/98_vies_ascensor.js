@@ -58,4 +58,12 @@
     grup.add(fletxa);
   });
   makeSign('🛗 ASCENSOR · queviures',x+0.4,y0+1.1,z+2.4,true,0);
+  /* Profunditat: arcs i llums llunyanes al llarg de les vies */
+  for(var zz=-20;zz>=-208;zz-=16){
+    var llum=new THREE.PointLight(0xffc27a,0.55,15,1.8);
+    llum.position.set(0,FY(zz)+3.6,zz); scene.add(llum);
+    var bombeta=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),
+      new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffaa33,emissiveIntensity:2}));
+    bombeta.position.copy(llum.position); scene.add(bombeta);
+  }
 })();

@@ -980,7 +980,7 @@ makeBagul(1,12,-106,'keyCopper','Bagul de coure',3);
 makeBagul(2,-3.5,-185,'keySilver','Bagul de plata',5);
 
 /* ================= MINE CART RIDE ================= */
-var cart={g:new THREE.Group(),z:-4,at:'A',zA:-4,zB:-34};
+var cart={g:new THREE.Group(),z:-4,at:'A',zA:-4,zB:-76};
 (function buildCart(){
   cart.g.position.set(0,FY(-4)+0.22,-4); scene.add(cart.g);
   box(1.7,0.65,2.4,MAT.darkMetal,0,0.45,0,cart.g);
@@ -1091,7 +1091,7 @@ function doInteract(it){
   }
   else if(it.act==='cart'){
     var target=(cart.at==='A')?cart.zB:cart.zA;
-    G.anim={type:'cart',t:0,dur:Math.abs(target-cart.z)/1.5 /* recorregut 5x més llarg */,z0:cart.z,z1:target};
+    G.anim={type:'cart',t:0,dur:Math.abs(target-cart.z)/2.2 /* recorregut 5x més llarg */,z0:cart.z,z1:target};
     beep(220,180,0.4,'triangle',0.1);
     story('En Bernat','En marxa, vagoneta!','Les rodes grinyolen sobre les vies i la vagoneta s\'emporta en Bernat galeria endins, amb la làmpada ballant.',3.5);
   }
