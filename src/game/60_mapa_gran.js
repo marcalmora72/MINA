@@ -10,13 +10,13 @@ var mapMarks=[];
 try{ mapMarks=JSON.parse(localStorage.getItem('mina.marques')||'[]'); }catch(e){ mapMarks=[]; }
 function saveMarks(){ try{ localStorage.setItem('mina.marques',JSON.stringify(mapMarks)); }catch(e){} }
 var bigMapOpen=false;
-function openBigMap(){ bigMapOpen=true; document.getElementById('bigMap').style.display='flex'; drawBigMap(); }
+function openBigMap(){ bigMapOpen=true; if(window.resetBigMapView)window.resetBigMapView(); document.getElementById('bigMap').style.display='flex'; drawBigMap(); }
 function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').style.display='none'; }
 (function mapaGran(){
   var css=document.createElement('style');
   css.textContent=
    '#bigMap{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;background:rgba(8,10,8,.94);padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}'+
-   '#bigMapHead{display:flex;align-items:center;gap:8px;color:#ffe9b0;font-weight:800;font-size:16px;margin-bottom:6px}'+
+   '#bigMapHead{display:flex;align-items:center;gap:8px;color:#ffe9b0;font-weight:800;font-size:16px;margin-bottom:6px;background:#0b100b;padding:6px 8px;border-radius:12px;position:relative;z-index:2}'+
    '#bigMapHead .sp{flex:1}'+
    '#bigMapHead button{pointer-events:auto;min-height:38px;padding:4px 12px;font-size:14px;border-radius:11px;background:rgba(24,17,10,.9);color:#ffe9b0;border:1px solid rgba(255,190,90,.45)}'+
    '#bigMapCanvas{flex:1;width:100%;min-height:0;border-radius:14px;border:1px solid rgba(160,255,190,.35);touch-action:none}'+
@@ -31,16 +31,19 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   document.body.appendChild(div);
   var cv=document.getElementById('bigMapCanvas');
   var zoom=1, panX=0, panY=0, fitted=false;
+  window.resetBigMapView=function(){ zoom=1; panX=0; panY=0; };
   function transform(){
     var W=cv.width,H=cv.height;
-    var base=Math.min(W/64,H/338)*zoom;
-    return {scale:base,cx:W/2+panX,cy:20+112*base+panY,W:W,H:H};
+    /* Escala horitzontal més ampla que la vertical: la mina no és una
+       franja estreta i les etiquetes tenen lloc */
+    var sy=(H/338)*zoom, sx=Math.min(W/40,sy*2.6);
+    return {scale:sy,scaleX:sx,cx:W/2+panX,cy:20+112*sy+panY,W:W,H:H};
   }
   window.drawBigMap=function(){
     var r=cv.getBoundingClientRect();
     if(cv.width!==Math.round(r.width*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
     var g=cv.getContext('2d'), t=transform(), s=t.scale;
-    function X(x){ return t.cx+x*s; } function Y(z){ return t.cy-z*s; }
+    function X(x){ return t.cx+x*t.scaleX; } function Y(z){ return t.cy-z*s; }
     g.clearRect(0,0,t.W,t.H);
     g.fillStyle='#10160f'; g.fillRect(0,0,t.W,t.H);
     /* Bandes de pis amb nom */
@@ -53,33 +56,34 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     g.textAlign='left';
     bandes.forEach(function(b){
       g.fillStyle=b.c; g.fillRect(0,Y(b.z0),t.W,(b.z0-b.z1)*s);
-      g.fillStyle='rgba(255,233,176,.85)'; g.font='bold '+Math.max(17,3.4*s)+'px sans-serif';
+      g.fillStyle='rgba(255,233,176,.85)'; g.font='bold '+Math.max(21,4.2*s)+'px sans-serif';
       g.fillText(b.nom,14,Y(b.z0)+Math.max(22,4.4*s));
     });
     /* Passadís principal i cambres laterals */
     g.fillStyle='rgba(232,214,170,.34)';
-    g.fillRect(X(-4.6),Y(112),9.2*s,320*s);
-    g.fillRect(X(4.6),Y(-97),9.4*s,11*s);   /* cambra est pis 3 */
-    g.fillRect(X(-14),Y(-105),9.4*s,11*s);  /* cambra oest pis 3 */
+    g.fillRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
+    g.fillRect(X(4.6),Y(-97),9.4*t.scaleX,11*s);   /* cambra est pis 3 */
+    g.fillRect(X(-14),Y(-105),9.4*t.scaleX,11*s);  /* cambra oest pis 3 */
     g.strokeStyle='rgba(255,233,176,.5)'; g.lineWidth=2;
-    g.strokeRect(X(-4.6),Y(112),9.2*s,320*s);
+    g.strokeRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
     /* Llacs del pis 1 */
     g.fillStyle='rgba(90,180,230,.65)';
-    g.fillRect(X(4.6),Y(2.5),6*s,7*s); g.fillRect(X(-10.6),Y(-7.5),6*s,7*s);
-    g.fillStyle='#dff2ff'; g.font='bold '+Math.max(15,3*s)+'px sans-serif'; g.textAlign='center';
+    g.fillRect(X(4.6),Y(2.5),6*t.scaleX,7*s); g.fillRect(X(-10.6),Y(-7.5),6*t.scaleX,7*s);
+    g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif'; g.textAlign='center';
     g.fillText('Llac de l\'est',X(7.6),Y(4.2)); g.fillText('Llac de l\'oest',X(-7.6),Y(-13.5));
     /* Parades de la ruta */
     var parades=[[100,'Aparcament'],[82,'Centre d\'interpretació'],[64.4,'Mirador de la vall'],
       [46.2,"Túnel d'entrada"],[22,'Pati de vagonetes'],[6.8,'Baixada al Pis 1']];
-    parades.forEach(function(p){
-      g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(0),Y(p[0]),Math.max(5,0.55*s),0,7); g.fill();
-      g.fillStyle='#dff2ff'; g.textAlign='left';
-      g.fillText(p[1],X(5.4),Y(p[0])+5);
+    parades.forEach(function(p,i){
+      g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(0),Y(p[0]),Math.max(6,0.7*s),0,7); g.fill();
+      g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif';
+      if(i%2===0){ g.textAlign='left'; g.fillText(p[1],X(5.6),Y(p[0])+6); }
+      else { g.textAlign='right'; g.fillText(p[1],X(-5.6),Y(p[0])+6); }
     });
     /* Portes, cables, tresors, tap */
     gates.forEach(function(gt){
       g.fillStyle=gt.open?'#51ff7a':'#ff5540';
-      g.fillRect(X(-4.6),Y(gt.z)-4,9.2*s,8);
+      g.fillRect(X(-4.6),Y(gt.z)-4,9.2*t.scaleX,8);
       g.fillStyle='#fff'; g.textAlign='right';
       g.fillText(gt.open?'porta oberta':'porta tancada',X(-5.4),Y(gt.z)+5);
     });
@@ -123,7 +127,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   cv.addEventListener('pointerup',function(e){
     if(drag&&!drag.moved){
       var r=cv.getBoundingClientRect(), t=transform();
-      var mx=((e.clientX-r.left)*2-t.cx)/t.scale, mz=(t.cy-(e.clientY-r.top)*2)/t.scale;
+      var mx=((e.clientX-r.left)*2-t.cx)/t.scaleX, mz=(t.cy-(e.clientY-r.top)*2)/t.scale;
       var idx=-1;
       mapMarks.forEach(function(m,i){ if(Math.hypot(m.x-mx,m.z-mz)<3.2)idx=i; });
       if(idx>=0){ mapMarks.splice(idx,1); toast('📌 Marca treta',1.4); }

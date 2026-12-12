@@ -18,8 +18,8 @@
     box(0.14,2.3,0.3,MAT.woodDark,2.18,1.15,wz); box(0.14,2.3,0.3,MAT.woodDark,3.62,1.15,wz);
     box(1.6,0.16,0.34,MAT.woodDark,2.9,2.32,wz);
   });
-  var roofL=box(2.6,0.16,10.8,tileM,1.55,3.75,82); roofL.rotation.z=0.5;
-  var roofR=box(2.6,0.16,10.8,tileM,3.75,3.75,82); roofR.rotation.z=-0.5;
+  var roofL=box(2.25,0.16,10.8,tileM,1.72,3.72,82); roofL.rotation.z=0.5;
+  var roofR=box(2.25,0.16,10.8,tileM,3.58,3.72,82); roofR.rotation.z=-0.5;
   box(0.3,0.22,10.8,MAT.woodDark,2.65,4.32,82);
   [79.5,82,84.5].forEach(function(lz){
     box(4.0,0.18,0.2,MAT.woodDark,2.65,3.05,lz);
@@ -54,7 +54,7 @@
   box(1.5,1.0,0.7,MAT.woodDark,1.5,0.5,78.2);
   box(0.45,0.35,0.4,MAT.darkMetal,1.5,1.18,78.2);
   box(0.34,0.22,0.06,winM,1.5,1.42,78.05);
-  makeSign('Botiga de records',2.9,0,86.3,true);
+  makeSign('Botiga de records',2.65,0,84.8,true);
   /* Bloquejos: parets i mobles, les dues portes lliures */
   staticBlockers.push({x0:0.4,x1:0.95,z0:87.2,z1:76.8});
   staticBlockers.push({x0:3.9,x1:4.85,z0:87.2,z1:76.8});
