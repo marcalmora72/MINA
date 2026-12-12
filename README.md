@@ -1,6 +1,6 @@
 # La Mina · Cinc pisos cap avall
 
-Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap que inunda la mina i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
+Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa 5 pisos reparant cables per tornar la llum, investiga què ha pogut passar i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
 
 ## Requisits
 Un navegador modern amb WebGL (Chrome, Edge, Firefox o Safari). Funciona a l'ordinador i al mòbil.

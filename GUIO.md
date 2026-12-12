@@ -9,7 +9,7 @@ Només hi ha **dues veus**. Res més.
 | Quan | Què pensa |
 |---|---|
 | Arriba a un rètol del camí | Llegeix el nom del lloc |
-| Comença la baixada | La missió: reparar els cables de cada pis i trobar el tap |
+| Comença la baixada | La missió: reparar els cables de cada pis i investigar què ha pogut passar |
 | Porta tancada | Quants cables falten per obrir-la |
 | Repara un cable | «Cable reparat» i quants en queden |
 | Vagoneta bloquejada / en marxa | Per què no es mou, o que ja pot baixar |
@@ -59,7 +59,7 @@ Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèric
   mirador de la vall i el túnel de les vies— trobaràs la boca de la mina.
   Al primer pis tens 2 cables per reparar. I agafa aigua i llaunes pel camí!»
 - **Bernat (missió):** «Cinc pisos cap avall. A cada pis, arreglar els cables;
-  al fons, trobar el tap.»
+  al fons, investigar què ha pogut passar.»
 - **Rètols:** la veu llegeix cada rètol en acostar-s'hi (noms genèrics).
 - **Pis 1 (sense criatures):** quadre negat, vagoneta aturada, bona punteria
   amb pedres, cuca de llum abans dels taulons, millora del focus.

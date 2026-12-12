@@ -36,7 +36,7 @@
   card.innerHTML=
     '<div class="sub">Una mina de muntanya entre dos llacs · '+ver+'</div>'
     +'<p>La mina s\'ha quedat sense llum. Baixa amb en Bernat, repara els '
-    +'<b>cables</b> de cada pis i troba <b>el tap</b> del fons.</p>'
+    +'<b>cables</b> de cada pis i <b>investiga què ha pogut passar</b>.</p>'
     +'<button class="bigBtn" id="btnStart">JUGA ▶</button>'
     +'<div class="fold" id="foldAjust"><button type="button">⚙️ AJUSTAMENTS <span class="chev">▾</span></button>'
     +'<div class="foldBody">'
