@@ -55,11 +55,18 @@ var soOn=true;
     clearTimeout(subTimer);
     subTimer=setTimeout(function(){ sub.style.display='none'; },Math.max(2600,text.length*75));
   }
-  function triaVeu(){
+  var MALE=/jordi|pau|oriol|marc|joan|pere|josep|jorge|pablo|diego|carlos|miguel|antonio|javier|fernando|raul|sergio|alvaro|david|daniel|male|hombre/i;
+  var FEMALE=/marta|anna|laia|maria|meritxell|nuria|carmen|lucia|elena|laura|sara|female|mujer|monica|paulina/i;
+  function triaVeu(who){
     if(!window.speechSynthesis)return null;
     var vs=speechSynthesis.getVoices();
-    return vs.filter(function(v){return /^ca/i.test(v.lang);})[0]||
-           vs.filter(function(v){return /^es/i.test(v.lang);})[0]||vs[0]||null;
+    var pool=vs.filter(function(v){return /^ca/i.test(v.lang);});
+    if(!pool.length)pool=vs.filter(function(v){return /^es/i.test(v.lang);});
+    if(!pool.length)pool=vs;
+    var want=who&&who.indexOf('Marta')>=0?FEMALE:MALE; /* veu interior: d'home */
+    var avoid=who&&who.indexOf('Marta')>=0?MALE:FEMALE;
+    return pool.filter(function(v){return want.test(v.name);})[0]||
+           pool.filter(function(v){return !avoid.test(v.name);})[0]||pool[0]||null;
   }
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=triaVeu;
   function parla(who,text){
@@ -67,8 +74,8 @@ var soOn=true;
     if(!veuOn||!soOn||!window.speechSynthesis)return;
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
-    var v=triaVeu(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
-    u.rate=0.96; u.pitch=who.indexOf('Marta')>=0?1.15:0.82; u.volume=0.95;
+    var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
+    var esMarta=who.indexOf('Marta')>=0; u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
     speechSynthesis.speak(u);
   }
   window.bernatParla=parla;

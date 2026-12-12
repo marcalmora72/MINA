@@ -1,3 +1,41 @@
+# Guió de veu de LA MINA — qui parla, on i quan
+
+Només hi ha **dues veus**. Res més.
+
+## 1. La veu interior d'en Bernat (veu d'home, greu)
+
+És el que en Bernat **pensa**. Parla només en aquests moments:
+
+| Quan | Què pensa |
+|---|---|
+| Arriba a un rètol del camí | Llegeix el nom del lloc |
+| Comença la baixada | La missió: reparar els cables de cada pis i trobar el tap |
+| Porta tancada | Quants cables falten per obrir-la |
+| Repara un cable | «Cable reparat» i quants en queden |
+| Vagoneta bloquejada / en marxa | Per què no es mou, o que ja pot baixar |
+| Té set / té gana | «Tinc set…» / «Tinc gana…» |
+| Troba clau, dinamita, mineral o flor | Ho comenta en descobrir-ho |
+| Criatures a prop | Fugen i s'amagen, sense fer-los mal |
+| Pedra contra roca dura | Explica que cal dinamita |
+| Pis 4 i 5 | Galeria negada, transformador, el tap |
+| Final | Surt pel llac i la llum torna |
+
+## 2. La Marta per ràdio (veu de dona)
+
+És a fora, a la superfície. Parla només en moments concrets:
+
+| Quan | Què diu |
+|---|---|
+| Inici | Et guia cap a la boca de la mina |
+| Quan baixen set i gana | Com menjar i beure (ampolles 💧 i llaunes 🥫) |
+| En arribar a cada pis | Et presenta el pis |
+| Perill | Riuada, fauna, subministraments en camí |
+
+Subtítols desactivats per defecte (botó 💬). El botó 🔊 silencia veu i sons de gruta.
+Si una explicació no t'agrada, digues quina fila és i la reescrivim.
+
+---
+
 # Guió de la veu interior i ràdio — La Mina
 
 Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèrics des de la v2.3). L'original

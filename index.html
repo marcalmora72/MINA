@@ -106,7 +106,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v3.3</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v3.4</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada pis i troba <b>el tap</b> del fons.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -7934,11 +7934,18 @@ var soOn=true;
     clearTimeout(subTimer);
     subTimer=setTimeout(function(){ sub.style.display='none'; },Math.max(2600,text.length*75));
   }
-  function triaVeu(){
+  var MALE=/jordi|pau|oriol|marc|joan|pere|josep|jorge|pablo|diego|carlos|miguel|antonio|javier|fernando|raul|sergio|alvaro|david|daniel|male|hombre/i;
+  var FEMALE=/marta|anna|laia|maria|meritxell|nuria|carmen|lucia|elena|laura|sara|female|mujer|monica|paulina/i;
+  function triaVeu(who){
     if(!window.speechSynthesis)return null;
     var vs=speechSynthesis.getVoices();
-    return vs.filter(function(v){return /^ca/i.test(v.lang);})[0]||
-           vs.filter(function(v){return /^es/i.test(v.lang);})[0]||vs[0]||null;
+    var pool=vs.filter(function(v){return /^ca/i.test(v.lang);});
+    if(!pool.length)pool=vs.filter(function(v){return /^es/i.test(v.lang);});
+    if(!pool.length)pool=vs;
+    var want=who&&who.indexOf('Marta')>=0?FEMALE:MALE; /* veu interior: d'home */
+    var avoid=who&&who.indexOf('Marta')>=0?MALE:FEMALE;
+    return pool.filter(function(v){return want.test(v.name);})[0]||
+           pool.filter(function(v){return !avoid.test(v.name);})[0]||pool[0]||null;
   }
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=triaVeu;
   function parla(who,text){
@@ -7946,8 +7953,8 @@ var soOn=true;
     if(!veuOn||!soOn||!window.speechSynthesis)return;
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
-    var v=triaVeu(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
-    u.rate=0.96; u.pitch=who.indexOf('Marta')>=0?1.15:0.82; u.volume=0.95;
+    var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
+    var esMarta=who.indexOf('Marta')>=0; u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
     speechSynthesis.speak(u);
   }
   window.bernatParla=parla;
@@ -8531,6 +8538,16 @@ var joy={x:0,y:0,id:null};
    esquerra/dreta gira suaument en proporció. Teclat igual que abans. */
 var _movePlayerBase=movePlayer;
 movePlayer=function(dt){
+  if(G.aiming){
+    /* Amb la pedra activada, els controls mouen la punta de l'arc en
+       totes direccions i en Bernat no es mou, fins que tires. */
+    var ax=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joy.x;
+    var ay=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0)-joy.y;
+    G.aimTX=Math.max(-0.9,Math.min(0.9,(G.aimTX||0)+ax*dt*1.5));
+    G.aimTY=Math.max(-0.55,Math.min(0.75,(G.aimTY||0)+ay*dt*1.2));
+    legL.rotation.x=0; legR.rotation.x=0;
+    return;
+  }
   var fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
   var rot=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)-joy.x*1.15;
   fwd=Math.max(-1,Math.min(1,fwd));
@@ -8682,8 +8699,29 @@ updateWorld=function(dt){
   _updateWorldSling(dt);
   if(!touch.shoot&&!keys.KeyF)pressLatch=false;
   for(var i=slingStones.length-1;i>=0;i--){
-    var s=slingStones[i]; s.t+=dt;
+    var s=slingStones[i]; var prev=s.m.position.clone(); s.t+=dt;
     s.m.position.set(s.from.x+s.v.x*s.t, s.from.y+s.v.y*s.t-4*s.t*s.t, s.from.z+s.v.z*s.t);
+    /* Impacte a qualsevol punt de l'arc, no només al final: si la pedra
+       passa per la diana, compta com a encert en aquell moment. */
+    if(s.t>0.04){
+      var seg=s.m.position.clone().sub(prev), segLen=seg.length();
+      if(segLen>0.001){
+        raycaster.set(prev,seg.normalize()); raycaster.far=segLen+0.35;
+        var tgts=[];
+        enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        fallRocks.forEach(function(r){ tgts.push(r.m); });
+        var hh=raycaster.intersectObjects(tgts,false);
+        raycaster.far=Infinity;
+        if(hh.length){
+          burst(hh[0].point.x,hh[0].point.y,hh[0].point.z,0xc9b18a,6,2.5,0.35,6);
+          applyStoneHit(hh[0]);
+          scene.remove(s.m); s.m.geometry.dispose(); slingStones.splice(i,1);
+          continue;
+        }
+      }
+    }
     s.m.rotation.x+=dt*11; s.m.rotation.z+=dt*7;
     if(s.t>=s.T){
       burst(s.m.position.x,s.m.position.y,s.m.position.z,0xc9b18a,5,2,0.35,5);

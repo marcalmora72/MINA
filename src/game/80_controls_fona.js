@@ -52,6 +52,16 @@ var joy={x:0,y:0,id:null};
    esquerra/dreta gira suaument en proporció. Teclat igual que abans. */
 var _movePlayerBase=movePlayer;
 movePlayer=function(dt){
+  if(G.aiming){
+    /* Amb la pedra activada, els controls mouen la punta de l'arc en
+       totes direccions i en Bernat no es mou, fins que tires. */
+    var ax=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joy.x;
+    var ay=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0)-joy.y;
+    G.aimTX=Math.max(-0.9,Math.min(0.9,(G.aimTX||0)+ax*dt*1.5));
+    G.aimTY=Math.max(-0.55,Math.min(0.75,(G.aimTY||0)+ay*dt*1.2));
+    legL.rotation.x=0; legR.rotation.x=0;
+    return;
+  }
   var fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
   var rot=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)-joy.x*1.15;
   fwd=Math.max(-1,Math.min(1,fwd));
@@ -203,8 +213,29 @@ updateWorld=function(dt){
   _updateWorldSling(dt);
   if(!touch.shoot&&!keys.KeyF)pressLatch=false;
   for(var i=slingStones.length-1;i>=0;i--){
-    var s=slingStones[i]; s.t+=dt;
+    var s=slingStones[i]; var prev=s.m.position.clone(); s.t+=dt;
     s.m.position.set(s.from.x+s.v.x*s.t, s.from.y+s.v.y*s.t-4*s.t*s.t, s.from.z+s.v.z*s.t);
+    /* Impacte a qualsevol punt de l'arc, no només al final: si la pedra
+       passa per la diana, compta com a encert en aquell moment. */
+    if(s.t>0.04){
+      var seg=s.m.position.clone().sub(prev), segLen=seg.length();
+      if(segLen>0.001){
+        raycaster.set(prev,seg.normalize()); raycaster.far=segLen+0.35;
+        var tgts=[];
+        enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
+        fallRocks.forEach(function(r){ tgts.push(r.m); });
+        var hh=raycaster.intersectObjects(tgts,false);
+        raycaster.far=Infinity;
+        if(hh.length){
+          burst(hh[0].point.x,hh[0].point.y,hh[0].point.z,0xc9b18a,6,2.5,0.35,6);
+          applyStoneHit(hh[0]);
+          scene.remove(s.m); s.m.geometry.dispose(); slingStones.splice(i,1);
+          continue;
+        }
+      }
+    }
     s.m.rotation.x+=dt*11; s.m.rotation.z+=dt*7;
     if(s.t>=s.T){
       burst(s.m.position.x,s.m.position.y,s.m.position.z,0xc9b18a,5,2,0.35,5);
