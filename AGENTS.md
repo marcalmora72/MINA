@@ -19,6 +19,7 @@
 - `src/game/80_controls_fona.js`: joystick circular, càmera de casa al costat del casc, mira suau i fona amb arc i trajectòria (v2.5).
 - `src/game/85_inici_estil.js`: pantalla d'inici curta amb desplegables (brillantor, so, com es juga) i estil Bíblia d'Art (v2.9).
 - `src/game/90_bernat_organic.js`: en Bernat orgànic amb splines (lathe + tubs), sense caixes (v3.2).
+- `src/game/95_telescopi.js`: telescopi del mirador, botó a prop i vista del pic 4 segons (v3.5).
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
@@ -65,3 +66,4 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 25. Controls mòbils: joystick circular analògic (res de 4 botons); primer pla no subjectiu (càmera darrere del casc a un costat de l'espatlla, miner sempre de referència) dins la casa-botiga i aturat davant d'un rètol; en sortir/allunyar-se torna a tercera persona; punt de mira en dues premudes com el golf (primera surt el punt i la trajectòria, segona tires i desapareix), suau en apuntar; la pedra surt com una fona, amb arc semicircular i punts de trajectòria prevista.
 26. Inici sense títol de pisos, text curt, ajustaments i instruccions desplegables; aspecte segons les làmines de la Bíblia d'Art.
 27. La càmera no travessa parets: en primer pla i en tercera persona, si cauria dins una paret s'acosta a en Bernat fins a espai lliure.
+28. Telescopi del mirador: a prop surt el botó 🔭, i durant 4 segons es veu el pic de ben a prop.
