@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v6.1</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v6.2</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -10199,18 +10199,48 @@ updateCamera=function(dt){
   });
   makeSign('Laberint · busca la sortida',0,FY(-128),-128,false,0);
 
-  /* Càmeres per nivell: 2D de costat als nivells 2 i 4 */
-  setInterval(function(){
-    if(!G.started||G.over||typeof camera==='undefined')return;
-    var n=nivellActual||floorAt(G.pz), y=FY(G.pz);
-    if(n===2||n===4){
-      var dist=n===2?17:30;
-      camera.position.set(dist,y+3.2,G.pz+2);
-      camera.lookAt(0,y+1.6,G.pz-2);
-    }
-    if(n===3&&typeof helmetLight!=='undefined'&&helmetLight)
-      helmetLight.intensity=2.6; /* només la llanterna del casc */
-  },33);
+  /* Càmeres per nivell, aplicades just abans de dibuixar cada fotograma:
+     2D de costat als nivells 2 i 4; als 3D la càmera no travessa roques. */
+  if(typeof renderer!=='undefined'&&renderer.render){
+    var renderOriginal=renderer.render.bind(renderer);
+    renderer.render=function(escena,cam){
+      if(G.started&&!G.over&&typeof camera!=='undefined'){
+        var n=nivellActual||floorAt(G.pz), y=FY(G.pz);
+        if(n===2||n===4){
+          var dist=n===2?17:30;
+          camera.position.set(dist,y+3.2,G.pz+2);
+          camera.lookAt(0,y+1.6,G.pz-2);
+        }else if(G.pz<10){
+          /* dins la mina: càmera sempre dins el túnel, mai dins una roca */
+          camera.position.x=Math.max(-3.9,Math.min(3.9,camera.position.x));
+          camera.position.y=Math.max(y+0.7,Math.min(y+4.6,camera.position.y));
+          if(typeof staticBlockers!=='undefined')staticBlockers.forEach(function(b){
+            var cx=camera.position.x, cz=camera.position.z;
+            if(cx>b.x0&&cx<b.x1&&cz<b.z0&&cz>b.z1){
+              camera.position.x=G.px; camera.position.z=G.pz+2.2;
+              camera.position.y=y+2.4;
+            }
+          });
+        }
+        if(n===3&&typeof helmetLight!=='undefined'&&helmetLight)
+          helmetLight.intensity=2.6;
+      }
+      return renderOriginal(escena,cam);
+    };
+  }
+  /* Quadern actualitzat amb els nivells i les mecàniques noves */
+  var btnIni=document.getElementById('btnStart');
+  if(btnIni)btnIni.addEventListener('click',function(){
+    setTimeout(function(){
+      if(typeof addJournal!=='function')return;
+      addJournal('guia','nivells','Els nivells de la mina',
+        'Nivell 1 en tercera persona; nivell 2 en 2D de costat; nivell 3 a les fosques només amb la llanterna del casc; nivell 4 en 2D de lluny, laberint buscant la sortida; nivell 5 en 3D.');
+      addJournal('guia','mec','Què cal saber',
+        'Córrer mantenint CORRE. Ramalls laterals amb mineral i dinamita. Escàner al mòbil. 4 fanals per galeria que s\u2019encenen en reparar. Bateria del focus recarregable als interruptors. Sense esvorancs. Progrés guardat.');
+      addJournal('misteri','pistes','El misteri',
+        'Els cables estan tallats nets. El tap l\u2019han tret i amagat. Qui ho va fer volia la mina buida, no destruïda.');
+    },600);
+  });
 })();
 
 /* ===== 98_sense_esvorancs.js ===== */
