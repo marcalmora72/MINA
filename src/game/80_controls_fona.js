@@ -63,7 +63,7 @@ movePlayer=function(dt){
     return;
   }
   var fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
-  var rot=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)-joy.x*1.15;
+  var rot=(keys.ArrowLeft||keys.KeyA?1:0)-(keys.ArrowRight||keys.KeyD?1:0)-joy.x*1.15; /* A/D giren com les fletxes */
   fwd=Math.max(-1,Math.min(1,fwd));
   G.yaw+=rot*1.9*dt;
   var speed=5.2*Math.abs(fwd);

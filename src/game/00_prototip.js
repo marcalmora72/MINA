@@ -1455,7 +1455,7 @@ function startGame(){
   camPos.set(G.px,G.py+3.1,G.pz+7);
   story('Ràdio · Marta','Hola, sóc la Marta','Hola, Bernat, sóc la Marta. Et guiaré a través de la mina per l\'intercomunicador. Has d\'estar a l\'aparcament d\'accés… m\'ho confirmes?',6);
   story('Ràdio · Marta','El transformador, negat','El transformador s\'ha negat i tota la mina és a les fosques. Quan arribis al centre d\'interpretació, entra-hi: hi trobaràs aliments per emportar-te dins la cova.',6.5);
-  story('En Bernat','La missió','Cinc galeries cap avall. A cada galeria, arreglar els cables; al fons, trobar el tap.',5);
+  story('En Bernat','La missió','Galeria a galeria, cap avall. A cada galeria, arreglar els cables i investigar què ha pogut passar.',5);
   updateHUD();
 }
 function endGame(win){

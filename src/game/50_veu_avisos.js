@@ -72,7 +72,8 @@ var soOn=true;
   function parla(who,text){
     subtitola(who,text);
     if(!veuOn||!soOn||!window.speechSynthesis)return;
-    speechSynthesis.cancel();
+    /* Sense cancel(): les frases fan cua i se senten senceres, una darrere l'altra.
+       Abans cada frase tallava l'anterior i només se sentia l'última. */
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
     var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
     var esMarta=!!(who&&who.indexOf&&who.indexOf('Marta')>=0); u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
@@ -143,7 +144,7 @@ var soOn=true;
     gota(); cruixit();
   }
   var _start=startGame;
-  startGame=function(){ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
+  startGame=function(){ if(window.speechSynthesis)speechSynthesis.cancel(); /* buida la cua d'una partida anterior */ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
 
   /* ---- Explicació de menjar i beure, abans que faci falta ---- */
   var survExplained=false;
@@ -185,7 +186,7 @@ var soOn=true;
       if(b){ b.classList.add('nou'); b.textContent='📓✨ Quadern';
         clearTimeout(quadernTimer);
         quadernTimer=setTimeout(function(){ b.classList.remove('nou'); b.textContent='📓 Quadern (N)'; },3200); }
-      parla('En Bernat','Nova entrada al quadern: '+title+'.');
+      subtitola('En Bernat','Nova entrada al quadern: '+title+'.'); /* només subtítol: no tapa el guió */
     }
   };
 })();
