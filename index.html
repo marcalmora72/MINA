@@ -109,10 +109,11 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v10.1</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v10.2</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
+</div>
 
 <div class="screen" id="endScreen">
   <div class="card">
@@ -6272,7 +6273,7 @@ function startGame(){
   camPos.set(G.px,G.py+3.1,G.pz+7);
   story('Ràdio · Marta','Hola, sóc la Marta','Hola, Bernat, sóc la Marta. Et guiaré a través de la mina per l\'intercomunicador. Has d\'estar a l\'aparcament d\'accés… m\'ho confirmes?',6);
   story('Ràdio · Marta','El transformador, negat','El transformador s\'ha negat i tota la mina és a les fosques. Quan arribis al centre d\'interpretació, entra-hi: hi trobaràs aliments per emportar-te dins la cova.',6.5);
-  story('En Bernat','La missió','Cinc galeries cap avall. A cada galeria, arreglar els cables; al fons, trobar el tap.',5);
+  story('En Bernat','La missió','Galeria a galeria, cap avall. A cada galeria, arreglar els cables i investigar què ha pogut passar.',5);
   updateHUD();
 }
 function endGame(win){
@@ -7540,7 +7541,11 @@ updateWorld=function(dt){
 var _ucT2=updateCamera;
 updateCamera=function(dt){
   _ucT2(dt);
-  renderer.domElement.style.cursor=G.mode==='playing'?'none':'';
+  /* El cursor només s'amaga mentre s'apunta amb la fona (el punt de mira el substitueix);
+     la resta del temps es veu, per poder arrossegar la vista i tocar botons a l'ordinador. */
+  var cur=G.mode==='playing'&&G.aiming?'none':(G.mode==='playing'?'grab':'');
+  if(dragLook.active&&G.mode==='playing'&&!G.aiming)cur='grabbing';
+  if(renderer.domElement.style.cursor!==cur)renderer.domElement.style.cursor=cur;
 };
 var _sgT2=startGame;
 startGame=function(){ _sgT2(); placeCrosshair(); renderTuto(); };
@@ -7985,7 +7990,8 @@ var soOn=true;
   function parla(who,text){
     subtitola(who,text);
     if(!veuOn||!soOn||!window.speechSynthesis)return;
-    speechSynthesis.cancel();
+    /* Sense cancel(): les frases fan cua i se senten senceres, una darrere l'altra.
+       Abans cada frase tallava l'anterior i només se sentia l'última. */
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
     var v=triaVeu(who); if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ca-ES';
     var esMarta=!!(who&&who.indexOf&&who.indexOf('Marta')>=0); u.rate=esMarta?0.98:0.92; u.pitch=esMarta?1.12:0.68; /* Bernat: veu d'home, greu */ u.volume=0.95;
@@ -8056,7 +8062,7 @@ var soOn=true;
     gota(); cruixit();
   }
   var _start=startGame;
-  startGame=function(){ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
+  startGame=function(){ if(window.speechSynthesis)speechSynthesis.cancel(); /* buida la cua d'una partida anterior */ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
 
   /* ---- Explicació de menjar i beure, abans que faci falta ---- */
   var survExplained=false;
@@ -8098,7 +8104,7 @@ var soOn=true;
       if(b){ b.classList.add('nou'); b.textContent='📓✨ Quadern';
         clearTimeout(quadernTimer);
         quadernTimer=setTimeout(function(){ b.classList.remove('nou'); b.textContent='📓 Quadern (N)'; },3200); }
-      parla('En Bernat','Nova entrada al quadern: '+title+'.');
+      subtitola('En Bernat','Nova entrada al quadern: '+title+'.'); /* només subtítol: no tapa el guió */
     }
   };
 })();
@@ -8583,7 +8589,7 @@ movePlayer=function(dt){
     return;
   }
   var fwd=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
-  var rot=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)-joy.x*1.15;
+  var rot=(keys.ArrowLeft||keys.KeyA?1:0)-(keys.ArrowRight||keys.KeyD?1:0)-joy.x*1.15; /* A/D giren com les fletxes */
   fwd=Math.max(-1,Math.min(1,fwd));
   G.yaw+=rot*1.9*dt;
   var speed=5.2*Math.abs(fwd);

@@ -1,14 +1,15 @@
 // Prova automàtica del recorregut sencer: entrada → 5 pisos → tap → llac → barca.
 // Comprova també les 5 millores. Ús: node tools/recorregut.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const ROOT = require('path').resolve(__dirname, '..');
 const results = []; const ok = (name, cond, info) => { results.push({ name, pass: !!cond, info }); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file:///home/claude/mina/dist/mina.html?proves');
+  await p.goto('file://' + ROOT + '/dist/mina.html?proves');
   await p.waitForTimeout(2000);
   await p.click('#btnStart'); await p.waitForTimeout(500);
   const E = (fn, arg) => p.evaluate(fn, arg);
@@ -19,7 +20,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   console.log('FPS headless aprox.:', fps);
 
   // 1. Entrada: caminar des de l'aparcament fins a la boca sense bloquejos
-  await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 90000); await p.keyboard.up('KeyW');
+  await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 300000); // headless va a ~5 FPS: el camí sencer pot trigar uns 3 minuts await p.keyboard.up('KeyW');
   let s = await E(() => ({ pz: __mina.G.pz, h: __mina.G.health }));
   ok('Entrada fluida: de l\'aparcament (z=108) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
 
@@ -35,17 +36,11 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   s = await E(() => document.getElementById('toast').innerText);
   ok('La porta tancada explica que cal reparar els cables (avís en topar-hi)', /Porta tancada/.test(s) && /cable/.test(s), s);
 
-  // Mira mòbil: el punt de mira segueix el ratolí i les 3 dianes (terra, mig, sostre) s'encerten
-  await E(() => { __mina.setPos(-1.5, -2); __mina.G.yaw = 0; }); await wait(2000);
-  for (let i = 0; i < 3; i++) {
-    const [x, y] = await E(i => { const v = __mina.ext.practiceTargets[i].g.position.clone().project(__mina.ext.camera); return [v.x, v.y]; }, i);
-    await p.mouse.move((x + 1) / 2 * 1280, (1 - y) / 2 * 720); await wait(300); await p.mouse.down(); await p.mouse.up();
-    await until(i => __mina.ext.practiceTargets[i].hit, 3000, i);
-  }
-  s = await E(() => ({ hits: __mina.ext.practiceTargets.map(t => t.hit), top: document.getElementById('crosshair').style.top }));
-  ok('Mira amunt i avall: encerta les dianes de terra, mig i sostre', s.hits.every(Boolean), s);
-  s = await E(() => document.getElementById('tuto').innerText);
-  ok('Tutorial del pis 1 visible amb les tecles', /Com es juga/i.test(s) && /Encerta les 3 dianes/.test(s), s.slice(0, 80));
+  // Sense dianes (v3.8) i sense «Com es juga» al HUD (v4.6)
+  s = await E(() => __mina.ext.practiceTargets.map(t => !!t.g.parent));
+  ok('Sense dianes a l\'escena', s.every(x => !x), s);
+  s = await E(() => getComputedStyle(document.getElementById('tuto')).display);
+  ok('El «Com es juga» ja no surt al HUD', s === 'none', s);
   await E(() => { __mina.setPos(0, -35); __mina.G.yaw = 0; }); await wait(600);
 
   // 3. Cuques de llum llançables
@@ -119,7 +114,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   await wait(400);
   await p.keyboard.press('KeyN'); await wait(300);
   s = await E(() => ({ mode: __mina.G.mode, vis: document.getElementById('journal').style.display, n: __mina.G.journal.length, txt: document.getElementById('journal').innerText.slice(0, 400) }));
-  await p.screenshot({ path: '/home/claude/mina/shot_quadern.png' });
+  await p.screenshot({ path: ROOT + '/shot_quadern.png' });
   ok('Quadern: s\'obre, pausa el joc i té entrades', s.mode === 'quadern' && s.vis === 'flex' && s.n >= 6, { mode: s.mode, n: s.n });
   await p.keyboard.press('KeyN'); await wait(200);
   s = await E(() => __mina.G.mode); ok('Quadern: es tanca i torna al joc', s === 'playing', s);
@@ -135,18 +130,18 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   await E(() => { __mina.setPos(3.4, -201); const it = __mina.currentInteract(); __mina.doInteract(it); });
   await wait(1500);
   s = await E(() => ({ fin: __mina.G.finaleStage, px: __mina.G.px }));
-  await p.screenshot({ path: '/home/claude/mina/shot_llac.png' });
+  await p.screenshot({ path: ROOT + '/shot_llac.png' });
   ok('Sortida subaquàtica al llac', s.fin === 2 && s.px > 100, s);
   await E(() => { __mina.setPos(124, -186.5); const it = __mina.currentInteract(); __mina.doInteract(it); });
   await wait(500);
   s = await E(() => ({ mode: __mina.G.mode, title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent.includes('dic de contenció') }));
-  await p.screenshot({ path: '/home/claude/mina/shot_final.png' });
+  await p.screenshot({ path: ROOT + '/shot_final.png' });
   ok('Rescat en barca, victòria i epíleg del dic', s.mode === 'won' && s.text, s);
 
   // Reinici
   await p.click('#btnAgain'); await wait(500);
   s = await E(() => ({ mode: __mina.G.mode, pz: __mina.G.pz, upg: __mina.G.upg.lamp, j: __mina.G.journal.length, llum: __mina.G.llum }));
-  ok('Torna a baixar: tot reiniciat', s.mode === 'playing' && s.pz === 60 && !s.upg && s.j === 0, s);
+  ok('Torna a baixar: tot reiniciat', s.mode === 'playing' && s.pz === 108 && !s.upg && s.j === 0, s);
 
   ok('Cap error a la consola', errs.length === 0, errs);
   results.forEach(r => console.log((r.pass ? 'OK   ' : 'FALLA') + ' · ' + r.name + (r.pass ? '' : ' · ' + JSON.stringify(r.info))));

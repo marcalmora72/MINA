@@ -19,8 +19,8 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 ## Controls
 | Acció | Teclat | Pantalla tàctil |
 |---|---|---|
-| Moure's | W/S endavant i enrere, A/D de costat | Fletxes ▲▼ |
-| Girar la vista | Fletxes ◀ ▶ o arrossegar | ◀ ▶ o arrossegar |
+| Moure's | W/S o fletxes ▲▼ endavant i enrere | Joystick amunt/avall |
+| Girar | A/D o fletxes ◀ ▶ | Joystick esquerra/dreta |
 | Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
 | Ajuda de tecles | H | ❔ Tecles |
 | Llançar una pedra petita (barricades, roques, cristalls; atordeix criatures) | Clic o F | 🪨 PEDRA |

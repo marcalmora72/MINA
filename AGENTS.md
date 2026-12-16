@@ -21,15 +21,26 @@
 - `src/game/90_bernat_organic.js`: en Bernat orgànic amb splines (lathe + tubs), sense caixes (v3.2).
 - `src/game/95_telescopi.js`: telescopi del mirador, botó a prop i vista del pic 4 segons (v3.5).
 - `src/game/96_redisseny.js`: redisseny v3.8 (fora dianes, indicadors de quadre, esvorancs amb punt de control, prestatges de menjar/beure, vagoneta buida, arc des del pis 2, mapa lateral 2D).
+- `src/game/50_veu_avisos.js` i `60_mapa_gran.js`: veu interior amb subtítols, avisos que parpellegen i mapa gran amb marques (v1.8).
+- `src/game/70_biblia_art.js`: Bíblia d'Art aplicada (paleta, portada, teulada vermella, marcs de fusta, bioluminescència) (v1.9).
+- `src/game/97_hud_mobil.js`: configuració ⚙️, vida neta i GPS-mòbil amb el quadern a dins (v4.4).
+- Mòduls `98_*` (canvis des de la v4.5; s'apliquen per ordre alfabètic i molts corregeixen els anteriors):
+  - `98_guio_marta.js` (v4.5) guió de la Marta per zones · `98_musica_mobil.js` (v4.9) playlist de música.
+  - `98_final.js` (v5.4) final nedant al llac i curses · `98_exploracio.js` (v5.5) córrer i galeries laterals · `98_circuit.js` (v5.6) circuit en S i fanals · `98_spline.js` (v5.7) parets i arcs orgànics · `98_estudi.js` (v5.8) repàs d'estudi · `98_tanda2_estudi.js` (v5.9) botó contextual i mecànica per galeria.
+  - `98_sense_esvorancs.js` (v6.0) fora esvorancs i anti-encallada · `98_nivells.js` (v6.1) nivells separats amb càmeres diferents · `98_millores6.js` (v6.6) les sis millores de mòbil.
+  - `98_colisio.js` (v7.1) col·lisió i quadres · `98_mapa_planta.js` (v7.8/v8.3) mapa en planta.
+  - `98_estetica2.js` (v8.4) vinyeta i pols · `98_ambient.js` (v8.5) ambient de gruta · `98_estudi2.js` (v8.6) propostes de l'estudi · `98_vies_ascensor.js` (v8.9) vies netes i ascensor.
+  - `98_laberint.js` (v9.2) laberint i brúixola · `98_pro.js` (v9.3) primera galeria · `98_zlowpoly.js` (v10.0–10.1) estil low-poly, roques octaedres i col·lisions. Ha d'anar l'últim dels `98_*`.
+  - Les corbes de nivell (`98_zcorbes.js`, v9.5–9.7) es van treure a la v10.0 i el fitxer s'ha esborrat a la v10.2.
 - `src/game/99_ganxo_proves.js`: exposa l'estat a `window.__mina` només amb `?proves` a l'URL.
 - `tools/build.js`: compila. `tools/smoke.js`, `tools/recorregut.js`, `tools/captures.js`: proves.
 - Els mòduls de `src/game/` s'ajunten per ordre alfabètic dins una sola funció; comparteixen variables.
 
 ## Com executar-lo
-`node tools/build.js` i obrir `dist/mina.html`.
+`node tools/build.js` i obrir `dist/mina.html`. Abans de pujar, comprova que `dist/mina.html` i `index.html` són idèntics (`cmp dist/mina.html index.html`) un cop copiat: el codi de `src/` ha de generar exactament el joc publicat.
 
 ## Com provar-lo
-- `node tools/recorregut.js`: recorregut sencer automàtic (29 comprovacions), headless amb Chrome i Playwright.
+- `node tools/recorregut.js`: recorregut sencer automàtic, headless amb Chromium i Playwright (cal `playwright` instal·lat; es pot indicar el navegador amb `CHROME=/camí/al/chrome`).
 - `node tools/captures.js`: captures d'escriptori i mòbil per revisar l'aspecte.
 - Headless va a uns 9-10 FPS (render per programari): les proves esperen condicions, no temps fixos.
 
