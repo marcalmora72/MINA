@@ -7541,7 +7541,11 @@ updateWorld=function(dt){
 var _ucT2=updateCamera;
 updateCamera=function(dt){
   _ucT2(dt);
-  renderer.domElement.style.cursor=G.mode==='playing'?'none':'';
+  /* El cursor només s'amaga mentre s'apunta amb la fona (el punt de mira el substitueix);
+     la resta del temps es veu, per poder arrossegar la vista i tocar botons a l'ordinador. */
+  var cur=G.mode==='playing'&&G.aiming?'none':(G.mode==='playing'?'grab':'');
+  if(dragLook.active&&G.mode==='playing'&&!G.aiming)cur='grabbing';
+  if(renderer.domElement.style.cursor!==cur)renderer.domElement.style.cursor=cur;
 };
 var _sgT2=startGame;
 startGame=function(){ _sgT2(); placeCrosshair(); renderTuto(); };
