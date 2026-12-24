@@ -109,13 +109,14 @@ var ombra=(function(){ var c=document.createElement('canvas'); c.width=c.height=
 /* ---------- Visibilitat per fondària: el que és lluny no es dibuixa ---------- */
 var arrelsVis=[];
 (function(){
-  function afegeix(o){ if(o.isLight||o===player||muntanyes.indexOf(o)>=0||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
+  function afegeix(o){ if(o.isLight||o===player||llunyans.indexOf(o)>=0||muntanyes.indexOf(o)>=0||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
   scene.children.forEach(function(o){ if(o!==dyn)afegeix(o); });
   scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;}))o.frustumCulled=false; });
 })();
 var visT=0;
 function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
+  llunyans.forEach(function(m){ m.visible=lluny; });
   muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
   trossos.forEach(function(t){ t.m.visible=!lluny&&Math.abs(t.z-z)<(z>0?85:58); });
   dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&Math.abs(o.position.z-z)<46); });
@@ -137,7 +138,7 @@ function preparaRender(dt){
   var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw), b=corba(G.pz,G.px), hy=G.py+1.85;
   headLamp.position.set(G.px+b+fx*0.75,hy,G.pz+fz*0.75);
   var tx=G.px+fx*9, tz=G.pz+fz*9; headLamp.target.position.set(tx+corba(tz,tx),hy-1.5+G.aimY*3,tz); headLamp.target.updateMatrixWorld();
-  headLamp.intensity=TUNING_LLUM.casc.i*(G.upg&&G.upg.lamp?1.5:1)*(G.pz>8?0.15:1); headLamp.distance=TUNING_LLUM.casc.d*(G.upg&&G.upg.lamp?1.4:1); headLamp.angle=0.62; headLamp.penumbra=0.75; headLamp.decay=1.25;
+  headLamp.intensity=TUNING_LLUM.casc.i*(G.upg&&G.upg.lamp?1.5:1)*(G.pz>8||G.px>CORBA_XMAX?0:1); headLamp.distance=TUNING_LLUM.casc.d*(G.upg&&G.upg.lamp?1.4:1); headLamp.angle=0.62; headLamp.penumbra=0.75; headLamp.decay=1.25;
   ombra.position.set(G.px,(typeof groundY==='function'?groundY(G.px,G.pz):0)+0.06,G.pz); ombra.scale.setScalar(Math.max(0.4,1-(G.py-ombra.position.y)*0.25)); ombra.visible=player.visible&&!(G.anim);
 }
 ambientNivell(0,true); visibilitat();

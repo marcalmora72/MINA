@@ -36,7 +36,7 @@ function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
 var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
-var TROS=12, forn={}, trossos=[], fornFora=false, muntanyes=[];
+var TROS=12, forn={}, trossos=[], fornFora=false, muntanyes=[], llunyans=[];
 function calaix(z,x,brilla){
   var k=(fornFora?'F':x>CORBA_XMAX?'L':Math.floor(z/TROS))+(brilla?'b':'r');
   return forn[k]||(forn[k]={p:[],c:[],fora:fornFora,z:fornFora||x>CORBA_XMAX?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
@@ -71,7 +71,7 @@ function fornMalles(){
     if(!q.brilla)g.computeVertexNormals();
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
     m.frustumCulled=q.z===null; m.matrixAutoUpdate=false; scene.add(m);
-    if(q.fora)muntanyes.push(m);
+    if(q.fora)muntanyes.push(m); else if(q.z===null)llunyans.push(m);
     if(q.z!==null)trossos.push({m:m,z:q.z});
   });
   forn={};
@@ -144,8 +144,9 @@ var _cB2=new THREE.Color();
 })();
 
 /* ---------- Cambres laterals: mateixa volta, girada cap al costat ---------- */
-function cambra(s,xa,xb,z0,z1,H,z){
-  var N=12, W=(z0-z1)/2, cz=(z0+z1)/2, y0=FY(z===undefined?cz:z), n=Math.max(2,Math.round((xb-xa)/1.5)), prev=null, llarg=(xb-xa)/n;
+/* des: anell final del tram anterior (s'hi cus); obert: no tanquis el fons, que continua */
+function cambra(s,xa,xb,z0,z1,H,z,des,obert){
+  var N=12, W=(z0-z1)/2, cz=(z0+z1)/2, y0=FY(z===undefined?cz:z), n=Math.max(2,Math.round((xb-xa)/1.5)), prev=des||null, llarg=(xb-xa)/n;
   function pt(p,x){ return [s*x+(p[2]-cz)*0.6*s,p[1],cz+p[0]]; }
   for(var j=0;j<=n;j++){
     var x=xa+j*llarg, e=j===0?0.86:1, fila=[];
@@ -158,16 +159,18 @@ function cambra(s,xa,xb,z0,z1,H,z){
     prev=fila;
   }
   var cap=[s*(xb+0.5),y0+H*0.42,cz];
-  for(i=0;i<N;i++){ var q=voltaColor(prev[i],y0,H,cz,i,99).clone().multiplyScalar(0.8); if(s>0)tri(prev[i],cap,prev[i+1],q); else tri(prev[i],prev[i+1],cap,q); }
+  if(!obert)for(i=0;i<N;i++){ var q=voltaColor(prev[i],y0,H,cz,i,99).clone().multiplyScalar(0.8); if(s>0)tri(prev[i],cap,prev[i+1],q); else tri(prev[i],prev[i+1],cap,q); }
+  if(!obert)tri(prev[0],cap,prev[N],colorNivell('roca',cz,_col).multiplyScalar(0.5));
   for(j=0;j<n+1;j++)for(i=0;i<4;i++){
     var xx=xa-0.4+j*llarg, zz=z0-(i)*(z0-z1)/4, dz=(z0-z1)/4;
     colorNivell('terra',cz,_col).multiplyScalar(0.62+soroll(i,j,xa)*0.4);
     var A=[s*xx,y0-0.01,zz],B=[s*(xx+llarg),y0-0.01,zz],C=[s*xx,y0-0.01,zz-dz],D=[s*(xx+llarg),y0-0.01,zz-dz];
     if(s>0){ tri(A,B,C,_col); tri(B,D,C,_col); } else { tri(A,C,B,_col); tri(B,C,D,_col); }
   }
+  return prev;
 }
-cambra(1,4.4,6.6,-101,-105,3.6,-103); cambra(1,6.4,14.4,-97.2,-108.8,5.4,-103);
-cambra(-1,4.4,6.6,-109,-113,3.6,-111); cambra(-1,6.4,14.4,-105.2,-116.8,6.2,-111);
+cambra(1,6.4,14.4,-97.2,-108.8,5.4,-103,cambra(1,4.4,6.6,-101,-105,3.6,-103,null,true));
+cambra(-1,6.4,14.4,-105.2,-116.8,6.2,-111,cambra(-1,4.4,6.6,-109,-113,3.6,-111,null,true));
 cambra(1,4.4,11.4,-150,-156,4.2,-153); cambra(-1,4.4,11.4,-150,-156,4.2,-153);
 /* Ramalls: galeries laterals curtes i opcionals, amb premi al fons */
 var RAMALLS=[{z:-20,s:1},{z:-64,s:-1},{z:-144,s:-1},{z:-184,s:1}];
@@ -275,7 +278,7 @@ var marcs=[];
   function bota(x,z){ var y=FY(z); posa(GEO.cil,fusta,x,y+0.45,z,{sx:0.34,sy:0.9,sz:0.34,varia:0.35}); [0.2,0.7].forEach(function(h){posa(GEO.cil,ferro,x,y+h,z,{sx:0.36,sy:0.07,sz:0.36});}); }
   function caixot(x,z,s,ry){ var y=FY(z); caixaF(s,s,s,fusta,x,y+s/2,z,{ry:ry,varia:0.4}); caixaF(s*1.05,s*0.12,s*1.05,fosca,x,y+s*0.93,z,{ry:ry}); caixaF(s*1.05,s*0.12,s*1.05,fosca,x,y+s*0.07,z,{ry:ry}); }
   function pic(x,y,z,rz){ posa(GEO.cil,fusta,x,y,z,{sx:0.035,sy:1.1,sz:0.035,rz:rz}); caixaF(0.62,0.07,0.07,ferro,x-Math.sin(rz)*0.5,y+Math.cos(rz)*0.5,z,{rz:rz}); }
-  function canonada(x,y0h,z0,z1,r,col){ for(var z=z0;z>z1;z-=1.5){ posa(GEO.cil,col,x,FY(z-0.75)+y0h,z-0.75,{sx:r,sy:1.54,sz:r,rx:Math.PI/2+Math.atan2(FY(z-1.5)-FY(z),1.5),varia:0.2}); if(Math.round(z)%6===0)posa(GEO.cil,ferro,x,FY(z)+y0h,z,{sx:r*1.35,sy:0.16,sz:r*1.35,rx:Math.PI/2}); } }
+  function canonada(x,y0h,z0,z1,r,col){ for(var z=z0;z>z1;z-=1.5){ if(obertura(x,1,z)||obertura(x,1,z-1.5))continue; posa(GEO.cil,col,x,FY(z-0.75)+y0h,z-0.75,{sx:r,sy:1.54,sz:r,rx:Math.PI/2+Math.atan2(FY(z-1.5)-FY(z),1.5),varia:0.2}); if(Math.round(z)%6===0)posa(GEO.cil,ferro,x,FY(z)+y0h,z,{sx:r*1.35,sy:0.16,sz:r*1.35,rx:Math.PI/2}); } }
   /* 1 · la boca: magatzem i vestidor */
   bota(4.2,-7);bota(3.75,-7.9);caixot(-4.0,-17.2,0.8,0.2);caixot(-3.9,-18.4,0.6,0.6);pic(4.75,FY(-10)+0.7,-10,0.25);pic(4.75,FY(-10)+0.7,-10.5,0.3);
   for(var c=0;c<4;c++){ caixaF(0.12,0.12,0.3,fosca,-4.75,2.1,-20-c*0.8); caixaF(0.12,0.75,0.5,[0x2c4470,0x8a6a3c,0x3f5a44,0x5a3a3a][c],-4.6,1.65,-20-c*0.8,{varia:0.25}); }
@@ -341,4 +344,14 @@ var marcs=[];
   for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
   /* Paret de la zona de la boca del túnel d'entrada */
   for(i=0;i<16;i++){ var b=Math.PI*i/15; [45.2,24.8].forEach(function(q){ posa(GEO.roc,0x848e94,Math.cos(b)*4.6,Math.sin(b)*5.4+0.4,q,{s:1.5+soroll(i,q)*0.6,ry:i,rx:i,varia:0.3}); }); }
+})();
+
+/* ---------- La riba del llac final ---------- */
+(function riba(){
+  var cx=120, cz=-184;
+  for(var i=0;i<15;i++){ var a=i/15*Math.PI*2+0.2, r=60+soroll(i,1)*6, h=15+soroll(i,2)*20;
+    posa(new THREE.ConeGeometry(h*0.8,h,7,3),i%3?0x5c7a86:0x6d8791,cx+Math.cos(a)*r,h/2-3,cz+Math.sin(a)*r,{ry:i,varia:0.3}); if(h>24)posa(new THREE.ConeGeometry(h*0.25,h*0.3,7,1),0xf1f6fa,cx+Math.cos(a)*r,h*0.86-2.7,cz+Math.sin(a)*r,{ry:i,varia:0.1}); }
+  for(i=0;i<74;i++){ a=soroll(i,5)*Math.PI*2; r=32+soroll(i,6)*13; var x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r, s=0.8+soroll(i,7)*0.9; if(x<109&&Math.abs(z-cz)<15)continue;
+    if(i%5===0){ posa(GEO.roc,0x8b9496,x,0.3,z,{s:s*1.5,ry:i,varia:0.3}); continue; }
+    posa(GEO.cil,0x5a3f28,x,0.6*s,z,{sx:0.17*s,sy:1.3*s,sz:0.17*s}); for(var k=0;k<3;k++)posa(GEO.con,k?0x3f7a48:0x2f6340,x,(1.7+k*1.05)*s,z,{sx:(1.5-k*0.38)*s,sy:1.7*s,sz:(1.5-k*0.38)*s,ry:i+k,varia:0.25}); }
 })();

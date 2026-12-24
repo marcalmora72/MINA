@@ -8,7 +8,7 @@ var canari={g:new THREE.Group(),lliure:false,p:new THREE.Vector3(-3.9,1.3,-2.6),
   var cos=m(new THREE.IcosahedronGeometry(0.13,1),groc,0,0,0); cos.scale.set(0.85,0.85,1.25); m(new THREE.IcosahedronGeometry(0.09,1),groc,0,0.11,-0.12); var b=m(new THREE.ConeGeometry(0.03,0.09,4),bec,0,0.1,-0.23); b.rotation.x=-Math.PI/2;
   [-0.06,0.06].forEach(function(x){ m(new THREE.SphereGeometry(0.017,5,4),ull,x,0.14,-0.18); }); var cua=m(new THREE.BoxGeometry(0.08,0.02,0.22),fosc,0,0.02,0.22); cua.rotation.x=0.3;
   canari.ales=[-1,1].map(function(s){ var p=new THREE.Group(); p.position.set(s*0.08,0.04,0); var a=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.02,0.15),fosc); a.position.x=s*0.11; p.add(a); g.add(p); p.s=s; return p; });
-  g.userData.mobil=true; g.userData.sempre=true; g.scale.setScalar(1.35); g.position.copy(canari.p); scene.add(g);
+  g.userData.mobil=true; g.userData.sempre=true; g.scale.setScalar(0.95); g.position.copy(canari.p); scene.add(g);
 })();
 function alliberaCanari(){ canari.lliure=true; canari.piu=0.4; }
 function guardaCanari(){ canari.lliure=false; canari.p.set(-3.9,1.3,-2.6); }

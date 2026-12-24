@@ -31,5 +31,5 @@
   endGame=(function(_e){return function(w){ if(w)oblida(); _e(w); };})(endGame);
   var d0=llegeix(), nova=document.getElementById('btnStart');
   if(d0&&nova){ var b=document.createElement('button'); b.className='bigBtn'; b.id='btnContinua'; b.textContent='CONTINUA ▶'; nova.parentNode.insertBefore(b,nova); nova.textContent='Comença de nou'; nova.style.cssText+=';font-size:16px;opacity:.85;margin-top:10px;transform:scale(.86)';
-    b.addEventListener('click',function(){ startGame(); storyQ.length=0; carrega(d0); story('Ràdio · Marta','Et torno a sentir','Ja et torno a sentir, Bernat. Som-hi.',3.5); }); }
+    b.addEventListener('click',function(){ window.__senseTutorial=true; startGame(); window.__senseTutorial=false; storyQ.length=0; carrega(d0); story('Ràdio · Marta','Et torno a sentir','Ja et torno a sentir, Bernat. Som-hi.',3.5); }); }
 })();

@@ -142,7 +142,7 @@ gateBlock=function(fz,tz,tx){
   if(blocked&&G.mode==='playing'&&G.gateToastT<=0){
     G.gateToastT=3.5;
     var fi=floorAt(G.pz), left=floorCables(fi.n).filter(function(c){return !c.done;}).length;
-    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten al galeria '+fi.n+
+    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten a la galeria '+fi.n+
       ' (quadres amb bombeta vermella, mantén <b>E</b> o REPARA).'+nearestCableHint(fi.n),4.5,1);
     if(G.gateStoryT<=0){ G.gateStoryT=25;
       story('En Bernat','Aquesta porta no es mou','Porta elèctrica sense corrent. Cal posar en verd tots els quadres de la galeria per obrir-la.',5); }

@@ -126,3 +126,16 @@
   var journal=document.getElementById('journal');
   if(journal)jObs.observe(journal,{childList:true});
 })();
+
+/* HUD v11: res no tapa res, i cada botó surt quan fa falta */
+(function hudNet(){
+  var s=document.createElement('style');
+  s.textContent='#objective{bottom:calc(236px + env(safe-area-inset-bottom,0px))!important;max-width:52vw!important}#toast{bottom:calc(292px + env(safe-area-inset-bottom,0px))!important;max-width:60vw!important}'+
+  '#hudPill #levelName{white-space:nowrap}#bigMapHead{flex-wrap:wrap;font-size:14px!important}#bigMapHead>span:first-child{flex:1 0 100%}#bigMapHead .sp{display:none}#bigMapHead button{white-space:nowrap;padding:4px 10px!important;font-size:13px!important}'+
+  'body.escena #hudTop,body.escena #hudPill,body.escena #btnCorre,body.escena #btnConfig,body.escena #gpsBox,body.escena #toast,.actBtn.amagat{display:none!important}@media (max-height:520px){#objective{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}#toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}#btnCorre{bottom:calc(158px + env(safe-area-inset-bottom,0px))!important}}'+
+  '#introScreen{align-items:flex-end;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}#introScreen .card{max-height:72vh;overflow:auto}';
+  document.head.appendChild(s);
+  function b(id,v){ var e=document.getElementById(id); if(e)e.classList.toggle('amagat',!v); }
+  setInterval(function(){ if(G.mode!=='playing')return; var llac=G.px>60, n=G.pz>6?0:floorAt(G.pz).n;
+    b('btnLlum',!llac&&n>0); b('btnSonic',!llac&&n>1); b('btnShoot',!llac&&n>1); b('btnDyn',!llac&&n>0); b('btnJump',!llac); },250);
+})();

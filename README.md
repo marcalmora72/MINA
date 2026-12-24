@@ -1,7 +1,7 @@
 # La Mina
 
 
-Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa galeries reparant cables per tornar la llum, investiga què ha pogut passar i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
+Joc d'acció, punteria i exploració en 3D i tercera persona, a una antiga mina de muntanya entre dos llacs. En Bernat baixa galeries reparant cables per tornar la llum, descobreix qui els ha tallat i surt pel llac. **No es dispara mai contra persones**, i les criatures fugen i s'amagen.
 
 ## Requisits
 Un navegador modern amb WebGL (Chrome, Edge, Firefox o Safari). Funciona a l'ordinador i al mòbil.
@@ -23,11 +23,15 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 | Girar | A/D o fletxes ◀ ▶ | Joystick esquerra/dreta |
 | Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
 | Ajuda de tecles | H | ❔ Tecles |
-| Llançar una pedra petita (barricades, roques, cristalls; atordeix criatures) | Clic o F | 🪨 PEDRA |
+| Fona (barricades, roques, cristalls; atordeix criatures) | Clic o F | 🪨 FONA (dues premudes) |
 | Tret sònic (espanta criatures, detona cristalls) | C | SÒNIC |
 | Llançar cuques de llum | Q | LLUM |
 | Saltar | Espai | SALT |
-| Reparar / interactuar (mantenir) | E | REPARA |
+| Reparar / interactuar | E | REPARA |
+| Quadres | Fletxes, Retorn i Esc, o clic | Tocar |
+| Vagoneta | Espai salta, fletxa avall ajup | SALTA / AJUP-TE |
 | Dinamita | X | DINAMITA |
 | Bussejar / pujar | B | BUSSEJA |
 | Quadern de descobertes | N | 📓 Quadern |
+
+La partida es guarda sola al navegador; a la portada surt CONTINUA.

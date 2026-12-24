@@ -132,7 +132,7 @@ var soOn=true;
       var b=document.getElementById('btnQuadern');
       if(b){ b.classList.add('nou'); b.textContent='📓✨ Quadern';
         clearTimeout(quadernTimer);
-        quadernTimer=setTimeout(function(){ b.classList.remove('nou'); b.textContent='📓 Quadern (N)'; },3200); }
+        quadernTimer=setTimeout(function(){ b.classList.remove('nou'); b.textContent='📓 Quadern'; },3200); }
       subtitola('En Bernat','Nova entrada al quadern: '+title+'.'); /* només subtítol: no tapa el guió */
     }
   };

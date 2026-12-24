@@ -60,7 +60,7 @@ var via=null, VIATGES=[
   iniciaPasseig=function(V){
     fadeEl.style.opacity='1'; G.mode='via-espera'; for(var k in keys)keys[k]=false;
     setTimeout(function(){
-      via={V:V,x:V.x0,y:0,vy:0,vel:7,aj:0,cop:0,n:0,t:0,cau:0,tx:G.px,tz:G.pz}; aj=false; G.mode='via'; V.gemmes.forEach(function(g){g.fet=false;}); V.ob.forEach(function(o){o.fet=false;}); V.im.visible=true;
+      document.getElementById('toast').style.display='none'; via={V:V,x:V.x0,y:0,vy:0,vel:7,aj:0,cop:0,n:0,t:0,cau:0,tx:G.px,tz:G.pz}; aj=false; G.mode='via'; V.gemmes.forEach(function(g){g.fet=false;}); V.ob.forEach(function(o){o.fet=false;}); V.im.visible=true;
       document.getElementById('hud').style.display='none'; document.getElementById('controls').style.display='none'; hv.style.display='block'; V.g.visible=true; fadeEl.style.opacity='0';
       storyQ.length=0; storyTimer=0.01;
     },650);
@@ -100,7 +100,7 @@ var via=null, VIATGES=[
     var N=NIVELLS[V.niv]; scene.fog.color.setHex(N.boira).multiplyScalar(1.4); scene.fog.density=0.022; scene.background.copy(scene.fog.color); llumAmb.color.setHex(N.cel); llumAmb.intensity=0.75*NIVELL_LLUM; llumHemi.intensity=1.25*NIVELL_LLUM;
     headLamp.position.set(v.x+0.5,v.y+2.2,Z+0.6); headLamp.target.position.set(v.x+12,1,Z-1); headLamp.target.updateMatrixWorld(); headLamp.intensity=120; headLamp.angle=0.7;
     llumsReals.forEach(function(r,i){ r.qui=null; r.l.intensity=i<2?28:0; r.l.distance=16; r.l.color.setHex(i?N.accent:0xffc27a); r.l.position.set(v.x+(i?8:-1),i?2.5:3.4,Z+(i?-0.5:2.6)); });
-    ombra.visible=false; muntanyes.forEach(function(m){m.visible=false;}); renderer.render(scene,camera); canari.g.visible=true;
+    ombra.visible=false; llunyans.forEach(function(m){m.visible=true;}); trossos.forEach(function(t){t.m.visible=false;}); muntanyes.forEach(function(m){m.visible=false;}); renderer.render(scene,camera); canari.g.visible=true;
   };
   function burstVia(x,y,z,c,n){ burst(x,y,z,c,n,2.6,0.5,5); }
   var _ciV=currentInteract;

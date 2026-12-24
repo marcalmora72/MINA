@@ -92,7 +92,7 @@ updateWorld=function(dt){
   RASTRES[6].fet||G.finaleStage>0||(Math.hypot(G.px-RASTRES[6].x,G.pz-RASTRES[6].z)<5&&troba(RASTRES[6]));   /* la paret no es pot passar per alt */
   if(G.finaleStage===1){ finalT+=dt; aiguaFinal.position.y=Math.min(-10.7,-12.4+finalT*0.05); aiguaFinal.position.x=Math.sin(elapsed*2)*0.05;
     G.shake=Math.max(G.shake,0.12+0.12*Math.max(0,Math.sin(elapsed*1.7))); if(Math.random()<dt*9)burst(4.4,-12+Math.random()*4,-191.5+Math.random()*1.4,0x9fe8ff,5,4,0.7,6); if(Math.random()<dt*2.5)burst((Math.random()-0.5)*7,-6.5,G.pz-3+Math.random()*6,0x8a7a6a,4,1,1.1,7); }
-  if(G.finaleStage===2){ boatGroup.marta.bras.rotation.z=-0.5+Math.sin(elapsed*5)*0.45; boatGroup.erminia.bras.rotation.x=-0.9; boatGroup.lookAt(G.px,boatGroup.position.y,G.pz); boatGroup.rotateY(Math.PI); player.position.y=-0.55+Math.sin(elapsed*2.4)*0.07; }
+  if(G.finaleStage===2){ boatGroup.marta.bras.rotation.z=-0.5+Math.sin(elapsed*5)*0.45; boatGroup.erminia.bras.rotation.x=-0.9; boatGroup.lookAt(G.px,boatGroup.position.y,G.pz); boatGroup.rotateY(Math.PI/2); player.position.y=-0.55+Math.sin(elapsed*2.4)*0.07; }
 };
 endGame=(function(_e){ return function(win){ _e(win); var n=RASTRES.filter(function(r){return r.fet;}).length;
   document.getElementById('endTitle').textContent=win?'La mina torna a fer llum':'La foscor ha pogut més';
@@ -100,3 +100,20 @@ endGame=(function(_e){ return function(win){ _e(win); var n=RASTRES.filter(funct
     'En Bernat ha hagut de tornar enrere. El camí ja el coneix.';
 }; })(endGame);
 resetGame=(function(_r){ return function(){ _r(); RASTRES.forEach(function(r){r.fet=false;}); G.journal=[]; G.jSeen={}; jCount={mineral:0,flor:0,niu:0,llum:0}; aiguaFinal.visible=false; finalT=0; player.rotation.x=0; if(typeof guardaCanari==='function')guardaCanari(); }; })(resetGame);
+
+/* ---------- Última escena: a la barca ---------- */
+var barcaT=0;
+(function(){
+  var fusta=new THREE.MeshLambertMaterial({color:0x7a2d20,flatShading:true}); [-0.92,0.92].forEach(function(x){ var m=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.42,4.6),fusta); m.position.set(x,0.72,0); boatGroup.add(m); });
+  doInteract=(function(_d){ return function(it){ if(it.act!=='boat'){ _d(it); return; }
+    G.mode='barca'; barcaT=0; document.body.classList.add('escena'); storyQ.length=0; storyTimer=0.01; document.getElementById('controls').style.display='none'; fadeEl.style.opacity='0';
+    story('Ràdio · Marta','A la barca','Bernat… et presento l\'Ermínia.',3.6); if(!canari.lliure){ canari.lliure=true; canari.p.set(128,4,-178); } }; })(doInteract);
+  var _ucB=updateCamera;
+  updateCamera=function(dt){ _ucB(dt); if(G.mode!=='barca')return; barcaT+=dt; var t=barcaT, b=boatGroup;
+    b.rotation.set(0,0.5,Math.sin(t*0.9)*0.03); b.position.y=0.05+Math.sin(t*1.4)*0.05; b.updateMatrixWorld();
+    b.marta.rotation.y=-2.2; b.marta.bras.rotation.set(0,0,-0.6+Math.sin(t*2)*0.12); b.erminia.rotation.y=2.6; b.erminia.bras.rotation.set(1.35,0,0);
+    player.visible=true; b.localToWorld(player.position.set(0.05,0.32,-1.75)); player.rotation.set(0,0.5+Math.PI,0); legL.rotation.x=legR.rotation.x=-1.45;
+    var ma=b.erminia.localToWorld(new THREE.Vector3(0.27,0.92,0.62)); canari.p.lerp(ma,1-Math.exp(-dt*(t<1.6?0.6:2.6))); var q=canari.p.distanceTo(ma); canari.g.position.copy(canari.p); canari.ales.forEach(function(p){p.rotation.z=p.s*(q>0.1?Math.sin(t*34):0.1);}); if(q<0.12&&!b.piu){ b.piu=true; piula(false); }
+    var a=0.5+t*0.07, d=camera.aspect<1?7.4:5.6; camera.position.set(b.position.x+Math.cos(a)*d,2.5,b.position.z+Math.sin(a)*d*0.95-0.6); camera.lookAt(b.position.x,1.2,b.position.z);
+    if(t>7.5){ b.piu=false; document.body.classList.remove('escena'); endGame(true); } };
+})();

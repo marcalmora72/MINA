@@ -38,7 +38,7 @@ G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false; G.lightHint=fal
   document.head.appendChild(css);
   var toast=document.createElement('div'); toast.id='toast'; toast.className='plate'; document.body.appendChild(toast);
   var oxA=document.createElement('div'); oxA.id='oxyAlert'; document.body.appendChild(oxA);
-  var bq=document.createElement('button'); bq.id='btnQuadern'; bq.className='plate'; bq.textContent='📓 Quadern (N)';
+  var bq=document.createElement('button'); bq.id='btnQuadern'; bq.className='plate'; bq.textContent='📓 Quadern';
   document.body.appendChild(bq);
   bq.addEventListener('click',function(e){ e.preventDefault(); audio(); toggleJournal(); });
   var j=document.createElement('div'); j.id='journal'; document.body.appendChild(j);
@@ -319,7 +319,7 @@ var JCATS=[
 var JTEXTS={
   mineral:[
     ['Mineral nº 1 · violeta','Dada: La mina es va obrir cap al 1879. S\'hi extreia manganès, mercuri i ferro, al principi a pic i pala.'],
-    ['Mineral nº 2 · negre brillant','Dada: el mineral baixava amb ases fins a Cangas de Onís, d\'allà en tren fins a Ribadesella, i en vaixell cap a Europa.'],
+    ['Mineral nº 2 · negre brillant','Dada: el mineral baixava amb ases fins a la vall, d\'allà en tren fins al port, i en vaixell cap a Europa.'],
     ['Mineral nº 3 · vermellós','Dada: durant la Primera Guerra Mundial, aquesta va ser una de les principals mines europees de ferro-manganès per als aliats.'],
     ['Mineral nº 4 · translúcid','Dada: l\'explotació va funcionar fins al 1973 i es va tancar del tot el 1979.']],
   flor:[
@@ -327,7 +327,7 @@ var JTEXTS={
     ['Flor 2','Pista: les arrels busquen l\'oest, cap al llac de l\'oest. Una part de l\'aigua ve d\'allà.'],
     ['Flor 3','Pista: aigua freda i neta, sense òxid. No és pluja: és aigua de llac filtrada per la roca.'],
     ['Flor 4','Pista: calç a la paret de l\'est. L\'aigua del llac de l\'est també entra, per les galeries velles.'],
-    ['Flor 5','Pista: les dues filtracions s\'ajunten cap avall. Les galeries velles fan d\'embut fins a la galeria.']],
+    ['Flor 5','Pista: les dues filtracions s\'ajunten cap avall. Les galeries velles fan d\'embut fins al fons.']],
   niu:[
     ['Niu dels túnels','Els llangardaixos de la mina ponen on la roca guarda calor. Si se\'ls espanta, tornen al niu: no cal fer-los mal.'],
     ['Niu de la cova negada','Aquest niu és a tocar de l\'aigua nova: els llangardaixos han pujat fugint de la inundació.']],
@@ -337,7 +337,7 @@ var JTEXTS={
 function addJournal(cat,id,title,text){
   var key=cat+':'+id; if(G.jSeen[key])return; G.jSeen[key]=true;
   G.journal.push({cat:cat,id:id,title:title,text:text});
-  toast('📓 Nova entrada al quadern: <b>'+title+'</b> (N)',2.8);
+  toast('📓 Nova entrada al quadern: <b>'+title+'</b>',2.8);
 }
 var jCount={mineral:0,flor:0,niu:0,llum:0};
 function checkJournal(){
@@ -368,7 +368,7 @@ function toggleJournal(){
     for(var k=got.length;k<c.total;k++)html+='<div class="e off">Per descobrir…</div>';
     html+='</div>';
   });
-  html+='<button class="close" id="jClose">Tanca el quadern (N)</button></div>';
+  html+='<button class="close" id="jClose">Tanca el quadern</button></div>';
   j.innerHTML=html; j.style.display='flex';
   document.getElementById('jClose').addEventListener('click',function(){ toggleJournal(); });
 }
