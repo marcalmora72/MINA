@@ -96,79 +96,15 @@ function FY(z){
 function floorAt(z){ for(var i=0;i<FLOOR_INFO.length;i++){ if(z<=FLOOR_INFO[i].z0&&z>=FLOOR_INFO[i].z1)return FLOOR_INFO[i]; } 
   if(z>-46)return FLOOR_INFO[0]; if(z>-88)return FLOOR_INFO[1]; if(z>-130)return FLOOR_INFO[2]; if(z>-172)return FLOOR_INFO[3]; return FLOOR_INFO[4]; }
 
-/* Build tunnel per segment */
-SEG.forEach(function(s){
-  var len=Math.abs(s.z0-s.z1), mid=(s.z0+s.z1)/2;
-  if(s.flat){
-    box(11,0.4,len,MAT.floor,0,s.y-0.2,mid).castShadow=false;
-    box(11,0.4,len,MAT.rock,0,s.y+5.8,mid).castShadow=false;
-    // walls (floor 3 has chamber gaps)
-    if(s.floor===1){
-      wallSeg( 5.3,s.y,6,2); wallSeg( 5.3,s.y,-4,-38);
-      wallSeg(-5.3,s.y,6,-8); wallSeg(-5.3,s.y,-14,-38);
-    } else if(s.floor===3){
-      wallSeg( 5.3,s.y,-88,-97); wallSeg( 5.3,s.y,-109,-122);
-      wallSeg(-5.3,s.y,-88,-105); wallSeg(-5.3,s.y,-117,-122);
-    } else { wallSeg(5.3,s.y,s.z0,s.z1); wallSeg(-5.3,s.y,s.z0,s.z1); }
-    // rails
-    box(0.12,0.08,len,MAT.metal,-0.8,s.y+0.05,mid).castShadow=false;
-    box(0.12,0.08,len,MAT.metal, 0.8,s.y+0.05,mid).castShadow=false;
-    for(var sz=s.z0-1; sz>s.z1; sz-=2.4) box(2.2,0.05,0.5,MAT.woodDark,0,s.y+0.02,sz).castShadow=false;
-    // cable run along east wall
-    box(0.09,0.09,len,new THREE.MeshStandardMaterial({color:0x1c1c20,roughness:0.6}),4.95,s.y+3.1,mid).castShadow=false;
-  } else {
-    var drop=s.y0-s.y1, rl=Math.sqrt(len*len+drop*drop)+0.8, ang=-Math.atan2(drop,len), my=(s.y0+s.y1)/2;
-    var f=box(11,0.4,rl,MAT.floor,0,my-0.2,mid); f.rotation.x=ang; f.castShadow=false;
-    var c=box(11,0.4,rl,MAT.rock,0,my+5.8,mid); c.rotation.x=ang; c.castShadow=false;
-    [5.3,-5.3].forEach(function(x){ var w=box(1.2,5.8,rl,MAT.rock,x,my+2.9,mid); w.rotation.x=ang; w.castShadow=false; });
-  }
-});
+/* La roca de les galeries (parets, sostre, terra, vies) és a 36_galeries.js */
 function wallSeg(x,y,z0,z1){ var len=Math.abs(z1-z0); if(len<=0.1)return; var w=box(1.2,5.8,len,MAT.rock,x,y+2.9,(z0+z1)/2); w.castShadow=false; }
-/* Chambers on floor 3 (y=-6) */
-(function chambers(){
-  var y=-6;
-  // A east: x 5.3..14.3, z -97..-109
-  box(9.6,0.4,13.2,MAT.floor,9.8,y-0.2,-103).castShadow=false;
-  box(9.6,0.4,13.2,MAT.rock,9.8,y+5.8,-103).castShadow=false;
-  box(1.2,5.8,13.2,MAT.rock,14.6,y+2.9,-103).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,9.8,y+2.9,-109.4).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,9.8,y+2.9,-96.6).castShadow=false;
-  // B west: x -14.3..-5.3, z -105..-117
-  box(9.6,0.4,13.2,MAT.floor,-9.8,y-0.2,-111).castShadow=false;
-  box(9.6,0.4,13.2,MAT.rock,-9.8,y+5.8,-111).castShadow=false;
-  box(1.2,5.8,13.2,MAT.rock,-14.6,y+2.9,-111).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,-9.8,y+2.9,-117.4).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,-9.8,y+2.9,-104.6).castShadow=false;
-})();
-/* Support frames */
-for(var fz=2; fz>-206; fz-=9){ var fy=FY(fz);
-  box(0.35,5.4,0.35,MAT.wood,-4.7,fy+2.7,fz); box(0.35,5.4,0.35,MAT.wood,4.7,fy+2.7,fz);
-  box(9.8,0.35,0.35,MAT.wood,0,fy+5.25,fz);
-}
 /* Scattered rocks + decorative crystals */
 var rockGeo=new THREE.DodecahedronGeometry(1,0);
-for(var ri=0;ri<80;ri++){ var rz=4-Math.random()*206, rr=new THREE.Mesh(rockGeo,MAT.rock);
-  var rside=Math.random()<0.5?-1:1; rr.position.set(rside*(3.6+Math.random()*1.1),FY(rz)+0.15,rz);
-  var rs=0.25+Math.random()*0.7; rr.scale.set(rs,rs*0.7,rs); rr.rotation.set(Math.random()*3,Math.random()*3,0);
-  rr.castShadow=true; rr.receiveShadow=true; scene.add(rr); }
 var crysGeo=new THREE.OctahedronGeometry(0.32);
 var crysMat=new THREE.MeshStandardMaterial({color:0x66d9ff,roughness:0.15,emissive:0x1a5a80,emissiveIntensity:0.8,transparent:true,opacity:0.9});
-for(var ci=0;ci<30;ci++){ var cz=2-Math.random()*204, cm=new THREE.Mesh(crysGeo,crysMat), cs2=Math.random()<0.5?-1:1;
-  cm.position.set(cs2*4.95,FY(cz)+0.5+Math.random()*2.6,cz); cm.scale.y=1.8; cm.rotation.z=cs2*0.5; scene.add(cm); }
-
 /* Flooded gallery (floor 4) water sheet + floor 5 pool */
 var water4=box(10.6,0.06,33,MAT.water,0,-9+0.14,-147); water4.castShadow=false;
 var pool5=box(10.6,0.06,20,MAT.water.clone(),0,-12+0.14,-192); pool5.castShadow=false;
-
-/* Flooded electrical panel on floor 1 (the discovery) */
-(function panel(){
-  var g=new THREE.Group(); g.position.set(4.85,1.5,-18); g.rotation.y=-Math.PI/2; scene.add(g);
-  box(1.6,2.2,0.25,MAT.darkMetal,0,0,0,g);
-  var lampM=new THREE.MeshStandardMaterial({color:0xff4444,emissive:0xff2222,emissiveIntensity:1.4});
-  var l=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,8),lampM); l.position.set(-0.5,0.8,0.18); g.add(l);
-  var l2=l.clone(); l2.position.x=0.5; g.add(l2);
-  box(1.2,0.5,0.1,new THREE.MeshStandardMaterial({color:0xd8d2c2,roughness:0.8}),0,-0.5,0.16,g);
-})();
 
 /* Transformer + the TAP on floor 5 */
 var transformer=new THREE.Group(); transformer.position.set(0,-12,-203); scene.add(transformer);
@@ -193,8 +129,10 @@ box(0.5,1.1,0.5,MAT.darkMetal,0.35,0.55,0,tapGroup);
 /* Walkable areas */
 var WALK=[
   {x0:-4.6,x1:4.6,z0:6,z1:-208},
-  {x0:4.6,x1:14.0,z0:-97.5,z1:-108.5},
-  {x0:-14.0,x1:-4.6,z0:-105.5,z1:-116.5}
+  {x0:4.6,x1:6.2,z0:-101.2,z1:-104.8},   /* coll de la cambra est: el tanquen els taulons */
+  {x0:6.2,x1:14.0,z0:-97.5,z1:-108.5},
+  {x0:-6.2,x1:-4.6,z0:-109.2,z1:-112.8}, /* coll de la cambra oest */
+  {x0:-14.0,x1:-6.2,z0:-105.5,z1:-116.5}
 ];
 function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return false; }
 
@@ -210,20 +148,8 @@ function makeGate(z){
 makeGate(-38); makeGate(-80); makeGate(-122); makeGate(-164);
 function gateAt(pz){ for(var i=0;i<gates.length;i++){ var g=gates[i]; if(!g.open&&Math.abs(pz-g.z)<0.8)return g; } return null; }
 
-/* Lanterns (light up as cables near them are repaired) */
+/* Fanals: s'encenen d'un en un quan es repara un quadre (model i llum: 36_galeries.js) */
 var zoneLights=[];
-function makeLantern(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y+3.4,z); scene.add(g);
-  var lampMat=new THREE.MeshStandardMaterial({color:0xffca66,emissive:0xffa726,emissiveIntensity:0.5,roughness:0.4});
-  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,10),lampMat); g.add(lamp);
-  zoneLights.push({mat:lampMat,z:z,x:x,y:y,on:false});
-}
-for(var lz=-2; lz>-206; lz-=8) makeLantern(lz%16===0?-4.95:4.95,lz);
-makeLantern(13.9,-103); makeLantern(-13.9,-111); makeLantern(0,-200);
-/* Shared pool of real lights assigned to the nearest lit lanterns */
-var zonePool=[];
-for(var zpi=0;zpi<5;zpi++){ var zpl=new THREE.PointLight(0xffb45e,0,19,1.8); scene.add(zpl); zonePool.push(zpl); }
-
 /* ================= CABLE REPAIR POINTS ================= */
 var cablePoints=[];
 function makeCable(floor,x,z,label){
@@ -440,29 +366,7 @@ makeBarricade(-4.55,-111,false);  // hidden tunnel B entrance
 makeBarricade(-2.6,-64,true);     // trench floor barricade (walk around or shoot)
 
 /* ================= TRAPS: pits/trenches, spikes ================= */
-var pits=[
-  {x0:-4.6,x1:-0.4,z0:-24,z1:-26.6,label:'forat',plank:{x0:-4.55,x1:-3.35}},
-  {x0:-4.6,x1:1.6,z0:-57,z1:-60.4,label:'trinxera',plank:{x0:0.45,x1:1.65}},
-  {x0:-1.6,x1:4.6,z0:-67,z1:-70.4,label:'trinxera',plank:{x0:-1.65,x1:-0.45}},
-  {x0:-14.0,x1:-11.4,z0:-109,z1:-111.6,label:'forat',plank:{x0:-12.55,x1:-11.35}},
-  {x0:-0.6,x1:4.6,z0:-145,z1:-147.6,label:'forat sota l\'aigua',plank:{x0:-0.65,x1:0.55}},
-  {x0:-4.6,x1:0.2,z0:-180,z1:-182.6,label:'forat',plank:{x0:-0.85,x1:0.25}}
-];
-pits.forEach(function(p){
-  var y=FY((p.z0+p.z1)/2);
-  var hole=box(p.x1-p.x0,0.06,p.z0-p.z1,new THREE.MeshBasicMaterial({color:0x020202}),(p.x0+p.x1)/2,y+0.03,(p.z0+p.z1)/2);
-  hole.castShadow=false; hole.receiveShadow=false;
-  // wooden plank crossing: a safe walkway over every pit/trench
-  if(p.plank){ var pw=p.plank.x1-p.plank.x0, pz2=(p.z0+p.z1)/2;
-    var pl=box(pw,0.09,(p.z0-p.z1)+0.7,MAT.wood,(p.plank.x0+p.plank.x1)/2,y+0.07,pz2);
-    pl.castShadow=false;
-    box(pw*0.92,0.05,0.28,MAT.woodDark,(p.plank.x0+p.plank.x1)/2,y+0.13,p.z0-0.1).castShadow=false;
-    box(pw*0.92,0.05,0.28,MAT.woodDark,(p.plank.x0+p.plank.x1)/2,y+0.13,p.z1+0.1).castShadow=false; }
-  // jagged rim rocks
-  for(var i=0;i<5;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
-    rk.position.set(p.x0+Math.random()*(p.x1-p.x0),y+0.08,Math.random()<0.5?p.z0+0.15:p.z1-0.15);
-    rk.scale.setScalar(0.16+Math.random()*0.15); rk.castShadow=true; scene.add(rk); }
-});
+var pits=[]; /* sense esvorancs, a petició de Marçal */
 var spikes=[];
 function makeSpike(x,z){
   var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
@@ -699,15 +603,6 @@ function inPool(x,z){ return x>=POOL.x0&&x<=POOL.x1&&z<=POOL.z0&&z>=POOL.z1; }
 WALK.push({x0:4.6,x1:11.0,z0:-155.5,z1:-150.5}); // secret dive cave (air pocket)
 (function cave(){
   var y=-9;
-  box(7.2,0.4,6.2,MAT.floor,7.8,y-0.2,-153).castShadow=false;
-  box(7.2,0.4,6.2,MAT.rock,7.8,y+5.8,-153).castShadow=false;
-  box(1.2,5.8,6.2,MAT.rock,11.2,y+2.9,-153).castShadow=false;
-  box(7.2,5.8,1.2,MAT.rock,7.8,y+2.9,-156.4).castShadow=false;
-  box(7.2,5.8,1.2,MAT.rock,7.8,y+2.9,-149.6).castShadow=false;
-  // dark arch at the underwater entrance
-  var am=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
-  box(0.5,3.0,0.5,am,4.75,y+1.5,-150.6); box(0.5,3.0,0.5,am,4.75,y+1.5,-155.4);
-  box(0.5,0.5,5.3,am,4.75,y+3.1,-153);
   // deep pool floor visual
   var deep=box(9.2,0.1,6,new THREE.MeshStandardMaterial({color:0x0a2e44,roughness:0.4}),0,y-1.55,-153.5);
   deep.castShadow=false;
@@ -735,9 +630,9 @@ var staticBlockers=[
 ];
 (function narrow(){
   var y=FY(-98.7);
-  var a=new THREE.Mesh(rockGeo,MAT.rock); a.scale.set(3.4,2.6,3.4); a.position.set(-3.1,y+0.8,-98.7); a.castShadow=true; scene.add(a);
-  var b=new THREE.Mesh(rockGeo,MAT.rock); b.scale.set(3.4,2.9,3.4); b.position.set(3.1,y+0.9,-98.7); b.castShadow=true; scene.add(b);
-  var c=new THREE.Mesh(rockGeo,MAT.rock); c.scale.set(2.2,1.6,2.4); c.position.set(-3.4,y+0.4,-96.2); c.castShadow=true; scene.add(c);
+  var a=new THREE.Mesh(rockGeo,MAT.rock); a.scale.set(3.4,2.6,3.4); a.position.set(-4.9,y+0.8,-98.7); a.castShadow=true; scene.add(a);
+  var b=new THREE.Mesh(rockGeo,MAT.rock); b.scale.set(3.4,2.9,3.4); b.position.set(4.9,y+0.9,-98.7); b.castShadow=true; scene.add(b);
+  var c=new THREE.Mesh(rockGeo,MAT.rock); c.scale.set(2.2,1.6,2.4); c.position.set(-4.9,y+0.4,-96.2); c.castShadow=true; scene.add(c);
 })();
 /* Cracked rock wall (dynamite only) on floor 3 */
 var rockWall={alive:true,g:new THREE.Group(),rect:{x0:-4.6,x1:0.6,z0:-118.3,z1:-119.7}};
@@ -906,20 +801,7 @@ function groundY2(x,z){
 }
 groundY=groundY2;
 
-/* ================= SECOND UNDERWATER CAVE ================= */
-WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5});
-(function cave2(){
-  var y=-9;
-  box(7.0,0.4,6.2,MAT.floor,-7.8,y-0.2,-153).castShadow=false;
-  box(7.0,0.4,6.2,MAT.rock,-7.8,y+5.8,-153).castShadow=false;
-  box(1.2,5.8,6.2,MAT.rock,-11.2,y+2.9,-153).castShadow=false;
-  box(7.0,5.8,1.2,MAT.rock,-7.8,y+2.9,-156.4).castShadow=false;
-  box(7.0,5.8,1.2,MAT.rock,-7.8,y+2.9,-149.6).castShadow=false;
-  var am=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
-  box(0.5,3.0,0.5,am,-4.75,y+1.5,-150.6); box(0.5,3.0,0.5,am,-4.75,y+1.5,-155.4);
-  box(0.5,0.5,5.3,am,-4.75,y+3.1,-153);
-})();
-
+WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5}); /* segona cova sota l'aigua */
 /* ================= LIZARDS + NESTS WITH EGGS ================= */
 function makeLizard(x,z){
   var g=new THREE.Group(); var y=FY(z);
@@ -1332,15 +1214,6 @@ function updateWorld(dt){
         if(Math.abs(cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
   });
   transfLampMat.emissiveIntensity=G.pendingWin>0?1.4:(1.1+Math.sin(elapsed*6)*0.6);
-  /* zone lights ease on */
-  zoneLights.forEach(function(zl){ zl.mat.emissiveIntensity=zl.on?1.9:0.5; });
-  var onL=zoneLights.filter(function(z){return z.on;});
-  onL.sort(function(a,b){return Math.abs(a.z-G.pz)-Math.abs(b.z-G.pz);});
-  for(var zp=0;zp<zonePool.length;zp++){
-    if(zp<onL.length){ var LL=onL[zp]; zonePool[zp].position.set(LL.x,LL.y+3.2,LL.z);
-      zonePool[zp].intensity+=(1.3-zonePool[zp].intensity)*Math.min(1,dt*2.5); }
-    else zonePool[zp].intensity=0;
-  }
   /* gates slide */
   gates.forEach(function(g){
     var t1=g.open?-4.8:-2.3, t2=g.open?4.8:2.3;
@@ -1410,38 +1283,9 @@ function updateWorld(dt){
   }
 }
 
-/* ================= CAMERA ================= */
+/* ================= CAMERA (vegeu 80_controls_fona.js) ================= */
 var camPos=new THREE.Vector3(0,3.4,11);
-function updateCamera(dt){
-  player.position.set(G.px,G.py,G.pz);
-  player.rotation.y=G.yaw;
-  if(G.mode==='intro'){
-    var t=elapsed*0.12;
-    camera.position.set(Math.sin(t)*3.4,2.1,9.5+Math.cos(t)*1.2);
-    camera.lookAt(0,1.1,-2);
-    return;
-  }
-  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-  /* La càmera s'acosta si la posició normal cau dins una paret o un edifici */
-  function camOK(x,z){
-    if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-      var lim=(z>24&&z<46)?2.3:4.25;
-      if(Math.abs(x)>lim)return false;
-    }
-    return !blockedAt(x,z)&&!blockedAt(x+0.45,z)&&!blockedAt(x-0.45,z)&&!blockedAt(x,z+0.45)&&!blockedAt(x,z-0.45);
-  }
-  var camDist=2.6, dists=[6.8,5.6,4.4,3.4,2.6];
-  for(var di=0;di<dists.length;di++){ if(camOK(G.px-fx*dists[di],G.pz-fz*dists[di])){ camDist=dists[di]; break; } }
-  var want=new THREE.Vector3(G.px-fx*camDist,G.py+3.1,G.pz-fz*camDist);
-  camPos.lerp(want,1-Math.exp(-dt*5.5));
-  if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-    var camLim=(camPos.z>24&&camPos.z<46)?2.3:4.25;
-    camPos.x=Math.max(-camLim,Math.min(camLim,camPos.x));
-  }
-  camera.position.copy(camPos);
-  if(G.shake>0)camera.position.x+=(Math.random()-0.5)*G.shake*0.5, camera.position.y+=(Math.random()-0.5)*G.shake*0.4;
-  camera.lookAt(G.px+fx*7,G.py+1.3,G.pz+fz*7);
-}
+function updateCamera(dt){ player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw; }
 
 /* ================= START / END / RESET ================= */
 function startGame(){
@@ -1486,7 +1330,7 @@ function resetGame(){
   barricades.forEach(function(b){ b.hp=2; if(b.dead){ b.dead=false; dyn.add(b.g); } });
   if(!rockWall.alive){ rockWall.alive=true; dyn.add(rockWall.g); }
   cablePoints.forEach(function(cp){ cp.done=false; cp.sparkT=0; cp.bulbMat.color.setHex(0xff4444); cp.bulbMat.emissive.setHex(0xff2222); if(cp.panelMat){cp.panelMat.color.setHex(0xb03024); cp.panelMat.emissive.setHex(0x661108);} });
-  zoneLights.forEach(function(z){ z.on=false; }); zonePool.forEach(function(p2){ p2.intensity=0; });
+  zoneLights.forEach(function(z){ z.on=false; z.t=0; });
   gates.forEach(function(g){ g.open=false; g.d1.position.x=-2.3; g.d2.position.x=2.3; });
   tapPoint.done=false; pool5.position.y=-12+0.14; pool5.material.opacity=0.6;
   transfLampMat.color.setHex(0xff4444); transfLampMat.emissive.setHex(0xff2222);
@@ -1524,6 +1368,19 @@ document.getElementById('btnAgain').addEventListener('click',function(){
   story('Ràdio · Marta','Una altra baixada','Som-hi, Bernat. Els galeries, els cables i el tap, com abans. Aquesta vegada ho aconseguirem.',5);
 });
 
+/* La càmera viu a l'espai recte de la lògica; just abans de dibuixar es corba amb el túnel */
+var _pCam=new THREE.Vector3(), _qCam=new THREE.Quaternion(), _dCam=new THREE.Vector3();
+function dibuixa(dt){
+  if(typeof preparaRender==='function')preparaRender(dt);
+  _pCam.copy(camera.position); _qCam.copy(camera.quaternion);
+  camera.getWorldDirection(_dCam);
+  var p=_pCam.clone(), t=p.clone().addScaledVector(_dCam,7);
+  p.x+=corba(p.z,p.x); t.x+=corba(t.z,t.x); camera.position.copy(p); camera.lookAt(t);
+  var gir=corbaGir(G.pz,G.px); player.rotation.y+=gir;
+  renderer.render(scene,camera);
+  player.rotation.y-=gir; camera.position.copy(_pCam); camera.quaternion.copy(_qCam);
+}
+
 /* ================= MAIN LOOP ================= */
 var lastT=performance.now();
 function frame(){
@@ -1539,7 +1396,7 @@ function frame(){
       cablePoints.forEach(function(cp){ cp.bulbMat.emissiveIntensity=1.3+Math.sin(elapsed*7+cp.z)*0.8; });
     }
     updateCamera(dt);
-    renderer.render(scene,camera);
+    dibuixa(dt);
   }catch(err){
     errBox.style.display='block'; errBox.textContent='Error: '+(err&&err.message);
   }finally{
@@ -1701,21 +1558,6 @@ function makeSign(text,x,y,z,big,rotY){
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
 
-/* ---- Cada galeria reprodueix la ruta circular de la superfície, sota terra ---- */
-var ROUTE_STOPS=['Entrada de la mina','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
-(function floorStations(){
-  var lakePanelM=new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:1.1,roughness:0.2});
-  FLOOR_INFO.forEach(function(fi){
-    var len=fi.z0-fi.z1;
-    for(var i=0;i<9;i++){
-      var z=fi.z0-(i+0.5)*(len/9), x=(i%2===0)?-4.45:4.45, y=FY(z);
-      makeSign(ROUTE_STOPS[i],x,y,z,false);
-      if(i===5||i===7) box(0.14,1.15,1.7,lakePanelM,x*1.09,y+1.5,z).castShadow=false;
-      if(i===2||i===6){ box(0.07,0.07,1.8,MAT.woodDark,x*0.92,y+1.0,z); }
-    }
-  });
-})();
-
 /* ---- El llac final: sortida, barca de rescat i dic de contenció ---- */
 var boatGroup=new THREE.Group();
 (function lakeScene(){
@@ -1810,21 +1652,6 @@ updateWorld=function(dt){
     boatGroup.position.y=0.05+Math.sin(elapsed*1.4)*0.05;
     boatGroup.rotation.z=Math.sin(elapsed*0.9)*0.02;
   }
-  if(G.mode==='playing'&&G.finaleStage===0&&G.pz<6&&G.pz>-40){
-    if(G.routeFloor!==1){ G.routeFloor=1;
-      story('En Bernat','La ruta, sota terra','Aquest galeria reprodueix la ruta circular de la superfície, galeria a galeria: entrada, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
-  }
-};
-var _updateCamera2=updateCamera;
-updateCamera=function(dt){
-  if(G.mode==='intro'){
-    player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw;
-    var t=elapsed*0.1;
-    camera.position.set(G.px+Math.sin(t)*3.2,2.2,G.pz+5.6+Math.cos(t)*1.1);
-    camera.lookAt(G.px,1.1,G.pz-5);
-    return;
-  }
-  _updateCamera2(dt);
 };
 var _resetGame2=resetGame;
 resetGame=function(){

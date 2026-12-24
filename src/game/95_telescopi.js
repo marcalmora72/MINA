@@ -63,6 +63,7 @@
     if(fovNormal===null)fovNormal=camera.fov;
     var aProp=G.mode==='playing'&&Math.hypot(G.px-(-7.15),G.pz-65.5)<2.8;
     silArm.rotation.z=Math.sin(performance.now()*0.006)*0.45; /* saluda */
+    window.__telescopi=mirant>0;
     if(mirant>0){
       mirant-=dt;
       /* Vista pel telescopi: càmera a l'ocular, zoom al pic nevat */

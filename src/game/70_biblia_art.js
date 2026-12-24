@@ -62,21 +62,6 @@
     box(w+0.2,0.22,0.24,MAT.wood,0,y+4.75,z);
   }
   for(var tz=43;tz>=27;tz-=3.2)timberFrame(tz,0,5.1);
-  /* Marcs i llums càlides alternes (zebra) a les galeries dels galeries */
-  var lampM=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffb84d,emissiveIntensity:2.2});
-  var n=0;
-  FLOOR_INFO.forEach(function(f){
-    for(var z=f.z0-8;z>f.z1+4;z-=13){
-      timberFrame(z,FY(z),9.6);
-      if(n%2===0){
-        var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,6),lampM);
-        lamp.position.set(4.55,FY(z)+4.3,z); scene.add(lamp);
-        var pl=new THREE.PointLight(0xffb84d,0.85,17,1.6);
-        pl.position.copy(lamp.position); scene.add(pl);
-      }
-      n++;
-    }
-  });
   /* Vagonetes rovellades carregades de pedres a la zona de la mina */
   function rustyCart(x,z,rot){
     var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
@@ -93,22 +78,6 @@
     });
   }
   rustyCart(-3.5,17.5,0.12); rustyCart(3.55,12.5,-0.08);
-  /* Bioluminescència cian: flors i cristalls a les parets dels galeries */
-  var flowerM=new THREE.MeshStandardMaterial({color:0x39f2d8,emissive:0x14c8b0,emissiveIntensity:1.9,flatShading:true});
-  var crystalM=new THREE.MeshStandardMaterial({color:0x54e0ff,emissive:0x1899c8,emissiveIntensity:1.6,flatShading:true});
-  var flowers=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13,0),flowerM,260);
-  var crystals=new THREE.InstancedMesh(new THREE.ConeGeometry(0.16,0.65,5),crystalM,140);
-  var m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(), v=new THREE.Vector3(), sc=new THREE.Vector3();
-  function place(inst,i){
-    var z=4-Math.random()*208, side=Math.random()<0.5?-1:1;
-    var x=side*(4.95+Math.random()*0.2), y=FY(z)+0.3+Math.random()*1.9;
-    e.set(Math.random()*3,Math.random()*3,Math.random()*3); q.setFromEuler(e);
-    var s=0.7+Math.random()*1.1; sc.set(s,s,s); v.set(x,y,z);
-    m4.compose(v,q,sc); inst.setMatrixAt(i,m4);
-  }
-  for(var i=0;i<260;i++)place(flowers,i);
-  for(var j=0;j<140;j++)place(crystals,j);
-  scene.add(flowers); scene.add(crystals);
 })();
 
 /* Configuració de lluminositat: gradua la foscor al gust (es guarda) */
