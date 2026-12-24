@@ -36,10 +36,12 @@ function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
 var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
-var TROS=12, forn={}, trossos=[], fornFora=false, muntanyes=[], llunyans=[];
+var TROS=12, forn={}, trossos=[], fornFora=false, fornOn=null, muntanyes=[], llunyans=[];
 function calaix(z,x,brilla){
-  var k=(fornFora?'F':x>CORBA_XMAX?'L':Math.floor(z/TROS))+(brilla?'b':'r');
-  return forn[k]||(forn[k]={p:[],c:[],fora:fornFora,z:fornFora||x>CORBA_XMAX?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
+  /* fornOn: el paisatge de fora ('vall') i del llac ('riba') no entra mai a les voltes, encara que els passi pel damunt */
+  var ci=fornFora||fornOn==='riba'||(fornOn&&Math.abs(x)>6)?-1:cirDe(x,z), F=fornFora||(ci<0&&Math.abs(x)>14&&z<12&&fornOn==='vall'), L=!F&&(x>CORBA_XMAX||fornOn==='riba');
+  var k=(F?'F':L?'L':ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
+  return forn[k]||(forn[k]={p:[],c:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
 function tri(a,b,c,col,brilla){
   var q=calaix((a[2]+b[2]+c[2])/3,a[0],brilla);
@@ -70,9 +72,9 @@ function fornMalles(){
     g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));
     if(!q.brilla)g.computeVertexNormals();
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
-    m.frustumCulled=q.z===null; m.matrixAutoUpdate=false; scene.add(m);
+    g.computeBoundingSphere(); g.boundingSphere.radius+=3.5; /* el dibuix es corba */ m.frustumCulled=true; m.matrixAutoUpdate=false; scene.add(m);
     if(q.fora)muntanyes.push(m); else if(q.z===null)llunyans.push(m);
-    if(q.z!==null)trossos.push({m:m,z:q.z});
+    if(q.z!==null)trossos.push({m:m,z:q.z,x:q.x,ci:q.ci});
   });
   forn={};
 }
@@ -88,10 +90,9 @@ var MEITAT=5.15, ALT=5.7, PASZ=1.5;
 /* Obertures laterals: s=costat, z0>z1, h=alçada del pas */
 var OBERTURES=[
   {s:1,z0:2,z1:-4,h:4.6},{s:-1,z0:-8,z1:-14,h:4.6},
-  {s:1,z0:-101,z1:-105,h:3.4},{s:-1,z0:-109,z1:-113,h:3.4},
   {s:1,z0:-150.5,z1:-155.5,h:3},{s:-1,z0:-150.5,z1:-155.5,h:3},
-  {s:1,z0:-17.6,z1:-22.4,h:3.8},{s:-1,z0:-61.6,z1:-66.4,h:3.8},{s:-1,z0:-141.6,z1:-146.4,h:3.8},{s:1,z0:-181.6,z1:-186.4,h:3.8}
 ];
+CIRCUITS.forEach(function(C){ C.boques=[C.S[0]]; if(C.anella===undefined)C.boques.push(C.S[C.S.length-1]); C.boques.forEach(function(q){ OBERTURES.push({s:C.s,z0:q.z+q.r-0.1,z1:q.z-q.r+0.1,h:q.H-0.25}); }); });
 function obertura(x,y,z){
   var s=x>0?1:-1;
   for(var i=0;i<OBERTURES.length;i++){ var o=OBERTURES[i]; if(o.s===s&&z<o.z0&&z>o.z1&&y<o.h&&Math.abs(x)>3)return true; }
@@ -169,18 +170,9 @@ function cambra(s,xa,xb,z0,z1,H,z,des,obert){
   }
   return prev;
 }
-cambra(1,6.4,14.4,-97.2,-108.8,5.4,-103,cambra(1,4.4,6.6,-101,-105,3.6,-103,null,true));
-cambra(-1,6.4,14.4,-105.2,-116.8,6.2,-111,cambra(-1,4.4,6.6,-109,-113,3.6,-111,null,true));
 cambra(1,4.4,11.4,-150,-156,4.2,-153); cambra(-1,4.4,11.4,-150,-156,4.2,-153);
-/* Ramalls: galeries laterals curtes i opcionals, amb premi al fons */
-var RAMALLS=[{z:-20,s:1},{z:-64,s:-1},{z:-144,s:-1},{z:-184,s:1}];
-RAMALLS.forEach(function(r){
-  cambra(r.s,4.4,13.2,r.z+2.7,r.z-2.7,4.2,r.z);
-  WALK.push({x0:r.s>0?4.6:-12.6,x1:r.s>0?12.6:-4.6,z0:r.z+2.2,z1:r.z-2.2});
-});
-
 /* ---------- Contraforts: roca als costats que estreny el pas, mai la via ---------- */
-var CONTRAFORTS=[[-1,-25],[1,-33.5],[1,-51],[-1,-69.5],[-1,-91],[1,-115.5],[1,-134.5],[-1,-160],[-1,-176],[1,-193.5]];
+var CONTRAFORTS=[[1,-35.6],[-1,-46.5],[1,-66],[1,-94.5],[1,-130.5],[-1,-163],[-1,-174.5],[1,-193.5]];
 CONTRAFORTS.forEach(function(c,i){
   var s=c[0], z=c[1], y=FY(z);
   for(var k=0;k<6;k++){
@@ -295,26 +287,27 @@ var marcs=[];
   bota(-4.1,-134);[[2.8,-138,0.4],[-2.4,-148,1.1],[1.9,-160.5,-0.5]].forEach(function(p){ caixaF(0.35,0.08,1.9,fusta,p[0],FY(p[1])+0.2,p[1],{ry:p[2],varia:0.4}); });
   /* 5 · la sala de màquines */
   canonada(4.8,3.4,-168,-199,0.26,rovell);canonada(4.8,2.75,-168,-199,0.14,ferro);canonada(-4.8,3.8,-168,-194,0.3,rovell);
-  [-176.5,-190.5].forEach(function(z){ var x=4.3,y=FY(z); caixaF(0.7,2.1,1.6,ferro,x,y+1.05,z); for(var d=0;d<3;d++){ posa(GEO.cil,0xe8dcc0,x-0.37,y+1.65,z-0.5+d*0.5,{sx:0.17,sy:0.05,sz:0.17,rz:Math.PI/2}); caixaF(0.03,0.13,0.03,0xc22e22,x-0.41,y+1.7,z-0.5+d*0.5,{rx:d-1}); } caixaF(0.05,0.12,0.9,0xff7a3c,x-0.37,y+1.15,z,{brilla:true}); staticBlockers.push({x0:3.8,x1:4.7,z0:z+0.9,z1:z-0.9}); });
+  [-190.5].forEach(function(z){ var x=4.3,y=FY(z); caixaF(0.7,2.1,1.6,ferro,x,y+1.05,z); for(var d=0;d<3;d++){ posa(GEO.cil,0xe8dcc0,x-0.37,y+1.65,z-0.5+d*0.5,{sx:0.17,sy:0.05,sz:0.17,rz:Math.PI/2}); caixaF(0.03,0.13,0.03,0xc22e22,x-0.41,y+1.7,z-0.5+d*0.5,{rx:d-1}); } caixaF(0.05,0.12,0.9,0xff7a3c,x-0.37,y+1.15,z,{brilla:true}); staticBlockers.push({x0:3.8,x1:4.7,z0:z+0.9,z1:z-0.9}); });
 })();
 
 /* ---------- Fanals que s'encenen d'un en un ---------- */
 (function fanals(){
   function fanal(x,z,gal){
-    var y=FY(z), H=altSostre(z), yl=y+H-1.75;
+    var o=Math.abs(x)>5?campCova(x,z):null, y=o?o.y:FY(z), H=o?Math.min(6.4,o.H*0.92):altSostre(z), yl=y+H-1.75;
     if(x===0||Math.abs(x)<4){ posa(GEO.cil,0x202226,x,(yl+y+H)/2,z,{sx:0.025,sy:y+H-yl,sz:0.025}); }
     posa(GEO.con,0x2f4038,x,yl+0.2,z,{sx:0.42,sy:0.26,sz:0.42});
     var m=new THREE.MeshBasicMaterial({color:0x3a2e20}), b=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,6),m);
     b.position.set(x,yl,z); scene.add(b);
-    zoneLights.push({mat:m,mesh:b,x:x,y:yl,z:z,on:false,t:0,galeria:gal});
+    zoneLights.push({mat:m,mesh:b,x:x,y:yl,z:z,on:false,t:0,galeria:gal,ci:cirDe(x,z)});
   }
   /* 4 fanals per galeria, com va demanar Marçal, i un a cada cambra */
   FLOOR_INFO.forEach(function(f){ for(var i=0;i<4;i++)fanal(i%2?2.7:-2.7,f.z0-(f.z0-f.z1)*(i+0.5)/4,f.n); });
-  fanal(9.8,-103,3); fanal(-9.8,-111,3); fanal(0,-200.5,5);
+  fanal(0,-200.5,5);
 })();
 
 /* ---------- La vall: vessants d'herba i roca als dos costats del camí ---------- */
 (function vall(){
+  fornOn='vall';
   var herba=new THREE.Color(0x6f9a48), herba2=new THREE.Color(0x4f7d3c), roca=new THREE.Color(0x9aa2a4), neu=new THREE.Color(0xeef4f8);
   [-1,1].forEach(function(s){
     var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], prev=null;
@@ -344,14 +337,17 @@ var marcs=[];
   for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
   /* Paret de la zona de la boca del túnel d'entrada */
   for(i=0;i<16;i++){ var b=Math.PI*i/15; [45.2,24.8].forEach(function(q){ posa(GEO.roc,0x848e94,Math.cos(b)*4.6,Math.sin(b)*5.4+0.4,q,{s:1.5+soroll(i,q)*0.6,ry:i,rx:i,varia:0.3}); }); }
+  fornOn=null;
 })();
 
 /* ---------- La riba del llac final ---------- */
 (function riba(){
+  fornOn='riba';
   var cx=120, cz=-184;
   for(var i=0;i<15;i++){ var a=i/15*Math.PI*2+0.2, r=60+soroll(i,1)*6, h=15+soroll(i,2)*20;
     posa(new THREE.ConeGeometry(h*0.8,h,7,3),i%3?0x5c7a86:0x6d8791,cx+Math.cos(a)*r,h/2-3,cz+Math.sin(a)*r,{ry:i,varia:0.3}); if(h>24)posa(new THREE.ConeGeometry(h*0.25,h*0.3,7,1),0xf1f6fa,cx+Math.cos(a)*r,h*0.86-2.7,cz+Math.sin(a)*r,{ry:i,varia:0.1}); }
   for(i=0;i<74;i++){ a=soroll(i,5)*Math.PI*2; r=32+soroll(i,6)*13; var x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r, s=0.8+soroll(i,7)*0.9; if(x<109&&Math.abs(z-cz)<15)continue;
     if(i%5===0){ posa(GEO.roc,0x8b9496,x,0.3,z,{s:s*1.5,ry:i,varia:0.3}); continue; }
     posa(GEO.cil,0x5a3f28,x,0.6*s,z,{sx:0.17*s,sy:1.3*s,sz:0.17*s}); for(var k=0;k<3;k++)posa(GEO.con,k?0x3f7a48:0x2f6340,x,(1.7+k*1.05)*s,z,{sx:(1.5-k*0.38)*s,sy:1.7*s,sz:(1.5-k*0.38)*s,ry:i+k,varia:0.25}); }
+  fornOn=null;
 })();

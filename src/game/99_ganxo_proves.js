@@ -6,7 +6,7 @@ if(/[?&]proves/.test(location.search)){
     tryShoot:tryShoot, inPool:inPool, FY:function(z){return FY(z);}, updateWorld:function(dt){updateWorld(dt);},
     tapPoint:tapPoint, keys:keys, touch:touch, barricades:barricades, boomCrystals:boomCrystals,
     setPos:function(x,z,y){ G.px=x; G.pz=z; G.py=(y===undefined?groundY(x,z):y); G.vy=0; G.anim=null; },
-    ext:{ get flyLights(){return flyLights;}, AIR_POCKETS:AIR_POCKETS, zip2:zip2, headLamp:headLamp, TUNING:TUNING, throwLight:throwLight, sonicPulse:sonicPulse, toggleJournal:toggleJournal, makeSpider:function(x,z){return makeSpider(x,z);}, makeBat:function(x,z){return makeBat(x,z);}, makeBeetle:function(x,z){return makeBeetle(x,z);}, makeLizard:function(x,z){return makeLizard(x,z);}, practiceTargets:practiceTargets, camera:camera }
+    ext:{ get flyLights(){return flyLights;}, AIR_POCKETS:AIR_POCKETS, CIRCUITS:CIRCUITS, SALES:SALES, FITXES:FITXES, RASTRES:RASTRES, ESFONDRES:ESFONDRES, rutaCap:function(x,z){return rutaCap(x,z);}, lliure:function(x,z){return inWalk(x,z)&&!blockedAt(x,z);}, zip2:zip2, headLamp:headLamp, TUNING:TUNING, throwLight:throwLight, sonicPulse:sonicPulse, toggleJournal:toggleJournal, makeSpider:function(x,z){return makeSpider(x,z);}, makeBat:function(x,z){return makeBat(x,z);}, makeBeetle:function(x,z){return makeBeetle(x,z);}, makeLizard:function(x,z){return makeLizard(x,z);}, practiceTargets:practiceTargets, camera:camera }
   };
 }
 if(/[?&]proves/.test(location.search)){

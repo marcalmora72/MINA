@@ -7,13 +7,13 @@ var RASTRES=[
    diu:[['En Bernat','Una foto vella','Una noia amb una gàbia. Al darrere hi diu: «Ermínia i Espurna, torn de nit».',5]]},
   {id:'gabia',x:-3.9,z:-2.6,titol:'Un canari amb aigua neta',diari:'La gàbia tenia aigua fresca. Algú havia passat per aquí feia poc.',btn:'OBRE',
    diu:[['En Bernat','Hola, menuda','Un canari. I té aigua neta. Aquí ha vingut algú avui.',4.5],['Ràdio · Marta','Un canari?','Un canari, dius? No hi baixa ningú, aquí, des de fa anys.',4.5]]},
-  {id:'tall',x:-3.9,z:-26.6,titol:'Un tall net',diari:'El cable no està cremat. L\'han tallat amb una tenalla, i han deixat els caps ben lligats.',
+  {id:'tall',x:-3.9,z:-28.6,titol:'Un tall net',diari:'El cable no està cremat. L\'han tallat amb una tenalla, i han deixat els caps ben lligats.',
    diu:[['En Bernat','Això no s\'ha cremat','És un tall net, de tenalla. I els caps, ben lligats perquè no facin mal a ningú.',5.5],['Ràdio · Marta','Tallat?','Qui voldria deixar la mina a les fosques?',4]]},
-  {id:'campament',x:3.7,z:-69.2,titol:'Un termo tebi',diari:'Una manta plegada i un termo encara tebi, amagats a les trinxeres.',
+  {id:'campament',x:31.6,z:-78.6,titol:'Un termo tebi',diari:'Una manta plegada i un termo encara tebi, amagats a les trinxeres.',
    diu:[['En Bernat','Algú dorm aquí','Una manta ben plegada. I el termo encara és tebi.',5]]},
   {id:'ratlles',x:-4.0,z:-117.4,titol:'Ratlles de guix',diari:'Dates i ratlles a la paret. Cada setmana, l\'aigua un pam més amunt.',
    diu:[['En Bernat','Ratlles de guix','Hi ha dates. Cada setmana, l\'aigua un pam més amunt.',5],['Ràdio · Marta','La lletra','Bernat… com és, la lletra?',3.5],['En Bernat','Les as','Inclinada. Les as semblen oques.',3.5],['Ràdio · Marta','…','Continua baixant.',3]]},
-  {id:'carta',x:3.8,z:-161.2,titol:'Una carta per a la Marta',diari:'«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',
+  {id:'carta',x:46.2,z:-138.4,titol:'Una carta per a la Marta',diari:'«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',
    diu:[['En Bernat','Hi ha el teu nom','Marta, hi ha un sobre. Hi diu el teu nom.',4],['Ràdio · Marta','Llegeix-lo','Llegeix-me\'l. Si us plau.',3.5],['En Bernat','La carta','«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',6.5],['Ràdio · Marta','La padrina','A mi també m\'ho va dir. I li vaig contestar que descansés.',5]]},
   {id:'paret',x:3.6,z:-191.6,titol:'La paret de l\'est',diari:'Esquerdada de dalt a baix. Algú hi ha clavat falques de fusta, una per una.',
    diu:[['En Bernat','Tenia raó','La paret està esquerdada de dalt a baix. Hi ha falques clavades, una per una. Això són setmanes de feina.',6.5],['Ràdio · Marta','L\'Ermínia','La meva padrina té setanta-vuit anys, Bernat.',4.5],
@@ -35,8 +35,8 @@ story=(function(_s){ return function(who,title,text,dur){ if(storyQ.length>7)sto
     carta:function(g){ peca(g,B(0.7,1.0,0.7),fusta,0.2,0.5,0); peca(g,B(0.42,0.03,0.3),paper,0.15,1.03,0,[0,0.3,0]); },
     paret:function(g){ var p=[[0,0.1],[0.35,0.9],[0.05,1.6],[0.5,2.4],[0.15,3.2],[0.55,4.1]]; for(var i=0;i<5;i++){ var a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]); peca(g,B(0.12,L+0.1,0.13),negre,0.85,(a[1]+b[1])/2,(a[0]+b[0])/2-0.2,[Math.atan2(b[0]-a[0],b[1]-a[1]),0,0]); peca(g,B(0.7,0.13,0.2),fusta,0.7,(a[1]+b[1])/2,(a[0]+b[0])/2-0.2,[0,0,0.14]); } peca(g,B(0.05,3.8,0.05),new THREE.MeshBasicMaterial({color:0x7fe4ff}),0.8,1.9,-0.1); }
   };
-  RASTRES.forEach(function(r){ var g=new THREE.Group(); g.position.set(r.x,(r.z>6?0:FY(r.z))+(r.y||0),r.z); g.userData.mobil=true; FES[r.id](g); scene.add(g); r.g=g; r.fet=false;
-    if(r.z<6)zonesLlum.push({x:r.x*0.9,y:FY(r.z)+1.9,z:r.z,color:0xffe0b0,i:4,d:6}); });
+  RASTRES.forEach(function(r){ var g=new THREE.Group(); g.position.set(r.x,(r.z>6?0:solY(r.x,r.z))+(r.y||0),r.z); g.userData.mobil=true; FES[r.id](g); scene.add(g); r.g=g; r.fet=false;
+    if(r.z<6)zonesLlum.push({x:r.x*0.97,y:solY(r.x,r.z)+1.9,z:r.z,color:0xffe0b0,i:4,d:6}); });
 })();
 function troba(r,callat){
   if(r.fet)return; r.fet=true;
@@ -69,13 +69,7 @@ var aiguaFinal=null, finalT=0;
   aiguaFinal=new THREE.Mesh(new THREE.PlaneGeometry(10.4,46,4,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2e9bc0,transparent:true,opacity:0.72,depthWrite:false}));
   aiguaFinal.position.set(0,-12.4,-186); aiguaFinal.visible=false; aiguaFinal.userData.mobil=true; scene.add(aiguaFinal);
   /* La Marta i l'Ermínia a la barca */
-  function persona(x,z,alt,roba,cabell,mocador){
-    var g=new THREE.Group(); g.position.set(x,0.6,z); boatGroup.add(g); function L(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true});}
-    function m(geo,c,px,py,pz,o){ var q=new THREE.Mesh(geo,L(c)); q.position.set(px,py,pz); if(o)q.rotation.set(o[0],o[1],o[2]); g.add(q); return q; }
-    m(new THREE.CapsuleGeometry(0.25,0.55*alt,4,8),roba,0,0.55*alt,0); m(new THREE.SphereGeometry(0.21,10,8),0xe0a987,0,1.18*alt,0); m(new THREE.SphereGeometry(0.235,10,8,0,6.3,0,1.75),cabell,0,1.22*alt,-0.03);
-    if(mocador)m(new THREE.TorusGeometry(0.2,0.06,6,12),mocador,0,0.95*alt,0,[1.57,0,0]);
-    g.bras=new THREE.Group(); g.bras.position.set(0.27,0.85*alt,0); g.add(g.bras); var b=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.5,4,6),L(roba)); b.position.y=0.28; g.bras.add(b); m(new THREE.CapsuleGeometry(0.075,0.42,4,6),roba,-0.29,0.6*alt,0.05,[-0.4,0,0.15]); return g; }
-  boatGroup.marta=persona(0.1,0.9,1.05,0xd9573a,0x3a2418,0xffd23f); boatGroup.erminia=persona(-0.05,-0.8,0.86,0x3f5f7a,0xe8ecef,0x9c4338);
+  boatGroup.marta=fesPersona('marta',boatGroup,0.1,0.9); boatGroup.erminia=fesPersona('erminia',boatGroup,-0.05,-0.8);
 })();
 doInteract=(function(_d){ return function(it){
   var abans=G.finaleStage; _d(it);

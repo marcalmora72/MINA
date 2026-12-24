@@ -24,8 +24,8 @@
     var ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.72,28),
       new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0.85,side:THREE.DoubleSide}));
     ring.rotation.x=-Math.PI/2;
-    ring.position.set(cp.x,FY(cp.z)+0.06,cp.z); scene.add(ring);
-    var bolt=textSprite('⚡'); bolt.position.set(cp.x,FY(cp.z)+2.9,cp.z); scene.add(bolt);
+    ring.position.set(cp.x,cp.y+0.06,cp.z); scene.add(ring);
+    var bolt=textSprite('⚡'); bolt.position.set(cp.x,cp.y+2.9,cp.z); scene.add(bolt);
     cableMarks.push({cp:cp,ring:ring,bolt:bolt});
   });
   /* Avís com el del mirador quan ets a prop d'un quadre */
@@ -56,7 +56,7 @@
 
   /* 4. Menjar i beure junts, sobre un tauló-prestatge en una roca;
         i les vies desallotjades: res no les ocupa. */
-  var shelfSpots=[[-3.9,-14],[3.9,-31],[-3.9,-52],[3.9,-74],[-3.9,-96],[3.9,-128],[-3.9,-160],[3.9,-188]];
+  var shelfSpots=[[-3.9,-14],[-3.9,-33.4],[-3.9,-52],[3.9,-74],[-3.9,-96],[3.9,-128],[-3.9,-160],[3.9,-188]];
   var pairs=[];
   pickups.forEach(function(p){
     if(p.kind==='water'||p.kind==='can')pairs.push(p);
@@ -176,7 +176,7 @@
       m.ring.visible=on; m.bolt.visible=on;
       if(on){
         var s=1+Math.sin(t)*0.18; m.ring.scale.set(s,s,1);
-        m.bolt.position.y=FY(m.cp.z)+2.9+Math.sin(t*1.4)*0.12;
+        m.bolt.position.y=m.cp.y+2.9+Math.sin(t*1.4)*0.12;
         if(Math.hypot(G.px-m.cp.x,G.pz-m.cp.z)<3.2)nearPanel=true;
       }
     });

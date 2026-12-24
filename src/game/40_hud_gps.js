@@ -70,6 +70,7 @@
     {nom:'Mirador de la vall',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
     {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada a la mina',x:0,z:6.8}
   ];
+  window.objectiveTarget=objectiveTarget;
   function objectiveTarget(){
     if(G.finaleStage===1)return {nom:'Conducte al llac · nedant!',x:3.4,z:-201,icon:'🌊'};
     if(G.finaleStage===2)return {nom:'La barca de la Marta',x:124,z:-188,icon:'⛵'};
@@ -103,8 +104,8 @@
     /* Passadís i cambres */
     g.fillStyle='rgba(214,190,140,0.28)';
     g.fillRect(X(-4.6),Y(112),9.2*scale,(112+208)*scale);
-    g.fillRect(X(4.6),Y(-97),9.4*scale,11*scale);
-    g.fillRect(X(-14),Y(-105),9.4*scale,11*scale);
+    pintaCircuits(g,X,Y,scale,'rgba(150,134,98,0.75)');
+    ESFONDRES.forEach(function(z){ g.fillStyle='#5a4632'; g.fillRect(X(-4.6),Y(z+1.6),9.2*scale,3.2*scale); });
     g.fillStyle='rgba(90,180,230,0.55)';
     g.fillRect(X(4.6),Y(2.5),6*scale,7*scale);
     g.fillRect(X(-10.6),Y(-7.5),6*scale,7*scale);
@@ -131,7 +132,8 @@
     if(typeof mapMarks!=='undefined'&&mapMarks){ g.font='bold 20px sans-serif'; g.textAlign='center';
       mapMarks.forEach(function(m){ g.fillText('📌',X(m.x),Y(m.z)+7); }); }
     /* Objectiu */
-    var ob=objectiveTarget();
+    var ob=objectiveTarget(), ru=G.pz<=6?rutaViva(ob.x,ob.z):null;
+    if(ru){ g.strokeStyle='rgba(125,255,138,.9)'; g.lineWidth=5; g.setLineDash([9,9]); g.beginPath(); g.moveTo(X(G.px),Y(G.pz)); ru.pts.slice(1).forEach(function(p){g.lineTo(X(p.x),Y(p.z));}); g.stroke(); g.setLineDash([]); }
     g.strokeStyle='#7dff8a'; g.lineWidth=4;
     g.beginPath(); g.arc(X(ob.x),Y(ob.z),15+Math.sin(elapsed*6)*4,0,7); g.stroke();
     /* En Bernat, amb la direcció on mira */
@@ -143,7 +145,7 @@
     g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
     g.fillText('GPS',10,22);
     /* Text d'objectiu amb fletxa relativa, sense distàncies */
-    var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
+    var mi=ru||ob, dx=mi.x-G.px,dz=mi.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
     gpsObj.innerHTML=ob.icon+' <b>'+ob.nom+'</b><br><span id="gpsFletxa" style="transform:rotate('+
       Math.round(rel*180/Math.PI)+'deg)">⬆</span> ⭐ '+G.score;
@@ -154,7 +156,7 @@
   function updateSigns(){
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
-      if(Math.abs(FY(G.pz)-(s.y||0))>4)d=999;
+      if(Math.abs(solY(G.px,G.pz)-(s.y||0))>4)d=999;
       if(d>11){ s.shownAt=null; s.gone=false; signSeen[s.text]=false; }
       if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;

@@ -74,10 +74,14 @@ movePlayer=function(dt){
   var dir=fwd<0?-1:1, moving=Math.abs(fwd)>0.05;
   if(moving){
     G.walkT+=dt*9*Math.abs(fwd);
+    var ax0=G.px, az0=G.pz, pas=speed*dt;
     var nx=G.px+fx*dir*speed*dt;
     if(inWalk(nx,G.pz)&&!blockedAt(nx,G.pz)&&stepOK(nx,G.pz))G.px=nx;
     var nz=G.pz+fz*dir*speed*dt;
     if(inWalk(G.px,nz)&&!blockedAt(G.px,nz)&&!gateBlock(G.pz,nz,G.px)&&stepOK(G.px,nz))G.pz=nz;
+    /* topa de cara amb una cantonada de roca: la ressegueix en lloc d'encallar-se */
+    if(Math.hypot(G.px-ax0,G.pz-az0)<pas*0.35)for(var gi=0;gi<6;gi++){ var ga=[0.5,-0.5,0.95,-0.95,1.35,-1.35][gi], gc=Math.cos(ga), gs=Math.sin(ga), qx=ax0+(fx*gc-fz*gs)*dir*pas*0.8, qz=az0+(fx*gs+fz*gc)*dir*pas*0.8;
+      if(inWalk(qx,qz)&&!blockedAt(qx,qz)&&!gateBlock(az0,qz,qx)&&stepOK(qx,qz)){ G.px=qx; G.pz=qz; break; } }
     if(inPool(G.px,G.pz)&&Math.random()<dt*6){ burst(G.px,G.py+0.35,G.pz,0x9fd8ff,2,1.2,0.3,3); if(Math.random()<0.3)sSplash(); }
   }
   legL.rotation.x=moving?Math.sin(G.walkT)*0.65:0;
@@ -274,6 +278,7 @@ updateCamera=function(dt){
     if(dins)return x>0.95&&x<4.4&&z>77.3&&z<86.7;
     if(estret&&Math.abs(x)>2.4)return false;
     /* marge perquè la càmera no entri a la roca, que fa panxa cap endins */
+    if(Math.abs(x)>5.2&&x<60&&z<4&&cirDe(x,z)>=0)return campCova(x,z,_lat).d<-0.75&&!PILARS.some(function(q){return Math.hypot(x-q[0],z-q[1])<q[2]+0.5;});
     var m=z<6?0.75:0.1; return inWalk(x+m,z)&&inWalk(x-m,z)&&(Math.abs(x)<4||(inWalk(x,z+m)&&inWalk(x,z-m)));
   }
   var k2=1; for(var t=0.12;t<=1.001;t+=0.08){ if(!lliure(G.px+(rx*lat-fx*dist)*t,G.pz+(rz*lat-fz*dist)*t)){ k2=Math.max(0.16,t-0.1); break; } }

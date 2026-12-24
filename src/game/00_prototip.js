@@ -129,12 +129,9 @@ box(0.5,1.1,0.5,MAT.darkMetal,0.35,0.55,0,tapGroup);
 /* Walkable areas */
 var WALK=[
   {x0:-4.6,x1:4.6,z0:6,z1:-208},
-  {x0:4.6,x1:6.2,z0:-101.2,z1:-104.8},   /* coll de la cambra est: el tanquen els taulons */
-  {x0:6.2,x1:14.0,z0:-97.5,z1:-108.5},
-  {x0:-6.2,x1:-4.6,z0:-109.2,z1:-112.8}, /* coll de la cambra oest */
-  {x0:-14.0,x1:-6.2,z0:-105.5,z1:-116.5}
-];
-function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return false; }
+  {x0:-14.0,x1:-11.5,z0:-108.4,z1:-113.6} /* cornisa de la cambra oest */
+]; /* els circuits laterals: 00_a_circuits.js */
+function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return latDins(x,z); }
 
 /* Gates at the end of floors 1-4 */
 var gates=[];
@@ -153,7 +150,7 @@ var zoneLights=[];
 /* ================= CABLE REPAIR POINTS ================= */
 var cablePoints=[];
 function makeCable(floor,x,z,label){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
   var side=x>0?1:-1; if(Math.abs(x)>6) side=x>0?1:-1;
   box(0.3,2.4,0.3,MAT.wood,0,1.2,0,g);
   var panelM=new THREE.MeshStandardMaterial({color:0xb03024,emissive:0x661108,emissiveIntensity:0.7,roughness:0.5,metalness:0.4}); /* vermell: no funciona */
@@ -167,13 +164,13 @@ function makeCable(floor,x,z,label){
   cablePoints.push(cp); return cp;
 }
 makeCable(1, 4.55,-14,"Cable de la galeria");
-makeCable(1,-4.55,-30,"Cable de la galeria");
-makeCable(2,-4.55,-56,"Cable de les trinxeres");
-makeCable(2, 4.55,-73,"Cable de les trinxeres");
-makeCable(3, 4.55,-93,"Cable dels túnels");
-makeCable(3, 13.6,-103,"Cable del túnel amagat");
-makeCable(4,-4.55,-140,"Cable de la galeria inundada");
-makeCable(4, 4.55,-157,"Cable de la galeria inundada");
+makeCable(1,52.3,-10.6,"Cable de la llumeria");
+makeCable(2,53.7,-65.5,"Cable del gran tall");
+makeCable(2,-54.2,-55.5,"Cable de les vagonetes");
+makeCable(3,-56.6,-104,"Cable del bosc de pedra");
+makeCable(3,52.5,-102,"Cable del túnel amagat");
+makeCable(4,-55.6,-149,"Cable del llac cec");
+makeCable(4,53.6,-143,"Cable del jardí de llum");
 makeCable(5, 4.55,-188,"Cable del transformador");
 var tapPoint={kind:'tap',x:-3.3,z:-196,y:-12,done:false,label:"EL TAP · la vàlvula del fons"};
 
@@ -251,7 +248,7 @@ function updateParticles(dt){
 /* ================= ENEMIES (strange mine creatures — never people) ================= */
 function tagTargets(group,ent){ group.traverse(function(o){ if(o.isMesh){o.userData.ent=ent;} }); }
 function makeBat(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var bodyM=new THREE.MeshStandardMaterial({color:0x3a2b4d,roughness:0.8});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,10),bodyM); body.scale.set(1,0.85,1.25); g.add(body);
   var eyeM=new THREE.MeshStandardMaterial({color:0xffdd55,emissive:0xffbb00,emissiveIntensity:2});
@@ -265,7 +262,7 @@ function makeBat(x,z){
   tagTargets(g,e); enemies.push(e); return e;
 }
 function makeSpider(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var bodyM=new THREE.MeshStandardMaterial({color:0x241a20,roughness:0.7});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,10),bodyM); body.scale.set(1,0.75,1.2); body.position.y=0.42; g.add(body);
   var head2=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,8),bodyM); head2.position.set(0,0.38,-0.38); g.add(head2);
@@ -282,7 +279,7 @@ function makeSpider(x,z){
   tagTargets(g,e); enemies.push(e); return e;
 }
 function makeBeetle(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var shellM=new THREE.MeshStandardMaterial({color:0x5d4a33,roughness:0.55,metalness:0.35});
   var shell=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,10),shellM); shell.scale.set(1,0.72,1.25); shell.position.y=0.42; g.add(shell);
   var hornM=new THREE.MeshStandardMaterial({color:0xd8cfc0,roughness:0.5});
@@ -308,7 +305,7 @@ function spawnFor(z){
 
 /* ================= TREASURES (secondary, hidden) ================= */
 function makeTreasure(x,z,kind){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   if(kind==='chest'){
     box(0.72,0.42,0.5,MAT.woodDark,0,0.21,0,g);
     var lid=box(0.72,0.2,0.5,MAT.wood,0,0.5,0,g); lid.rotation.x=-0.25;
@@ -327,7 +324,7 @@ function makeTreasure(x,z,kind){
   treasures.push(t); return t;
 }
 makeTreasure(-3.9,-21,'ruby');
-makeTreasure(3.9,-49,'chest');
+makeTreasure(3.9,-46.8,'chest');
 makeTreasure(-2.8,-66,'emerald');
 makeTreasure(12.6,-107,'chest');
 makeTreasure(-12.6,-114,'sapphire');
@@ -338,19 +335,19 @@ makeTreasure(2.5,-183,'emerald');
 /* ================= EXPLOSIVE CRYSTALS (shootable) ================= */
 var boomCrystals=[];
 function makeBoom(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var base=new THREE.Mesh(rockGeo,MAT.rock); base.scale.set(0.55,0.4,0.55); base.position.y=0.15; g.add(base);
   var cm=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),new THREE.MeshStandardMaterial({color:0xff6a2a,emissive:0xcc3300,emissiveIntensity:1.1,roughness:0.25}));
   cm.position.y=0.75; cm.scale.y=1.6; g.add(cm);
   var b={kind:'boom',g:g,x:x,z:z,dead:false};
   tagTargets(g,b); boomCrystals.push(b); return b;
 }
-makeBoom(3.6,-27); makeBoom(-3.6,-60); makeBoom(3.6,-99); makeBoom(-3.6,-143); makeBoom(3.4,-176);
+makeBoom(-3.6,-60); makeBoom(24.6,-97.6); makeBoom(3.6,-146.5); makeBoom(-3.4,-182);
 
 /* ================= BARRICADES (shootable planks) ================= */
 var barricades=[];
 function makeBarricade(x,z,alongX){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var w=alongX?3.2:0.25, d=alongX?0.25:3.2;
   for(var i=0;i<5;i++){ var p=box(w,0.5,d,MAT.wood,0,0.35+i*0.58,0,g); if(alongX)p.rotation.z=(i-2)*0.03; else p.rotation.x=(i-2)*0.03; }
   box(alongX?0.3:0.25,3.1,alongX?0.25:0.3,MAT.woodDark,alongX?-1.4:0,1.55,alongX?0:-1.4,g);
@@ -363,13 +360,12 @@ function makeBarricade(x,z,alongX){
 }
 makeBarricade(4.55,-103,false);   // hidden tunnel A entrance
 makeBarricade(-4.55,-111,false);  // hidden tunnel B entrance
-makeBarricade(-2.6,-64,true);     // trench floor barricade (walk around or shoot)
 
 /* ================= TRAPS: pits/trenches, spikes ================= */
 var pits=[]; /* sense esvorancs, a petició de Marçal */
 var spikes=[];
 function makeSpike(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   box(1.5,0.08,1.5,MAT.darkMetal,0,0.04,0,g);
   var tips=new THREE.Group(); g.add(tips);
   var tipM=new THREE.MeshStandardMaterial({color:0xc8ccd2,roughness:0.3,metalness:0.9});
@@ -570,7 +566,7 @@ function spawnFallRock(x,z,vy){
   m.userData.ent={kind:'rock'}; dyn.add(m);
   fallRocks.push({m:m,vy:vy||0});
 }
-function warnThenRock(x,z,delay){
+function warnThenRock(x,z,delay){ if(!inWalk(x,z))return;
   var y=FY(z);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.06,8,24),new THREE.MeshBasicMaterial({color:0xff4433}));
   ring.rotation.x=Math.PI/2; ring.position.set(x,y+0.1,z); dyn.add(ring);
@@ -621,7 +617,7 @@ var LEDGE={x0:-14.0,x1:-11.5,z0:-114,z1:-108,y:-4};
 function groundY(x,z){
   if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
   if(inPool(x,z))return G.diving?-10.3:-9.3;
-  return FY(z);
+  return solY(x,z);
 }
 
 /* ================= STATIC BLOCKERS (narrow tunnel, rock wall) ================= */
@@ -653,7 +649,7 @@ function blockedAt(x,z){
 }
 
 /* ================= ZIPLINE (floor 2, over the trench) ================= */
-var zip={x:3.4,z0:-65.4,z1:-73.2,y0:FY(-65.4)+3.6,y1:FY(-73.2)+2.1};
+var zip={x:48,z0:-61.2,z1:-70.8,y0:FY(-61.2)+3.6,y1:FY(-70.8)+2.1};
 (function buildZip(){
   var pts=[new THREE.Vector3(zip.x,zip.y0,zip.z0),new THREE.Vector3(zip.x,zip.y1,zip.z1)];
   var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xcccccc}));
@@ -685,7 +681,7 @@ var fireflies={active:false,pts:null,light:null,data:[]};
 /* ================= PICKUPS (survival + collectibles) ================= */
 var pickups=[];
 function addPickup(kind,x,z,opts){
-  opts=opts||{}; var y=opts.y!==undefined?opts.y:FY(z);
+  opts=opts||{}; var y=opts.y!==undefined?opts.y:solY(x,z);
   var g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   if(kind==='water'){
     var b=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.42,10),new THREE.MeshStandardMaterial({color:0x2e8fd8,roughness:0.3}));
@@ -716,9 +712,9 @@ function addPickup(kind,x,z,opts){
 }
 addPickup('water',-3.8,-10); addPickup('can',2.5,-27);
 addPickup('water',3.8,-58); addPickup('can',-3.8,-74);
-addPickup('dynamite',8,-100);
-addPickup('water',6,-106); addPickup('can',-7,-115.5);
-addPickup('flower',-13,-116.3); addPickup('flower',-12.2,-106.5);
+addPickup('dynamite',7.4,-101.4);
+addPickup('water',7,-105.4); addPickup('can',-7.6,-114.4);
+addPickup('flower',-10.6,-115.4); addPickup('flower',-12,-107);
 addPickup('mineral',-12.8,-110.5,{y:LEDGE.y});
 addPickup('dynamite',-3.8,-136); addPickup('water',-3.5,-144);
 addPickup('mineral',0,-153.5,{y:-10.6,needDive:true}); addPickup('can',-2.5,-152,{y:-10.6,needDive:true});
@@ -730,7 +726,7 @@ addPickup('water',3.8,-182); addPickup('can',-3.8,-193); addPickup('mineral',-2,
 /* ================= LIGHT POINTS (connectable lamp posts) ================= */
 var lightPoints=[];
 function addLightPoint(x,z,label){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var post=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.0,8),MAT.darkMetal); post.position.y=1.0; post.castShadow=true; g.add(post);
   var lampM=new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0xffdf80,emissiveIntensity:0.08});
   var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,10),lampM); lamp.position.y=2.05; g.add(lamp);
@@ -738,7 +734,7 @@ function addLightPoint(x,z,label){
   var lp={kind:'light',x:x,z:z,done:false,light:pl,lampMat:lampM,label:label};
   lightPoints.push(lp); return lp;
 }
-addLightPoint(-3.9,-63.5,"Punt de llum de la trinxera");
+addLightPoint(-3.9,-57.5,"Punt de llum de la trinxera");
 addLightPoint(12.2,-99,"Punt de llum del túnel amagat");
 addLightPoint(9.6,-152,"Punt de llum de la cova secreta");
 
@@ -770,7 +766,7 @@ function useDynamite(){
 }
 function explodeDynamite(){
   var d=liveDyn; liveDyn=null; dyn.remove(d.g); sBoom(); G.shake=Math.min(0.7,G.shake+0.4);
-  var y=FY(d.z);
+  var y=solY(d.x,d.z);
   burst(d.x,y+0.6,d.z,0xff7a2a,36,8,0.8,5,1.7); burst(d.x,y+0.6,d.z,0xffd23f,18,5,0.6,5,1.2);
   burst(d.x,y+0.6,d.z,0x8a7360,20,6,0.9,4,1.4);
   enemies.slice().forEach(function(e){ if(Math.hypot(e.x-d.x,e.z-d.z)<3.8){ e.hp-=5; if(e.hp<=0)killEnemy(e); } });
@@ -787,7 +783,7 @@ function explodeDynamite(){
 
 /* ================= PLATFORMS (safe spots in the flooded floor) ================= */
 var PLATFORMS=[
-  {x0:3.2,x1:4.6,z0:-141.5,z1:-139,y:-8.15},
+  {x0:3.2,x1:4.6,z0:-137,z1:-134.5,y:-8.15},
   {x0:-4.6,x1:-3.2,z0:-153.5,z1:-151,y:-8.15}
 ];
 PLATFORMS.forEach(function(p){
@@ -798,14 +794,14 @@ function groundY2(x,z){
   if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
   for(var i=0;i<PLATFORMS.length;i++){ var p=PLATFORMS[i]; if(x>=p.x0&&x<=p.x1&&z<=p.z0&&z>=p.z1)return p.y; }
   if(inPool(x,z))return G.diving?-10.3:-9.3;
-  return FY(z);
+  return solY(x,z);
 }
 groundY=groundY2;
 
 WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5}); /* segona cova sota l'aigua */
 /* ================= LIZARDS + NESTS WITH EGGS ================= */
 function makeLizard(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var skinM=new THREE.MeshStandardMaterial({color:0x4d8a3a,roughness:0.6});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),skinM); body.scale.set(0.8,0.55,1.5); body.position.y=0.3; g.add(body);
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),skinM); head.scale.set(0.9,0.7,1.3); head.position.set(0,0.32,-0.5); g.add(head);
@@ -832,7 +828,7 @@ function makeNest(x,z,y){
   var n={g:g,x:x,z:z,found:false,spawned:false};
   nests.push(n); return n;
 }
-makeNest(12.4,-98.2,-6);
+makeNest(8,-99.2,-6);
 makeNest(-8.6,-153,-9);
 G.nestsFound=0;
 
@@ -851,7 +847,7 @@ makeKey('keyCopper',3.9,-76.5,-3);
 makeKey('keySilver',-9.6,-154.6,-9);
 var baguls=[];
 function makeBagul(id,x,z,keyKind,label,mapFloor){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   box(1.05,0.6,0.72,MAT.woodDark,0,0.3,0,g);
   var lid=box(1.05,0.28,0.72,MAT.wood,0,0.72,-0.05,g);
   box(1.09,0.1,0.76,MAT.metal,0,0.45,0,g);
@@ -915,7 +911,7 @@ function doInteract(it){
     if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre és dins l\'aigua. Primer, el tap.',4.5); return; }
     cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44); if(cp.panelMat){cp.panelMat.color.setHex(0x1f8a3d); cp.panelMat.emissive.setHex(0x0d5a24);} /* verd: funciona */
     sFixed(); addScore(200); G.cablesTotal++;
-    zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
+    encenZona(cp);
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
     if(done<fc.length){ story('Ràdio · Marta','Un de menys','Aquí dalt s\'ha encès un pilot. Aquest ja el tens.',4); }
     else {
@@ -1012,7 +1008,7 @@ function collectPickups(){
     }
   }
   for(var t=0;t<treasures.length;t++){ var tr=treasures[t]; if(tr.taken)continue;
-    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<1.3&&Math.abs(G.py-FY(tr.z))<1.8){
+    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<1.3&&Math.abs(G.py-solY(tr.x,tr.z))<1.8){
       tr.taken=true; tr.g.visible=false; G.treasures++; sPickup(); addScore(250);
       if(G.treasures===1)story('En Bernat','Un tresor dels antics','Una gemma dels miners de fa un segle. No és la missió… però farà bonic a la vitrina del poble.',4.5);
       updateHUD();
@@ -1117,7 +1113,7 @@ function updateWorld(dt){
   btnDive.style.display=inPool(G.px,G.pz)?'block':'none';
   btnDive.textContent=G.diving?'PUJA':'BUSSEJA';
   /* spawns by progress */
-  spawnMarks.forEach(function(m){ if(!m.done&&G.pz<m.z+15){ m.done=true; if(enemies.length<7)spawnFor(m.z); } });
+  spawnMarks.forEach(function(m){ if(!m.done&&G.pz<m.z+15&&Math.abs(G.px)<5){ m.done=true; if(enemies.length<7)spawnFor(m.z); } });
   checkBeats();
   /* enemies */
   for(var i=enemies.length-1;i>=0;i--){ var e=enemies[i];
@@ -1134,7 +1130,7 @@ function updateWorld(dt){
       else if(inWalk(ex,e.z)&&!blockedAt(ex,e.z))e.x=ex;
       else if(inWalk(e.x,ez)&&!blockedAt(e.x,ez))e.z=ez;
     }
-    var ey=FY(e.z);
+    var ey=solY(e.x,e.z);
     if(e.kind==='bat'){ e.g.position.set(e.x,ey+2.3+Math.sin(e.flap*1.7)*0.3,e.z);
       if(e.wl){ e.wl.rotation.y=Math.sin(e.flap*2.2)*0.75; e.wr.rotation.y=-Math.sin(e.flap*2.2)*0.75; } }
     else if(e.kind==='lizard'){ e.g.position.set(e.x,ey+Math.abs(Math.sin(e.flap*1.6))*0.05,e.z); }
@@ -1173,7 +1169,7 @@ function updateWorld(dt){
   }
   /* falling-rock trap lines */
   rockTraps.forEach(function(rt){
-    if(!rt.done&&G.pz<rt.z){ rt.done=true;
+    if(!rt.done&&G.pz<rt.z&&Math.abs(G.px)<5){ rt.done=true;
       warnThenRock(G.px,G.pz-1,0.9); warnThenRock(G.px+1.2,G.pz-3,1.35); warnThenRock(G.px-1.2,G.pz-5,1.8);
       if(!BEATS.sostre){ BEATS.sostre=true; story('En Bernat','El sostre cruix…','Cau roca! On hi ha la marca vermella, no m\'hi puc quedar.',4); }
     } });
@@ -1187,14 +1183,14 @@ function updateWorld(dt){
   /* falling rocks */
   for(var fi=fallRocks.length-1;fi>=0;fi--){ var r=fallRocks[fi];
     r.vy+=26*dt; r.m.position.y-=r.vy*dt; r.m.rotation.x+=dt*3;
-    var gy=FY(r.m.position.z);
+    var gy=solY(r.m.position.x,r.m.position.z);
     if(r.m.position.y<=gy+0.35){
       if(Math.hypot(G.px-r.m.position.x,G.pz-r.m.position.z)<1.5)hurtPlayer(12);
       burst(r.m.position.x,gy+0.3,r.m.position.z,0x9a8468,10,3,0.4,7); sHit();
       dyn.remove(r.m); fallRocks.splice(fi,1);
     } }
   /* flood wave on floor 4 */
-  if(floorAt(G.pz).n===4){
+  if(floorAt(G.pz).n===4&&Math.abs(G.px)<5){
     if(wave.state==='idle'){ wave.t-=dt;
       if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop per la galeria! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
       if(wave.t<=0){ wave.state='run'; wave.z=-166; wave.mesh.visible=true; sDrain(); } }
@@ -1210,9 +1206,9 @@ function updateWorld(dt){
   cablePoints.forEach(function(cp){
     cp.bulbMat.emissiveIntensity=cp.done?1.3:(1.3+Math.sin(elapsed*7+cp.z)*0.8);
     if(!cp.done){ cp.sparkT-=dt;
-      if(cp.sparkT<=0&&Math.abs(cp.z-G.pz)<26){ cp.sparkT=0.14+Math.random()*0.25;
+      if(cp.sparkT<=0&&Math.hypot(cp.x-G.px,cp.z-G.pz)<26){ cp.sparkT=0.14+Math.random()*0.25;
         burst(cp.x,cp.y+1.6,cp.z,Math.random()<0.5?0xffe27a:0x9fd8ff,2,1.6,0.25,4);
-        if(Math.abs(cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
+        if(Math.hypot(cp.x-G.px,cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
   });
   transfLampMat.emissiveIntensity=G.pendingWin>0?1.4:(1.1+Math.sin(elapsed*6)*0.6);
   /* gates slide */
@@ -1514,9 +1510,9 @@ function makeSign(text,x,y,z,big,rotY){
 
 /* ---- Els llacs dins la galeria: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
 (function lakes(){
-  function alcove(cx,cz,backX,rotY,name){
+  function alcove(cx,cz,llarg,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
-    var dir=backX>0?1:-1, llarg=30;
+    var dir=cx>0?1:-1, k=llarg/30;
     box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
@@ -1532,10 +1528,10 @@ function makeSign(text,x,y,z,big,rotY){
     water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
     /* riba llunyana fosca i muntanyes en silueta, com al mirador */
     var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
-    box(1.4,7,17,darkM,backX+dir*19,3.2,cz).castShadow=false;
+    box(1.4,7,17,darkM,cx+dir*(llarg-0.8),3.2,cz).castShadow=false;
     for(var m=0;m<4;m++){
       var peak=new THREE.Mesh(new THREE.ConeGeometry(3.4+m,6+m*1.6,5),darkM);
-      peak.position.set(backX+dir*(15+m*1.5),2.6+m*0.7,cz-6+m*4);
+      peak.scale.setScalar(0.45+0.55*k); peak.position.set(cx+dir*(20.9+m*1.5)*k,2.6+m*0.7,cz-6+m*4);
       peak.castShadow=false; scene.add(peak);
     }
     box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,7.4,cz).castShadow=false;
@@ -1546,8 +1542,9 @@ function makeSign(text,x,y,z,big,rotY){
       rk.scale.setScalar(0.35+Math.random()*0.4); rk.castShadow=true; scene.add(rk); }
     makeSign(name,cx-dir*0.4,0,cz,false,rotY);
   }
-  alcove(5.2,-1,11.1,-Math.PI/2,'Llac de l\'est');
-  alcove(-5.2,-11,-11.1,Math.PI/2,'Llac de l\'oest');
+  /* el de l'est és més curt: al darrere hi passa la volta de la quadra */
+  alcove(5.2,-1,11.5,-Math.PI/2,'Llac de l\'est');
+  alcove(-5.2,-11,30,Math.PI/2,'Llac de l\'oest');
   box(0.08,0.08,2.6,MAT.woodDark,-4.85,1.0,-6);
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();

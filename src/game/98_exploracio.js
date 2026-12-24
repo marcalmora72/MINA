@@ -24,15 +24,8 @@
   b.addEventListener('pointercancel',deixa);
   b.addEventListener('pointerleave',deixa);
 
-  /* --- Ramalls opcionals (la roca és a 36_galeries.js): premi al fons --- */
-  RAMALLS.forEach(function(r){
-    var y=FY(r.z), n=floorAt(r.z).n;
-    makeSign(['','Ramall del mineral','Ramall de les trinxeres','','Ramall inundat','Ramall del transformador'][n],r.s*4.4,y,r.z,false,r.s>0?-Math.PI/2:Math.PI/2);
-    addPickup('mineral',r.s*11.2,r.z,{y:y}); addPickup('water',r.s*9.5,r.z+1.2,{y:y}); addPickup('can',r.s*9.5,r.z-1.2,{y:y}); if(n>3)addPickup('dynamite',r.s*11.4,r.z-1.4,{y:y});
-    zonesLlum.push({x:r.s*9.6,y:y+2.6,z:r.z,color:NIVELLS[n].accent,i:9,d:12});
-  });
   /* Zones dels plans de Marçal */
-  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-58],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-108],['Pou de Ventilació',-138],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1])+0.6,t[1],false,0); });
+  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-48],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-114.5],['Pou de Ventilació',-131.5],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1])+0.6,t[1],false,0); });
 
   /* --- Escàner al mòbil --- */
   var head=document.getElementById('bigMapHead');

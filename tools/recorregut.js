@@ -25,6 +25,23 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   let s = await E(() => ({ pz: __mina.G.pz, h: __mina.G.health }));
   ok('Entrada fluida: de l\'aparcament (z=108) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
 
+  // Les voltes (v12): inunda a peu el nivell i comprova que tot s'hi toca i que no hi ha drecera
+  s = await E(() => {
+    const X = __mina.ext, st = 0.4, K = (a, b) => a + ',' + b;
+    X.barris = __mina.barricades.map(b => b.dead); __mina.barricades.forEach(b => { b.dead = true; });
+    const inunda = (sense) => { const vist = new Set(), q = [[0, 0]]; vist.add('0,0');
+      const tall = (x, z) => sense && X.CIRCUITS.some(C => Math.abs(x) > 5.2 && Math.abs(x) < 60);
+      for (let h = 0; h < q.length; h++) { const [a, b] = q[h]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = a + i, d = b + j, k = K(c, d); if (vist.has(k)) continue; const x = c * st, z = d * st; if (z > 4 || z < -206 || !X.lliure(x, z) || tall(x, z)) continue; vist.add(k); q.push([c, d]); } }
+      return vist; };
+    const v = inunda(false), prop = (x, z, r) => { for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) if (Math.hypot(i, j) * st < r && v.has(K(Math.round(x / st) + i, Math.round(z / st) + j))) return true; return false; };
+    const r = { metres: Math.round(X.CIRCUITS.reduce((a, C) => a + C.llarg, 0)), sales: X.SALES.filter(q => !prop(q.x, q.z, Math.min(2.4, q.r * 0.7)) && !prop(q.x + q.r * 0.7, q.z, 1.5)).map(q => q.id), fitxes: X.FITXES.filter(q => !prop(q.x, q.z, 1.2)).map(q => q.s), quadres: __mina.cablePoints.filter(q => !prop(q.x, q.z, 2.2)).map(q => q.label), rastres: X.RASTRES.filter(q => q.z < 6 && !prop(q.x, q.z, 2)).map(q => q.id), provisions: __mina.pickups.filter(q => q.z < 6 && Math.abs(q.x) > 14 && !prop(q.x, q.z, 1.2)).length };
+    const u = inunda(true); r.drecera = [...u].some(k => +k.split(',')[1] * st < X.ESFONDRES[0] - 3); __mina.barricades.forEach((b, i) => { b.dead = X.barris[i]; }); return r;
+  });
+  ok('Voltes: més de 900 m nous, amb sales, fitxes, quadres, rastres i provisions a l\'abast a peu', s.metres > 900 && !s.sales.length && !s.fitxes.length && !s.quadres.length && !s.rastres.length && !s.provisions, s);
+  ok('L\'esfondrament obliga a fer la volta (no hi ha drecera)', s.drecera === false, s);
+  s = await E(() => { __mina.setPos(0, -20); const c = __mina.cablePoints[1], r = __mina.ext.rutaCap(c.x, c.z); return r && { d: Math.round(r.dist), recta: Math.round(Math.hypot(c.x, c.z + 20)) }; });
+  ok('La guia porta a peu fins al quadre, sense travessar la roca', s && s.d > s.recta, s);
+
   // 2. Pis 1 sense criatures
   await E(() => __mina.setPos(0, -20)); await wait(1500);
   s = await E(() => ({ n: __mina.enemies.length }));
@@ -55,7 +72,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   const fixCable = async (i) => {
     const act = await E(i => {
       const c = __mina.cablePoints[i];
-      __mina.setPos(Math.abs(c.x) > 6 ? c.x - 0.8 : c.x > 0 ? Math.min(c.x - 0.6, 4.4) : Math.max(c.x + 0.6, -4.4), c.z);
+      __mina.setPos(Math.abs(c.x) > 6 ? c.x - Math.sign(c.x) * 0.9 : c.x > 0 ? Math.min(c.x - 0.6, 4.4) : Math.max(c.x + 0.6, -4.4), c.z);
       const it = __mina.currentInteract(); if (it && it.act === 'cable') __mina.doInteract(it); return it && it.act;
     }, i);
     await until(() => __mina.G.mode === 'quadre', 3000);
@@ -79,8 +96,9 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('Millora pis 1: bateria del focus', s.upg && s.dist > 50, s);
 
   // 4. Tret sònic al pis 2: espanta, no mata
-  await E(() => { __mina.setPos(0, -46); __mina.G.yaw = 0; }); await wait(800);
-  s = await E(() => ({ n: __mina.enemies.length }));
+  await E(() => { __mina.setPos(0, -46); __mina.G.yaw = 0; }); await until(() => __mina.enemies.length > 0, 4000);
+  s = await E(() => ({ n: __mina.enemies.length, mode: __mina.G.mode, z: __mina.G.pz, x: __mina.G.px, anim: !!__mina.G.anim }));
+  if (!s.n) console.log(s);
   ok('Criatures apareixen a partir del pis 2', s.n > 0, s);
   await E(() => { const e = __mina.enemies[0]; __mina.setPos(e.x, e.z + 4); __mina.G.yaw = 0; });
   s = await E(() => { const k = __mina.G.kills; __mina.ext.sonicPulse(); return { k, flee: __mina.enemies.filter(e => e.flee > 0).length }; });
@@ -99,7 +117,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('Millora pis 3: visor subaquàtic', s.upg.visor, s.upg);
 
   // Tirolina del pis 4 amb ganxo
-  await E(() => __mina.setPos(-3.4, -133.6));
+  await E(() => __mina.setPos(__mina.ext.zip2.x, __mina.ext.zip2.z0 - 0.1));
   s = await E(() => { const it = __mina.currentInteract(); if (it && it.act === 'zip') __mina.doInteract(it); return { act: it && it.act, dur: __mina.G.anim && __mina.G.anim.dur }; });
   await until(() => !__mina.G.anim, 20000);
   const s4 = await E(() => ({ pz: __mina.G.pz, anim: !!__mina.G.anim }));

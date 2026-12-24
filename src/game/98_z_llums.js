@@ -23,9 +23,12 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
         var c=m===MAT.rock?new THREE.Color(0x7d8790):m===MAT.floor?new THREE.Color(0x857a68):m.color.clone();
         if(m.metalness>0.5)c.multiplyScalar(0.85);
         var g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+        /* el que ve de fora (bancals, pics) no s'ha de barrejar amb les voltes, que hi passen per sota */
+        if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); var bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), mig=(bb.min.x+bb.max.x)/2;
+        fornOn=mig<58&&bb.max.z>2&&bb.max.z-bb.min.z<200&&(bb.max.x-bb.min.x>8||Math.abs(mig)>14)?'vall':null;
         if(o.isInstancedMesh)for(var i=0;i<o.count;i++){ o.getMatrixAt(i,tmp); tmp.premultiply(o.matrixWorld); cou(g,tmp,c,false,0.22); }
         else cou(g,o.matrixWorld,c,false,m===MAT.rock||m===MAT.floor?0.25:0.1);
-        gast.push(o);
+        fornOn=null; gast.push(o);
       }
     }
     o.children.slice().forEach(passa);
@@ -95,7 +98,8 @@ function colorBarreja(c,A,B,k,out){ out.setHex(A[c]); return out.lerp(_col.setHe
     var tt=t.clone(); tt.needsUpdate=true; tt.repeat.set(w/6,l/6); m.material=new THREE.MeshBasicMaterial({map:tt,transparent:true,opacity:op,depthWrite:false}); return tt; }
   var t1=fulla(water4,10.4,34,0.62), t2=fulla(pool5,10.4,21,0.7);
   water4.position.y=-9+0.16;
-  window.__aigua=function(){ t1.offset.set(Math.sin(elapsed*0.2)*0.12,elapsed*0.035); t2.offset.set(elapsed*0.02,Math.sin(elapsed*0.3)*0.1);
+  AIGUES.forEach(function(m){ if(m.userData.cau===undefined){ var tt=t.clone(); tt.needsUpdate=true; tt.repeat.set(1.6,1.6); m.material.map=tt; m.material.color.multiplyScalar(1.5); m.material.needsUpdate=true; } });
+  window.__aigua=function(){ AIGUES.forEach(function(m){ if(m.userData.cau!==undefined){ m.material.opacity=0.32+0.25*Math.abs(Math.sin(elapsed*5+m.userData.cau*1.7)); m.scale.x=0.8+0.3*Math.sin(elapsed*7+m.userData.cau); } }); t1.offset.set(Math.sin(elapsed*0.2)*0.12,elapsed*0.035); t2.offset.set(elapsed*0.02,Math.sin(elapsed*0.3)*0.1);
     var b=0.8+0.2*Math.sin(elapsed*0.9); water4.material.color.setRGB(b*0.75,b,b); pool5.material.color.setRGB(b,b*0.9,b*0.8); };
 })();
 
@@ -118,10 +122,20 @@ function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
   llunyans.forEach(function(m){ m.visible=lluny; });
   muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
-  trossos.forEach(function(t){ t.m.visible=!lluny&&Math.abs(t.z-z)<(z>0?85:58); });
-  dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&Math.abs(o.position.z-z)<46); });
+  /* On és en Bernat: a la galeria principal o dins d'un circuit. Des d'un lloc només
+     es dibuixa l'altre si és a prop d'una boca: la roca tapa la resta. */
+  var x=G.px, cb=lluny?-1:cirDe(x,z);
+  function esVeu(ox,oz,ci,abast){
+    var d=Math.hypot(ox-x,oz-z);
+    if(ci===cb)return d<abast;
+    if(ci>=0&&cb>=0)return Math.abs(x)<16&&d<22;
+    if(cb>=0)return Math.abs(x)<24&&d<44;
+    return d<34&&CIRCUITS[ci].boques.some(function(q){return Math.abs(q.z-z)<24&&Math.abs(q.z-oz)<16;});
+  }
+  trossos.forEach(function(t){ t.m.visible=!lluny&&esVeu(t.x,t.z,t.ci,z>0?85:58); });
+  dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&esVeu(o.position.x,o.position.z,cirDe(o.position.x,o.position.z),46)); });
   arrelsVis.forEach(function(o){ if(o.userData.sempre)return; var p=o.position; if(p.x===0&&p.z===0)return;
-    capes(o,p.x>CORBA_XMAX?lluny:(!lluny&&Math.abs(p.z-z)<(z>0?95:52))); });
+    capes(o,p.x>CORBA_XMAX?lluny:(!lluny&&esVeu(p.x,p.z,cirDe(p.x,p.z),z>0?95:52))); });
 }
 function capes(o,v){ if(o.userData.capa===v)return; o.userData.capa=v; o.traverse(function(q){ if(v)q.layers.enable(0); else q.layers.disable(0); }); }
 

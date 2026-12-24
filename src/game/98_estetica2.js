@@ -19,7 +19,7 @@
     if(typeof G==='undefined'||G.mode!=='playing'){ return; }
     pols.visible=G.pz<6&&G.px<60; if(!pols.visible)return;
     var t=(Date.now()-t0)/1000;
-    pols.position.set(G.px,FY(G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
+    pols.position.set(G.px,solY(G.px,G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
     pols.rotation.y=t*0.03;
   },90);
 })();

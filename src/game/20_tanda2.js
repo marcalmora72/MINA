@@ -130,10 +130,11 @@ function nearestCableHint(n){
   var best=null, bd=1e9;
   floorCables(n).forEach(function(c){ if(c.done)return; var d=Math.hypot(c.x-G.px,c.z-G.pz); if(d<bd){bd=d;best=c;} });
   if(!best)return '';
-  var ang=Math.atan2(-(best.x-G.px),-(best.z-G.pz))-G.yaw;
+  var ru=rutaCap(best.x,best.z), mi=ru||best; if(ru)bd=ru.dist;
+  var ang=Math.atan2(-(mi.x-G.px),-(mi.z-G.pz))-G.yaw;
   ang=Math.atan2(Math.sin(ang),Math.cos(ang));
   var dir=Math.abs(ang)<0.6?'davant teu':Math.abs(ang)>2.4?'darrere teu':(ang>0?'a l\'esquerra':'a la dreta');
-  return ' El més proper és '+dir+', a '+Math.round(bd)+' m.';
+  return ' El camí al més proper és '+dir+', a '+Math.round(bd)+' m.';
 }
 G.gateToastT=0; G.gateStoryT=0;
 var _gbT2=gateBlock;
@@ -325,101 +326,7 @@ function animBernat(dt){
 
 /* ---------- Criatures ---------- */
 function glowM(col,em,k){ return new THREE.MeshStandardMaterial({color:col,emissive:em,emissiveIntensity:k||2}); }
-makeSpider=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var bodyM=std(0x2a1d24,{roughness:0.6}), legM=std(0x1b1418,{roughness:0.8}), markM=glowM(0x7ee06b,0x2a7a1a,1.1);
-  var abd=mesh(new THREE.IcosahedronGeometry(0.36,1),bodyM,0,0.5,0.22,g); abd.scale.set(1,0.8,1.15);
-  mesh(new THREE.IcosahedronGeometry(0.11,0),markM,0,0.78,0.2,g).scale.set(1,0.5,1.4);
-  [-1,1].forEach(function(s){ mesh(new THREE.IcosahedronGeometry(0.06,0),markM,s*0.16,0.7,0.42,g); });
-  var ceph=mesh(new THREE.IcosahedronGeometry(0.22,1),bodyM,0,0.42,-0.2,g); ceph.scale.set(1,0.75,1.1);
-  var eyeM=glowM(0xff5545,0xdd2211,2.4);
-  [[-0.07,0.52,-0.4,0.045],[0.07,0.52,-0.4,0.045],[-0.13,0.49,-0.36,0.03],[0.13,0.49,-0.36,0.03],[-0.04,0.58,-0.36,0.025],[0.04,0.58,-0.36,0.025]]
-    .forEach(function(p){ mesh(new THREE.SphereGeometry(p[3],6,5),eyeM,p[0],p[1],p[2],g); });
-  [-1,1].forEach(function(s){ var f=mesh(new THREE.ConeGeometry(0.035,0.14,5),std(0x8a1e1e),s*0.05,0.33,-0.4,g); f.rotation.x=Math.PI; });
-  var legs=[];
-  for(var i=0;i<4;i++){ [-1,1].forEach(function(s){
-    var hip=new THREE.Group(); hip.position.set(s*0.16,0.44,-0.3+i*0.14); hip.rotation.y=s*(0.5-i*0.33); g.add(hip);
-    var up=new THREE.Group(); up.rotation.z=-s*0.9; hip.add(up);
-    mesh(new THREE.CylinderGeometry(0.03,0.026,0.4,5),legM,s*0,0.2,0,up).position.set(0,0.2,0);
-    var knee=new THREE.Group(); knee.position.set(0,0.4,0); knee.rotation.z=-s*1.6; up.add(knee);
-    mesh(new THREE.SphereGeometry(0.035,5,4),legM,0,0,0,knee);
-    mesh(new THREE.CylinderGeometry(0.024,0.012,0.75,5),legM,0,0.375,0,knee);
-    legs.push({hip:hip,base:hip.rotation.y,ph:i*1.3+(s>0?Math.PI:0)});
-  }); }
-  g.position.set(x,y,z); dyn.add(g);
-  var e={kind:'spider',g:g,hp:2,speed:3.1,dmg:10,x:x,z:z,flap:Math.random()*6,atkCd:0,score:150,legs:legs};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeBat=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var furM=std(0x3a2b4d,{roughness:0.95}), wingM=std(0x55406e,{roughness:0.9,side:THREE.DoubleSide}), boneM=std(0x2b2038);
-  var body=mesh(new THREE.IcosahedronGeometry(0.26,1),furM,0,0,0,g); body.scale.set(0.9,1,1.15);
-  var head=mesh(new THREE.IcosahedronGeometry(0.17,1),furM,0,0.14,-0.24,g);
-  mesh(new THREE.ConeGeometry(0.07,0.1,6),std(0x6b4a6e),0,0.1,-0.4,g).rotation.x=-Math.PI/2;      // morro
-  [-1,1].forEach(function(s){
-    var ear=mesh(new THREE.ConeGeometry(0.07,0.24,4),furM,s*0.1,0.34,-0.22,g); ear.rotation.z=-s*0.35;
-    mesh(new THREE.SphereGeometry(0.04,6,5),glowM(0xffdd55,0xffbb00,2.4),s*0.075,0.19,-0.38,g);
-    var fang=mesh(new THREE.ConeGeometry(0.015,0.06,4),std(0xf3eee2),s*0.03,0.03,-0.42,g); fang.rotation.x=Math.PI;
-  });
-  // Ales amb la vora festonejada; pivot a l'espatlla (rotation.y del pivot = batec, vegeu el pare girat)
-  var shape=new THREE.Shape(); shape.moveTo(0,0.08); shape.lineTo(0.35,0.2); shape.lineTo(0.75,0.12); shape.lineTo(0.95,-0.05);
-  shape.quadraticCurveTo(0.8,-0.08,0.7,-0.22); shape.quadraticCurveTo(0.55,-0.12,0.42,-0.25); shape.quadraticCurveTo(0.28,-0.12,0.15,-0.2); shape.lineTo(0,-0.08);
-  var wgeo=new THREE.ShapeGeometry(shape);
-  function wing(s){
-    var frame=new THREE.Group(); frame.position.set(s*0.18,0.05,0); frame.rotation.x=-Math.PI/2; g.add(frame);
-    var piv=new THREE.Group(); frame.add(piv);
-    var w=new THREE.Mesh(wgeo,wingM); w.scale.x=s; piv.add(w);
-    [[0.35,0.2],[0.75,0.12],[0.95,-0.05]].forEach(function(p){
-      var len=Math.hypot(p[0],p[1]-0.0), b=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.008,len,4),boneM);
-      b.position.set(s*p[0]/2,p[1]/2,0.005); b.rotation.z=-s*Math.atan2(p[0],p[1]); piv.add(b); });
-    return piv;
-  }
-  var wl=wing(-1), wr=wing(1);
-  [-1,1].forEach(function(s){ mesh(new THREE.CylinderGeometry(0.015,0.01,0.14,4),boneM,s*0.07,-0.27,0.05,g); });
-  g.position.set(x,y+2.3,z); dyn.add(g);
-  var e={kind:'bat',g:g,hp:1,speed:2.6,dmg:8,x:x,z:z,flap:Math.random()*6,atkCd:0,wl:wl,wr:wr,score:100};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeBeetle=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var shellM=std(0x5d4a33,{roughness:0.35,metalness:0.55,emissive:0x1a1030,emissiveIntensity:0.4}), dark=std(0x231a12,{roughness:0.6});
-  [-1,1].forEach(function(s){ var h=mesh(new THREE.SphereGeometry(0.48,12,8,0,Math.PI,0,Math.PI/2),shellM,s*0.02,0.36,0.1,g);
-    h.rotation.y=s>0?-Math.PI/2:Math.PI/2; h.scale.set(1.25,0.9,1); });
-  mesh(new THREE.BoxGeometry(0.03,0.02,0.9),dark,0,0.8,0.1,g);                                     // ratlla entre èlitres
-  var pro=mesh(new THREE.IcosahedronGeometry(0.26,1),shellM,0,0.42,-0.45,g); pro.scale.set(1.3,0.7,0.8);
-  var head=mesh(new THREE.IcosahedronGeometry(0.16,1),dark,0,0.38,-0.68,g);
-  var horn=new THREE.Group(); horn.position.set(0,0.48,-0.75); g.add(horn);
-  var h1=mesh(new THREE.ConeGeometry(0.07,0.42,7),std(0xd8cfc0,{roughness:0.4}),0,0.18,-0.1,horn); h1.rotation.x=-0.6;
-  [-1,1].forEach(function(s){
-    mesh(new THREE.SphereGeometry(0.05,6,5),glowM(0x7ee0ff,0x2299cc,2.4),s*0.11,0.44,-0.8,g);
-    var mand=mesh(new THREE.ConeGeometry(0.035,0.2,5),dark,s*0.08,0.3,-0.86,g); mand.rotation.x=-Math.PI/2; mand.rotation.z=s*0.4;
-    var ant=mesh(new THREE.CylinderGeometry(0.01,0.008,0.35,4),dark,s*0.1,0.6,-0.78,g); ant.rotation.x=-0.7; ant.rotation.z=-s*0.5;
-    for(var i=0;i<3;i++){ var l=mesh(new THREE.CylinderGeometry(0.03,0.02,0.5,5),dark,s*0.5,0.2,-0.3+i*0.3,g); l.rotation.z=s*1.0; }
-  });
-  var gem=mesh(new THREE.OctahedronGeometry(0.14),new THREE.MeshStandardMaterial({color:0xff77cc,emissive:0xaa2277,emissiveIntensity:1.4,roughness:0.2}),0,0.86,0.1,g);
-  g.position.set(x,y,z); dyn.add(g);
-  var e={kind:'beetle',g:g,hp:3,speed:1.7,dmg:14,x:x,z:z,flap:0,atkCd:0,score:250,gem:gem};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeLizard=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var skinM=std(0x4d8a3a,{roughness:0.55}), belly=std(0xb8c46a), crestM=std(0xe0a33e,{roughness:0.5});
-  [[0,0.28,0.05,0.26],[0,0.27,-0.22,0.22],[0,0.26,0.3,0.2]].forEach(function(p){ mesh(new THREE.IcosahedronGeometry(p[3],1),skinM,p[0],p[1],p[2],g).scale.set(0.95,0.62,1.2); });
-  mesh(new THREE.IcosahedronGeometry(0.2,1),belly,0,0.19,0,g).scale.set(1,0.35,2);
-  var head=mesh(new THREE.IcosahedronGeometry(0.16,1),skinM,0,0.32,-0.5,g); head.scale.set(0.9,0.65,1.4);
-  mesh(new THREE.BoxGeometry(0.18,0.03,0.2),std(0x8a2a2a),0,0.25,-0.6,g);                           // boca
-  [-1,1].forEach(function(s){
-    mesh(new THREE.SphereGeometry(0.045,6,5),glowM(0xffd94d,0xcc9900,2),s*0.09,0.41,-0.56,g);
-    mesh(new THREE.SphereGeometry(0.02,5,4),std(0x111111),s*0.105,0.41,-0.6,g);
-    [-0.18,0.3].forEach(function(zz){ var l=mesh(new THREE.CylinderGeometry(0.035,0.025,0.32,5),skinM,s*0.24,0.15,zz,g); l.rotation.z=s*1.1;
-      mesh(new THREE.SphereGeometry(0.04,5,4),skinM,s*0.37,0.04,zz-0.03,g); });
-  });
-  var tail=mesh(new THREE.ConeGeometry(0.1,1.0,7),skinM,0,0.22,0.85,g); tail.rotation.x=Math.PI/2+0.12;
-  for(var i=0;i<6;i++){ mesh(new THREE.ConeGeometry(0.04,0.14-i*0.01,4),crestM,0,0.46-i*0.025,-0.35+i*0.15,g); }
-  g.position.set(x,y,z); dyn.add(g);
-  var e2={kind:'lizard',g:g,hp:2,speed:3.6,dmg:9,x:x,z:z,flap:Math.random()*6,atkCd:0,score:175,tail:tail};
-  tagTargets(g,e2); enemies.push(e2); return e2;
-};
+/* els models: 91_criatures.js */
 function animCreatures(dt){
   enemies.forEach(function(e){
     if(e.legs) e.legs.forEach(function(l){ l.hip.rotation.y=l.base+Math.sin(e.flap*3+l.ph)*0.25; });

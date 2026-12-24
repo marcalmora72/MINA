@@ -122,7 +122,7 @@ function updateFlyLights(dt){
       var nx=p.x+f.vx*dt, nz=p.z+f.vz*dt;
       if(!inWalk(nx,nz)||blockedAt(nx,nz)||lightGateBlock(p.z,nz,nx)){ f.vx*=-0.25; f.vz*=-0.25; nx=p.x; nz=p.z; }
       p.x=nx; p.z=nz; p.y+=f.vy*dt;
-      var ceil=FY(p.z)+5.3; if(p.y>ceil){ p.y=ceil; f.vy=-Math.abs(f.vy)*0.3; }
+      var ceil=solY(p.x,p.z)+5.3; if(p.y>ceil){ p.y=ceil; f.vy=-Math.abs(f.vy)*0.3; }
       f.pit=pitUnder(p.x,p.z);
       var floorY=f.pit?FY(p.z)-2.6:groundY(p.x,p.z);
       if(p.y<=floorY+0.35){ p.y=floorY+0.35; f.landed=true;
@@ -257,7 +257,7 @@ function fleeStep(e,i,dt){
   if(inWalk(ex,ez)&&!blockedAt(ex,ez)){ e.x=ex; e.z=ez; }
   else if(inWalk(e.x,ez)&&!blockedAt(e.x,ez))e.z=ez;
   else if(inWalk(ex,e.z)&&!blockedAt(ex,e.z))e.x=ex;
-  var ey=FY(e.z), k=Math.max(0,e.flee/TUNING.fugida.durada);
+  var ey=solY(e.x,e.z), k=Math.max(0,e.flee/TUNING.fugida.durada);
   e.g.position.set(e.x,ey+(e.kind==='bat'?2.3+(1-k)*2.5:0),e.z);
   e.g.rotation.y=Math.atan2(dx,dz)+Math.PI;
   if(e.wl){ e.wl.rotation.y=Math.sin(e.flap*3)*0.9; e.wr.rotation.y=-Math.sin(e.flap*3)*0.9; }
@@ -268,13 +268,13 @@ function stunStep(e,dt){
   e.stun-=dt;
   e.g.rotation.y+=dt*6;
   if(Math.random()<dt*8)burst(e.g.position.x,e.g.position.y+(e.kind==='bat'?0.5:1.0),e.g.position.z,0xffe27a,1,1.2,0.35,0);
-  if(e.kind==='bat')e.g.position.y=FY(e.z)+1.4;
+  if(e.kind==='bat')e.g.position.y=solY(e.x,e.z)+1.4;
 }
 
 /* =====================================================================
    5. MILLORES D'EQUIP  (+ segona tirolina a la galeria)
    ===================================================================== */
-var zip2={x:-3.4,z0:-133.5,z1:-148.6,y0:FY(-133.5)+3.6,y1:FY(-148.6)+2.1};
+var zip2={x:-47.6,z0:-142.8,z1:-155.6,y0:FY(-142.8)+3.6,y1:FY(-155.6)+2.1};
 (function buildZip2(){
   var pts=[new THREE.Vector3(zip2.x,zip2.y0,zip2.z0),new THREE.Vector3(zip2.x,zip2.y1,zip2.z1)];
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xcccccc})));

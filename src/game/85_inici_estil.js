@@ -102,46 +102,7 @@
   document.getElementById('btnStart').addEventListener('click',function(){ startGame(); });
 })();
 
-/* ---------- Bernat com a la làmina: barba, ulleres, genolleres ---------- */
-(function bernatBiblia(){
-  if(typeof BERNAT==='undefined'||!BERNAT.head)return;
-  function std(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85,flatShading:true},o||{})); }
-  function mesh(geo,mat,x,y,z,parent){
-    var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true;
-    (parent||player).add(m); return m;
-  }
-  var grey=std(0x9fb4b8,{roughness:1}), brown=std(0x6b4423), dark=std(0x2a2118);
-  /* Barba grisa plena, com el personatge de la bíblia */
-  var beard=mesh(new THREE.SphereGeometry(0.16,10,8),grey,0,-0.13,-0.1,BERNAT.head);
-  beard.scale.set(1.05,1.25,0.85);
-  mesh(new THREE.ConeGeometry(0.11,0.24,8),grey,0,-0.3,-0.12,BERNAT.head).rotation.x=0.25;
-  /* Ulleres de protecció sobre el casc */
-  [-0.075,0.075].forEach(function(x){
-    var lens=mesh(new THREE.CylinderGeometry(0.055,0.055,0.035,12),
-      std(0x3a4a52,{roughness:0.25,metalness:0.5}),x,0.2,-0.2,BERNAT.head);
-    lens.rotation.x=Math.PI/2;
-    var glass=mesh(new THREE.CircleGeometry(0.045,12),
-      new THREE.MeshStandardMaterial({color:0xbfe8ff,emissive:0x4a90b8,emissiveIntensity:0.7}),
-      x,0.2,-0.222,BERNAT.head);
-    glass.rotation.y=Math.PI;
-  });
-  mesh(new THREE.BoxGeometry(0.24,0.035,0.03),dark,0,0.2,-0.19,BERNAT.head);
-  /* Genolleres i cinturó d'eines amb bossa */
-  if(typeof legL!=='undefined'){
-    [legL,legR].forEach(function(leg){
-      var pad=mesh(new THREE.SphereGeometry(0.1,8,6),std(0x4a5560,{roughness:0.6}),0,-0.38,-0.1,leg);
-      pad.scale.set(1,1.15,0.55);
-    });
-  }
-  mesh(new THREE.BoxGeometry(0.16,0.2,0.09),brown,-0.3,0.62,0.05,player);
-  mesh(new THREE.BoxGeometry(0.05,0.18,0.05),std(0xb8c4cc,{metalness:0.7,roughness:0.35}),-0.3,0.78,0.05,player);
-  /* Llanterna càlida a l'eina, com la de la làmina */
-  if(BERNAT.tool){
-    mesh(new THREE.BoxGeometry(0.1,0.12,0.1),
-      new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xff9a2e,emissiveIntensity:2.2}),
-      0,0.1,-0.3,BERNAT.tool);
-  }
-})();
+
 
 /* ---------- Kit de props de la làmina dins el joc ---------- */
 (function propsBiblia(){

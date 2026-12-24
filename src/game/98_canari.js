@@ -3,11 +3,12 @@
    abans que ell del perill. Al final torna amb qui li posava l'aigua. */
 var canari={g:new THREE.Group(),lliure:false,p:new THREE.Vector3(-3.9,1.3,-2.6),t:0,piu:3};
 (function fesCanari(){
-  var groc=new THREE.MeshBasicMaterial({color:0xffd638}), fosc=new THREE.MeshBasicMaterial({color:0xe0a21c}), bec=new THREE.MeshBasicMaterial({color:0xff7a2c}), ull=new THREE.MeshBasicMaterial({color:0x101010}), g=canari.g;
-  function m(geo,mt,x,y,z){ var q=new THREE.Mesh(geo,mt); q.position.set(x,y,z); g.add(q); return q; }
-  var cos=m(new THREE.IcosahedronGeometry(0.13,1),groc,0,0,0); cos.scale.set(0.85,0.85,1.25); m(new THREE.IcosahedronGeometry(0.09,1),groc,0,0.11,-0.12); var b=m(new THREE.ConeGeometry(0.03,0.09,4),bec,0,0.1,-0.23); b.rotation.x=-Math.PI/2;
-  [-0.06,0.06].forEach(function(x){ m(new THREE.SphereGeometry(0.017,5,4),ull,x,0.14,-0.18); }); var cua=m(new THREE.BoxGeometry(0.08,0.02,0.22),fosc,0,0.02,0.22); cua.rotation.x=0.3;
-  canari.ales=[-1,1].map(function(s){ var p=new THREE.Group(); p.position.set(s*0.08,0.04,0); var a=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.02,0.15),fosc); a.position.x=s*0.11; p.add(a); g.add(p); p.s=s; return p; });
+  var g=canari.g, F=FORMA, GR=0xffd62e, CL=0xfff0a0, m=motlle();
+  m.p(F.bola,GR,0,0,0,[0.14,0.135,0.17]).p(F.bola,CL,0,-0.035,-0.06,[0.1,0.09,0.11]).p(F.bola,GR,0,0.12,-0.11,[0.112,0.108,0.108]).p(F.con,0xff8a2a,0,0.105,-0.235,[0.036,0.09,0.03],[-1.57,0,0]);
+  [-1,0,1].forEach(function(d){ m.p(F.con,0xffb81e,d*0.025,0.245,-0.09+Math.abs(d)*0.02,[0.018,0.09,0.018],[0.5,0,-d*0.45]).p(F.bola,0xf0a418,d*0.045,0.02,0.24,[0.032,0.014,0.12],[0.3,d*0.25,0]); });
+  [-1,1].forEach(function(s){ m.p(F.bola,0xff9a7a,s*0.085,0.095,-0.165,[0.026,0.02,0.02],null,true).g(F.bola,0xffffff,s*0.066,0.145,-0.185,0.034).g(F.bola,0x17101a,s*0.064,0.145,-0.203,[0.022,0.026,0.018]).g(F.bola,0xffffff,s*0.058,0.155,-0.22,0.008).p(F.cil,0xff8a2a,s*0.05,-0.15,0,[0.01,0.07,0.01],null,true); });
+  m.fes(g,0.012);
+  canari.ales=[-1,1].map(function(s){ var p=new THREE.Group(); p.position.set(s*0.1,0.05,0.01); motlle().p(F.bola,0xf0a418,s*0.1,0,0.02,[0.13,0.018,0.085]).p(F.bola,CL,s*0.17,0,0.06,[0.09,0.012,0.05]).fes(p,0.01); g.add(p); p.s=s; return p; });
   g.userData.mobil=true; g.userData.sempre=true; g.scale.setScalar(0.95); g.position.copy(canari.p); scene.add(g);
 })();
 function alliberaCanari(){ canari.lliure=true; canari.piu=0.4; }
@@ -18,7 +19,8 @@ function objectiuCanari(){
   var n=floorAt(G.pz).n, m=null, md=17;
   function mira(x,z){ var d=Math.hypot(x-G.px,z-G.pz); if(d<md){ md=d; m={x:x,z:z}; } }
   if(G.finaleStage===1)return {x:3.4,z:-201}; if(n===5&&!G.tapDone)mira(tapPoint.x,tapPoint.z);
-  RASTRES.forEach(function(r){ if(!r.fet&&r.z<6)mira(r.x,r.z); }); floorCables(n).forEach(function(c){ if(!c.done&&!(n===5&&!G.tapDone))mira(c.x,c.z); }); return m;
+  RASTRES.concat(FITXES).forEach(function(r){ if(!r.fet&&r.z<6)mira(r.x,r.z); }); floorCables(n).forEach(function(c){ if(!c.done&&!(n===5&&!G.tapDone))mira(c.x,c.z); });
+  if(m){ var ru=rutaCap(m.x,m.z); if(!ru||ru.dist>24)return null; m=ru; } return m;   /* per on s'hi va, no a través de la roca */
 }
 var _uwC=updateWorld, _objC=null, _objT=0;
 updateWorld=function(dt){
