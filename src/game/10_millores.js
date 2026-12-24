@@ -109,7 +109,7 @@ function throwLight(){
   flyLights.push(f);
   beep(1100,1700,0.18,'sine',0.06);
   if(!G.lightHint){ G.lightHint=true;
-    story('En Bernat','Cuques de llum','No es veu el fons del forat. Llançaré una cuca de llum abans de creuar pels taulons.',5); }
+    story('En Bernat','Cuques de llum','Una mica de llum allà on no arriba el casc.',5); }
 }
 function removeFly(f){ if(!f)return; dyn.remove(f.g); f.pts.geometry.dispose(); f.slot.light.intensity=0; f.slot.busy=false; }
 function updateFlyLights(dt){
@@ -285,13 +285,13 @@ var zip2={x:-3.4,z0:-133.5,z1:-148.6,y0:FY(-133.5)+3.6,y1:FY(-148.6)+2.1};
 })();
 var UPGRADES=[
   {key:'lamp',floor:1,title:'Millora · Bateria del focus',
-   text:'Tot el galeria il·luminat! I amb la xarxa estable puc recarregar el focus del casc: ara arriba molt més lluny.',
+   text:'Amb corrent ja pots carregar el focus del casc. Veuràs més lluny.',
    apply:function(){ var m=TUNING.focus.millorat; headLamp.intensity=m.intensitat; headLamp.distance=m.distancia; headLamp.angle=m.angle; }},
   {key:'hook',floor:2,title:'Millora · Ganxo de tirolina',
-   text:'Genial, l\'engranatge de la tirolina ara corre el doble. Més ràpid cap a la galeria.',
+   text:'La tirolina torna a tenir motor. Agafa\'t fort.',
    apply:function(){}},
   {key:'visor',floor:3,title:'Millora · Visor subaquàtic',
-   text:'He adaptat aquest visor subaquàtic al casc. Ara sota l\'aigua hi veig molt més clar.',
+   text:'Al taulell dels antics hi ha un visor. A sota l\'aigua t\'anirà bé.',
    apply:function(){}}
 ];
 function checkUpgrades(){
@@ -309,7 +309,7 @@ function checkUpgrades(){
    4. QUADERN VISUAL DE DESCOBERTES
    ===================================================================== */
 var JCATS=[
-  {id:'mineral',nom:'🔮 Minerals no catalogats',total:4},
+  {id:'mineral',nom:'🔮 Minerals no catalogats',total:8},
   {id:'flor',nom:'🌸 Flors fluorescents',total:5},
   {id:'niu',nom:'🥚 Nius de llangardaix',total:2},
   {id:'mapa',nom:'🗺 Mapes i baguls',total:2},
@@ -341,12 +341,13 @@ function addJournal(cat,id,title,text){
 }
 var jCount={mineral:0,flor:0,niu:0,llum:0};
 function checkJournal(){
-  while(jCount.mineral<G.minerals){ var m=JTEXTS.mineral[jCount.mineral]; addJournal('mineral',jCount.mineral,m[0],m[1]); jCount.mineral++; }
+  while(jCount.mineral<G.minerals){ var m=JTEXTS.mineral[jCount.mineral]||['Mineral '+(jCount.mineral+1),'Un altre cristall per a la vitrina.']; addJournal('mineral',jCount.mineral,m[0],m[1]); jCount.mineral++; }
   while(jCount.flor<G.flowers){ var f=JTEXTS.flor[jCount.flor]; addJournal('flor',jCount.flor,f[0],f[1]); jCount.flor++; }
   while(jCount.niu<G.nestsFound){ var n=JTEXTS.niu[jCount.niu]; addJournal('niu',jCount.niu,n[0],n[1]); jCount.niu++; }
   while(jCount.llum<G.lightPoints){ jCount.llum++; addJournal('llum',jCount.llum,'Punt de llum '+jCount.llum,'Connectat. Cada làmpada encesa fa la mina una mica més llegible.'); }
   for(var fl in G.maps){ if(G.maps[fl]&&JTEXTS.mapa[fl])addJournal('mapa',fl,JTEXTS.mapa[fl][0],JTEXTS.mapa[fl][1]); }
 }
+var preguntaQuadern=null;
 function toggleJournal(){
   var j=document.getElementById('journal');
   if(G.mode==='quadern'){ j.style.display='none'; G.mode='playing'; lastT=performance.now(); return; }
@@ -354,11 +355,12 @@ function toggleJournal(){
   G.mode='quadern';
   var html='<div class="book"><h2>📓 Quadern de la mina</h2><div class="sub">La mina, 1879–1979 · el que en Bernat ha anat descobrint galeria a galeria</div>';
   var clues=G.journal.filter(function(e){return e.cat==='flor'||e.cat==='mapa';}).length;
+  if(preguntaQuadern){ var pq=preguntaQuadern(); html+='<h3>'+pq[0]+'</h3><div class="clue">'+pq[1]+'</div>'; }
   html+='<h3>💧 D\'on ve l\'aigua?</h3><div class="clue">'+
     (clues===0?'Encara no ho sé. Les flors fluorescents i els mapes dels baguls haurien de donar pistes.':
      clues<4?'Comença a quadrar: l\'aigua no és de pluja, ve dels llacs i baixa per les galeries velles. Em falten peces.':
-     'Ho tinc: l\'aigua dels dos llacs es filtra per les galeries velles i baixa com per un embut fins a la galeria, on el tap del desguàs està mal tancat. Si giro el tap, l\'aigua marxarà.')+
-    (G.tapDone?'<br><b>Fet:</b> el tap ja és fora. Ara cal un dic al llac perquè no torni a passar.':'')+'</div>';
+     'Ho tinc: l\'aigua dels dos llacs es filtra per les galeries velles i baixa com per un embut fins al fons. Si obro el tap del desguàs, l\'aigua marxarà.')+
+    (G.tapDone?'<br><b>Fet:</b> el tap ja és fora.':'')+'</div>';
   JCATS.forEach(function(c){
     var got=G.journal.filter(function(e){return e.cat===c.id;});
     html+='<h3>'+c.nom+' · '+got.length+'/'+c.total+'</h3><div class="grid">';

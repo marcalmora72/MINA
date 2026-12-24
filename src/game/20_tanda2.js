@@ -114,7 +114,7 @@ function gateSignDraw(gs){
   g.fillStyle='#ffd23f'; g.font='bold 46px Trebuchet MS, sans-serif';
   g.fillText('PORTA TANCADA',256,50);
   g.fillStyle='#f3e9d2'; g.font='bold 32px Trebuchet MS, sans-serif';
-  g.fillText(left>0?('Repara '+left+(left===1?' cable':' cables')+' de la galeria '+fi.n+' per obrir-la'):'Oberta',256,110);
+  g.fillText(left>0?((left===1?'Falta 1 quadre':'Falten '+left+' quadres')):'Oberta',256,110);
   gs.tex.needsUpdate=true;
 }
 var gateSigns=gates.map(function(gate){

@@ -52,8 +52,8 @@
     /* textos i veu DESPRÉS de mirar, mai sota el negre del telescopi */
     setTimeout(function(){
       if(typeof story!=='function')return;
-      story('En Bernat','Hi ha algú al cim!','Mira… hi ha algú al cim, saludant amb el braç.',3.5);
-      setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','T\'he escoltat. Algú ha fet el cim avui, doncs. Quin dia més clar per ser-hi!',4.5); },3700);
+      story('En Bernat','Hi ha algú al cim!','Hi ha algú al cim. Mou el braç. Em saluda… o em fa senyals?',3.5);
+      setTimeout(function(){ story('Ràdio · Marta','T\'he escoltat, Bernat','Al cim, avui? Quin dia més clar per ser-hi.',4.5); },3700);
     },4300);
   });
 

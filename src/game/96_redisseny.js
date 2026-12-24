@@ -34,7 +34,7 @@
     +'transform:translateX(-50%);z-index:8;display:none;padding:6px 14px;font-size:12.5px;font-weight:800;'
     +'color:rgba(28,20,8,.92);background:rgba(255,210,90,.8);border:1px solid rgba(255,242,176,.8);border-radius:999px;'
     +'box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;max-width:92vw';
-  avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
+  avis.textContent='⚡ QUADRE ELÈCTRIC · prem REPARA';
   document.body.appendChild(avis);
 
   /* 3. Esvorancs redissenyats: vora clara ratllada, interior més clar, ⚠ */
@@ -133,7 +133,7 @@
     setTimeout(function(){ if(G.mode==='playing')
       toast('🎓 Tutorial · 2/3 · Segueix el ⚡ del GPS fins al quadre elèctric',4.5,1); },5200);
     setTimeout(function(){ if(G.mode==='playing')
-      toast('🎓 Tutorial · 3/3 · Acosta-t\'hi i mantén premut REPARA fins al final',4.5,1); },10200);
+      toast('🎓 Tutorial · 3/3 · Acosta-t\'hi, prem REPARA i arregla els fils',4.5,1); },10200);
   };
   var _updateWorld96=updateWorld;
   updateWorld=function(dt){
@@ -187,7 +187,7 @@
       });
     }
     if(nearPanel&&G.mode==='playing'){
-      avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
+      avis.textContent='⚡ QUADRE ELÈCTRIC · prem REPARA';
       avis.style.display='block';
     }else if(nearFood&&G.mode==='playing'){
       avis.textContent='💧🥫 MENJAR I BEURE · passa-hi a sobre';

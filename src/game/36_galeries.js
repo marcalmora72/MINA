@@ -36,10 +36,10 @@ function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
 var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
-var TROS=12, forn={}, trossos=[];
+var TROS=12, forn={}, trossos=[], fornFora=false, muntanyes=[];
 function calaix(z,x,brilla){
-  var k=(x>CORBA_XMAX?'L':Math.floor(z/TROS))+(brilla?'b':'r');
-  return forn[k]||(forn[k]={p:[],c:[],z:x>CORBA_XMAX?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
+  var k=(fornFora?'F':x>CORBA_XMAX?'L':Math.floor(z/TROS))+(brilla?'b':'r');
+  return forn[k]||(forn[k]={p:[],c:[],fora:fornFora,z:fornFora||x>CORBA_XMAX?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
 function tri(a,b,c,col,brilla){
   var q=calaix((a[2]+b[2]+c[2])/3,a[0],brilla);
@@ -71,6 +71,7 @@ function fornMalles(){
     if(!q.brilla)g.computeVertexNormals();
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
     m.frustumCulled=q.z===null; m.matrixAutoUpdate=false; scene.add(m);
+    if(q.fora)muntanyes.push(m);
     if(q.z!==null)trossos.push({m:m,z:q.z});
   });
   forn={};
@@ -307,4 +308,37 @@ var marcs=[];
   /* 4 fanals per galeria, com va demanar Marçal, i un a cada cambra */
   FLOOR_INFO.forEach(function(f){ for(var i=0;i<4;i++)fanal(i%2?2.7:-2.7,f.z0-(f.z0-f.z1)*(i+0.5)/4,f.n); });
   fanal(9.8,-103,3); fanal(-9.8,-111,3); fanal(0,-200.5,5);
+})();
+
+/* ---------- La vall: vessants d'herba i roca als dos costats del camí ---------- */
+(function vall(){
+  var herba=new THREE.Color(0x6f9a48), herba2=new THREE.Color(0x4f7d3c), roca=new THREE.Color(0x9aa2a4), neu=new THREE.Color(0xeef4f8);
+  [-1,1].forEach(function(s){
+    var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], prev=null;
+    for(var j=0;j<=36;j++){
+      var z=113-j*3, prop=z<50?1+Math.pow((50-z)/40,1.4)*1.5:1;   /* puja cap a la muntanya */
+      var fila=P.map(function(q,i){ return [s*(q[0]+(i?(soroll(i,j,s)-0.5)*1.4:0)),q[1]*prop+(i?(soroll(j,i,s+3)-0.5)*1.5:0),z]; });
+      if(prev&&!(s<0&&z>58&&z<72))for(var i=0;i<P.length-1;i++){
+        var c=(soroll(i,j,s+8)<0.2+i*0.08+(z<50?0.35:0))?roca:(soroll(j,i,2)<0.5?herba:herba2);
+        _col.copy(c).multiplyScalar(0.8+soroll(i,j,6)*0.3); tri(prev[i],fila[i],prev[i+1],_col); _col.multiplyScalar(0.93); tri(prev[i+1],fila[i],fila[i+1],_col);
+      }
+      prev=fila;
+    }
+  });
+  /* Tancament del vessant a banda i banda del mirador */
+  [[59.5,1],[72,-1]].forEach(function(m){ for(var i=0;i<7;i++)posa(GEO.roc,i%2?0x9aa2a4:0x5d8a4a,-5.6-i*1.5,0.3+i*0.35,m[0],{s:1.1+i*0.22,ry:i,varia:0.3}); });
+  fornFora=true;
+  /* La muntanya damunt la boca, amb neu al capdamunt */
+  [[0,-14,40,34],[-26,-6,30,24],[27,-10,34,27]].forEach(function(m,k){
+    posa(new THREE.ConeGeometry(m[2],m[3],9,4),0x7d8a90,m[0],m[3]/2-3,m[1]-14,{ry:k,varia:0.35});
+    posa(new THREE.ConeGeometry(m[2]*0.31,m[3]*0.3,9,1),neu,m[0],m[3]*0.85-2.6,m[1]-14,{ry:k,varia:0.12});
+  });
+  [[-60,130,26],[45,140,30],[0,170,36],[70,60,30]].forEach(function(m,k){ posa(new THREE.ConeGeometry(m[2],m[2],7,3),0x7a93a2,m[0],m[2]/2-4,m[1],{ry:k,varia:0.2}); });
+  fornFora=false;
+  /* Front de roca de la boca */
+  for(var i=0;i<26;i++){ var a=Math.PI*i/25, r=5.6+soroll(i,3)*1.6; posa(GEO.roc,i%4===0?0x5d8a4a:0x828c92,Math.cos(a)*r,Math.sin(a)*r+0.2,7.4+soroll(i,5)*1.4,{s:1.25+soroll(i,6)*0.9,ry:i,rx:i*2,varia:0.3}); }
+  /* Vies del camí */
+  for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
+  /* Paret de la zona de la boca del túnel d'entrada */
+  for(i=0;i<16;i++){ var b=Math.PI*i/15; [45.2,24.8].forEach(function(q){ posa(GEO.roc,0x848e94,Math.cos(b)*4.6,Math.sin(b)*5.4+0.4,q,{s:1.5+soroll(i,q)*0.6,ry:i,rx:i,varia:0.3}); }); }
 })();

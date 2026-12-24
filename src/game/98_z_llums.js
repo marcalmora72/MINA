@@ -4,7 +4,7 @@
       d'en Bernat fan servir un llum de debò.
    3. Boira, llum general i color canvien de mica en mica amb el nivell.
    Va després de tots els mòduls que construeixen decorat. */
-var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, exposicio:1.15, boost:9};
+var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, exposicio:1.32, boost:9};
 
 /* ---------- 1. Fusió del decorat estàtic ---------- */
 (function fusiona(){
@@ -109,13 +109,14 @@ var ombra=(function(){ var c=document.createElement('canvas'); c.width=c.height=
 /* ---------- Visibilitat per fondària: el que és lluny no es dibuixa ---------- */
 var arrelsVis=[];
 (function(){
-  function afegeix(o){ if(o.isLight||o===player||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
+  function afegeix(o){ if(o.isLight||o===player||muntanyes.indexOf(o)>=0||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
   scene.children.forEach(function(o){ if(o!==dyn)afegeix(o); });
   scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;}))o.frustumCulled=false; });
 })();
 var visT=0;
 function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
+  muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
   trossos.forEach(function(t){ t.m.visible=!lluny&&Math.abs(t.z-z)<(z>0?85:58); });
   dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&Math.abs(o.position.z-z)<46); });
   arrelsVis.forEach(function(o){ if(o.userData.sempre)return; var p=o.position; if(p.x===0&&p.z===0)return;
@@ -134,7 +135,7 @@ function preparaRender(dt){
   visT-=dt; if(visT<=0){ visT=0.18; visibilitat(); }
   ambientNivell(dt,false); triaLlums(dt); window.__aigua();
   var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw), b=corba(G.pz,G.px), hy=G.py+1.85;
-  headLamp.position.set(G.px+b+fx*0.25,hy,G.pz+fz*0.25);
+  headLamp.position.set(G.px+b+fx*0.75,hy,G.pz+fz*0.75);
   var tx=G.px+fx*9, tz=G.pz+fz*9; headLamp.target.position.set(tx+corba(tz,tx),hy-1.5+G.aimY*3,tz); headLamp.target.updateMatrixWorld();
   headLamp.intensity=TUNING_LLUM.casc.i*(G.upg&&G.upg.lamp?1.5:1)*(G.pz>8?0.15:1); headLamp.distance=TUNING_LLUM.casc.d*(G.upg&&G.upg.lamp?1.4:1); headLamp.angle=0.62; headLamp.penumbra=0.75; headLamp.decay=1.25;
   ombra.position.set(G.px,(typeof groundY==='function'?groundY(G.px,G.pz):0)+0.06,G.pz); ombra.scale.setScalar(Math.max(0.4,1-(G.py-ombra.position.y)*0.25)); ombra.visible=player.visible&&!(G.anim);

@@ -38,12 +38,12 @@ var soOn=true;
   bVeu.addEventListener('click',function(e){ e.stopPropagation(); veuOn=!veuOn; soOn=veuOn;
     localStorage.setItem('mina.veu',veuOn?'1':'0');
     if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
-    if(ambGain)ambGain.gain.value=soOn?0.5:0; pintaBotons(); });
+    pintaBotons(); });
   bSub.addEventListener('click',function(e){ e.stopPropagation(); subOn=!subOn;
     localStorage.setItem('mina.subtitols',subOn?'1':'0'); pintaBotons(); });
   window.addEventListener('keydown',function(e){
     if(e.code==='KeyM'){ soOn=!soOn; if(!soOn&&window.speechSynthesis)speechSynthesis.cancel();
-      if(ambGain)ambGain.gain.value=soOn?0.5:0; toast(soOn?'🔊 So activat':'🔇 So silenciat (M)',1.6); }
+      toast(soOn?'🔊 So activat':'🔇 So silenciat (M)',1.6); }
   });
 
   var sub=document.createElement('div'); sub.id='subtitols'; document.body.appendChild(sub);
@@ -83,7 +83,7 @@ var soOn=true;
 
   /* La veu llegeix tot el que surt per la ràdio / pensament */
   var _story=story;
-  story=function(who,title,text,dur){ _story(who,title,text,dur); parla(who,title+'. '+text); };
+  /* la veu surt quan la frase surt a la pantalla (updateStory) */
   /* I també llegeix els rètols de la ruta quan apareixen */
   var _toast=toast;
   toast=function(html,dur,who){
@@ -91,58 +91,6 @@ var soOn=true;
     /* els rètols no es llegeixen: només la Marta i en Bernat parlen */
   };
 
-  /* ---- Sons de gruta: aire, gotes amb eco i cruixits llunyans ---- */
-  var ambGain=null, ambStarted=false;
-  function startAmbience(){
-    if(ambStarted||!window.AudioContext&&!window.webkitAudioContext)return;
-    ambStarted=true;
-    var AC=window.AudioContext||window.webkitAudioContext, ac=new AC();
-    ambGain=ac.createGain(); ambGain.gain.value=soOn?0.5:0; ambGain.connect(ac.destination);
-    /* Aire de cova: soroll filtrat que respira */
-    var len=ac.sampleRate*3, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0), last=0;
-    for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; }
-    var src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
-    var filt=ac.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=320;
-    var airGain=ac.createGain(); airGain.gain.value=0.16;
-    var lfo=ac.createOscillator(); lfo.frequency.value=0.07;
-    var lfoG=ac.createGain(); lfoG.gain.value=0.07;
-    lfo.connect(lfoG); lfoG.connect(airGain.gain);
-    src.connect(filt); filt.connect(airGain); airGain.connect(ambGain);
-    src.start(); lfo.start();
-    /* Eco per a les gotes */
-    var delay=ac.createDelay(1); delay.delayTime.value=0.34;
-    var fb=ac.createGain(); fb.gain.value=0.38;
-    var wet=ac.createGain(); wet.gain.value=0.5;
-    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(ambGain);
-    function gota(){
-      if(G.mode==='playing'){
-        var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
-        var f=900+Math.random()*700;
-        o.frequency.setValueAtTime(f,t);
-        o.frequency.exponentialRampToValueAtTime(f*0.42,t+0.09);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(0.11,t+0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
-        o.connect(g); g.connect(ambGain); g.connect(delay);
-        o.start(t); o.stop(t+0.2);
-      }
-      setTimeout(gota,900+Math.random()*3400);
-    }
-    function cruixit(){
-      if(G.mode==='playing'&&G.pz<6){
-        var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
-        o.type='triangle'; o.frequency.setValueAtTime(58+Math.random()*30,t);
-        o.frequency.exponentialRampToValueAtTime(38,t+0.7);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(0.07,t+0.15);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
-        o.connect(g); g.connect(ambGain); g.connect(delay);
-        o.start(t); o.stop(t+0.85);
-      }
-      setTimeout(cruixit,7000+Math.random()*13000);
-    }
-    gota(); cruixit();
-  }
   var _start=startGame;
   startGame=function(){ if(window.speechSynthesis)speechSynthesis.cancel(); /* buida la cua d'una partida anterior */ _start(); /* sense sons de gruta a l'inici: la música és al mòbil */ };
 
@@ -153,8 +101,7 @@ var soOn=true;
     if(G.thirst<82||G.hunger<82){
       survExplained=true;
       story('Ràdio · Marta','Menja i beu, Bernat',
-        'Bernat, si tens set, beu dels queviures que portes: passa per sobre de les ampolles blaves 💧. I pels túnels en trobaràs més, amb llaunes 🥫 per menjar. Només camina-hi a sobre, sense botons.',7);
-      if(typeof say==='function')say('marta','Bernat, vigila la set i la gana. Per beure, passa per sobre de les ampolles blaves. Per menjar, passa per sobre de les llaunes. No cal cap botó: només camina-hi a sobre.');
+        'Menja i beu quan puguis, Bernat. N\'hi ha pels prestatges, a cada galeria.',7);
     }
   },900);
   /* ---- Avisos de vida, set i gana: color + parpelleig als mínims ---- */

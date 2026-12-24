@@ -272,7 +272,9 @@ updateCamera=function(dt){
     if(blockedAt(x,z)||(!G.anim&&gateBlock(G.pz,z,x)))return false;
     if(z>61&&z<70&&x>-7.5&&x<-4.4)return true;
     if(dins)return x>0.95&&x<4.4&&z>77.3&&z<86.7;
-    return inWalk(x*1.02,z)&&!(estret&&Math.abs(x)>2.4);
+    if(estret&&Math.abs(x)>2.4)return false;
+    /* marge perquè la càmera no entri a la roca, que fa panxa cap endins */
+    var m=z<6?0.75:0.1; return inWalk(x+m,z)&&inWalk(x-m,z)&&(Math.abs(x)<4||(inWalk(x,z+m)&&inWalk(x,z-m)));
   }
   var k2=1; for(var t=0.12;t<=1.001;t+=0.08){ if(!lliure(G.px+(rx*lat-fx*dist)*t,G.pz+(rz*lat-fz*dist)*t)){ k2=Math.max(0.16,t-0.1); break; } }
   camK+=(k2-camK)*(1-Math.exp(-dt*(k2<camK?14:3)));
