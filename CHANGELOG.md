@@ -1,5 +1,15 @@
 # Canvis
 
+## v12 · 2026-12-24
+- Recorregut llarg: nou voltes laterals (uns 980 m nous) que surten de la galeria i hi tornen. Els esfondraments obliguen a fer-les; una és opcional.
+- 27 sales modelades i diferents, cada una amb la seva llum, els seus objectes i una frase d'en Bernat.
+- Coses a trobar: 12 fitxes de miners, aigua i conserves, criatures que hi viuen i una campana.
+- Personatges refets en estil cartoon: Bernat, Marta, Ermínia, el canari, ratpenat, aranya, escarabat i salamandra.
+- Mapa gran amb la planta real i les sales visitades. El GPS, les pistes i el canari guien pel camí a peu.
+- En Bernat ressegueix les cantonades en lloc d'encallar-s'hi.
+- El llac de l'est del nivell 1 és més curt, perquè al darrere hi passa una volta.
+- Les partides guardades de la v11 no serveixen: el recorregut és un altre.
+
 ## v11 · 2026-12-24
 - Galeries refetes: corbes en S, roca, colors, boira i llum propis a cada nivell, quatre ramalls opcionals i la vall de fora.
 - Història nova: qui talla els cables i per què. Set rastres per trobar, un canari que acompanya i un final a la barca.

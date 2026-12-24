@@ -8,18 +8,23 @@
 ## Estructura de carpetes
 - `src/index.html`: HTML i CSS (HUD, pantalles d'inici i final). Marcadors `/*VENDOR*/` i `/*GAME*/`.
 - `src/vendor/three.bundle.js`: Three.js. No s'edita.
+- `00_a_circuits.js` (v12): **les voltes laterals** (`CIRCUITS`: punts x, z, radi, alçada, desnivell), els esfondraments que obliguen a fer-les, l'alçada del terra `solY(x,z)` i el camí a peu `rutaCap(x,z)`. Per moure o afegir una volta, toca la taula i passa `recorregut.js`.
 - `00_prototip.js`: base del joc (moviment, criatures, trampes, interaccions, HUD). La geometria ja no és aquí.
 - `01_tuning.js`: **valors ajustables** (`TUNING`).
 - `02_corba.js` (v11): les corbes en S. **La lògica és recta** (x, z); només es corba el dibuix, als shaders. No moguis col·lisions per seguir la corba.
 - `10_millores.js` quadern, aire, cuques i millores d'equip · `20_tanda2.js` portes i criatures · `30_estetica.js`, `35_organic.js` decorat.
 - `36_galeries.js` (v11): **tot l'escenari**. Volta, terra, cambres, ramalls, vies, fanals, muntanyes i riba del llac. Es "cou" en trossos de 12 m amb colors de vèrtex. Els colors, la boira i la llum de cada nivell són a `NIVELLS`.
+- `36_h_coves.js` (v12): modela les voltes i les 27 sales (`SALES`). `36_s_sales.js`: què hi ha a cada sala (`MOBLES`, `CONTINGUT`).
+- El paisatge de fora i el del llac es couen amb `fornOn='vall'` o `'riba'`: si no, es veuen a través de les voltes.
 - `40_hud_gps.js`, `60_mapa_gran.js`, `97_hud_mobil.js`: HUD, mapa i mòbil. `50_veu_avisos.js`: veu i avisos.
-- `70_biblia_art.js`, `85_inici_estil.js`, `90_bernat_organic.js`: portada i Bernat (**model provisional**; conserva `legL`, `legR` i `BERNAT.armL/armR/head/tool` si el canvies).
+- `70_biblia_art.js`, `85_inici_estil.js`, `90_bernat_organic.js`: portada i Bernat (cartoon, concepte B; conserva `legL`, `legR` i `BERNAT.armL/armR/head/tool` si el canvies).
+- `89_motlle.js` (v12): `motlle()`, l'eina per fer personatges cartoon (peces foses, ombra a esglaons i contorn). `91_criatures.js`: les quatre criatures, la Marta i l'Ermínia. `96_z_mapa.js`: mapa gran.
 - `75_centre_mirador.js`, `95_telescopi.js`: exterior. `80_controls_fona.js`: joystick, càmera i fona. `96_redisseny.js`: indicadors, prestatges i mapa lateral.
 - `98_quadres.js` (v11): els trencaclosques dels quadres (taula `QUADRES`: tipus i mida de cada un).
 - `98_historia.js` (v11): rastres (`RASTRES`), final i epíleg. `98_canari.js`: l'Espurna. `98_guio_marta.js`: guió dictat per l'usuari.
+- `98_historia_troballes.js` (v12): sales, 12 fitxes de miner (`FITXES`), provisions, criatures de cada sala i campana.
 - `98_vagoneta.js` (v11): els dos trams horitzontals (`VIATGES`).
-- `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v11` a localStorage).
+- `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v12` a localStorage).
 - `98_exploracio.js`: córrer i premis dels ramalls. `98_estetica2.js`: vinyeta i pols.
 - `98_z_llums.js` (v11): fusió de malles, 5 llums reals que segueixen en Bernat i visibilitat. Ha d'anar l'últim dels `98_*`.
 - La v11 va retirar 16 mòduls de pegats. Per recuperar-ne un: `git show 813a3bc:src/game/<fitxer>`.
@@ -31,7 +36,7 @@
 `node tools/build.js` i obrir `dist/mina.html`. Abans de pujar, comprova que `dist/mina.html` i `index.html` són idèntics (`cmp dist/mina.html index.html`) un cop copiat: el codi de `src/` ha de generar exactament el joc publicat.
 
 ## Com provar-lo
-- `node tools/recorregut.js`: 29 comprovacions de cap a cap (cal `playwright`). Variables: `CHROME=/camí/al/chrome`, `PLAYWRIGHT=/camí/a/playwright-core` i `GPU=1` (targeta gràfica real a Windows, uns 60 s; sense GPU va a 5-10 FPS i triga molt més).
+- `node tools/recorregut.js`: 32 comprovacions de cap a cap (cal `playwright`). Variables: `CHROME=/camí/al/chrome`, `PLAYWRIGHT=/camí/a/playwright-core` i `GPU=1` (targeta gràfica real a Windows, uns 60 s; sense GPU va a 5-10 FPS i triga molt més).
 - `node tools/smoke.js` arrencada; `node tools/captures.js` captures.
 - Amb `?proves` a l'URL hi ha `window.__mina` i `__quadreSol()`, que resol el quadre obert (circuit i encesa).
 
@@ -39,7 +44,7 @@
 Identificadors en anglès, comentaris i textos en català. Commits petits en català.
 
 ## Repositori
-GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/mina/. Després de compilar, copia `dist/mina.html` a `index.html`. Còpia de seguretat: `mina.bundle` a la carpeta del projecte.
+GitHub: `marcalmora72/MINA` (branca `main`). GitHub Pages publica `index.html` de l'arrel: https://marcalmora72.github.io/MINA/ (amb majúscules). Després de compilar, copia `dist/mina.html` a `index.html`. Còpia de seguretat: `mina.bundle` a la carpeta del projecte.
 
 ## Proves bàsiques (han de funcionar sempre)
 1. Entrada fluida des de l'aparcament (z=108) fins a la boca, sense bloquejos.
@@ -53,6 +58,7 @@ GitHub: `marcalmora72/mina` (branca `main`). GitHub Pages publica `index.html` d
 9. Els 7 rastres queden al quadern; amb 6 o més, epíleg complet.
 10. CONTINUA recupera posició, quadres, portes, rastres i canari. «Torna a baixar» ho reinicia tot.
 11. La càmera no entra a la roca, tampoc a les cambres.
-12. Controls de mòbil vertical i apaïsat sense botons que tapin textos.
-13. Cap nom real a rètols ni diàlegs. Cap corba de nivell (tretes a petició de l'usuari).
-14. Botó de so silencia veu i ambient; subtítols opcionals; lliscador de llum que es guarda.
+12. Les nou voltes es poden fer a peu i no hi ha drecera pels esfondraments. El mapa i el GPS en marquen el camí.
+13. Controls de mòbil vertical i apaïsat sense botons que tapin textos.
+14. Cap nom real a rètols ni diàlegs. Cap corba de nivell (tretes a petició de l'usuari).
+15. Botó de so silencia veu i ambient; subtítols opcionals; lliscador de llum que es guarda.

@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v11</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v12</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -4815,6 +4815,114 @@ three/build/three.module.js:
 <script>
 (function(){
 "use strict";
+/* ===== 00_a_circuits.js ===== */
+/* ================= ELS CIRCUITS (v12): dades i mesures =================
+   La galeria principal està esfondrada a cada nivell. Per passar cal fer la
+   volta per un circuit lateral: un túnel que serpenteja, amb sales de debò.
+   Cada circuit és una llista de punts [x, z, radi, alçada, desnivell].
+   El mateix camp de distàncies diu on hi ha roca (36_c_coves.js), per on es
+   pot caminar i a quina alçada és el terra: el que es veu és el que es toca.
+   Va el primer de tots: només són números. */
+var NIVELL_Y=[0,0,-3,-6,-9,-12];
+var CIRCUITS=[
+  {id:'1e',n:1,vies:true,nom:'Volta de la quadra',p:[[4.4,-20,2.5,4],[11,-19,2.6,4.2],[18,-13,3,4.5],[25,-9.5,5.5,6],[33,-9,3,4.6,0.4],[40,-6.5,2.8,4.2,0.8],[47,-10,6,6.6,0.8],[49,-20,2.8,4.2,0.6],[44,-27,3,4.4,0.2],[36,-30,5.4,5.6],[28,-24.5,2.8,4.2],[20,-27.5,2.8,4.2],[12,-31,2.7,4.2],[4.4,-30.5,2.5,4]]},
+  {id:'2e',n:2,vies:true,nom:'Volta del gran tall',p:[[4.4,-50.5,2.5,4.2],[11,-51,2.7,4.4],[18,-49.5,3,5],[26,-51.5,5.5,8],[34,-49.5,3,5,-0.5],[42,-50.5,2.8,4.6,-1],[49,-56,3,5,-1.2],[48,-66,6.6,10,-1.2],[39,-73,3,5,-0.8],[31,-76,4.6,5.4],[24,-70.5,2.8,4.4],[19.5,-63,2.9,4.6],[12,-60.5,2.7,4.4],[4.4,-60.5,2.5,4.2]]},
+  {id:'2w',n:2,vies:true,nom:'Volta de les vagonetes',p:[[-4.4,-65,2.5,4.2],[-11,-63,2.7,4.4],[-17,-56.5,3,4.6],[-24,-51.5,5,5.6],[-33,-52,3,4.6,0.4],[-41,-50.5,3,4.6,0.8],[-49,-55.5,6,7.4,0.8],[-51,-66,3,4.6,0.4],[-46,-74.5,5.2,7],[-37,-75.5,2.8,4.4],[-30,-68.5,3,4.6],[-22,-70,3,4.6],[-14,-75.5,2.8,4.4],[-4.4,-75.5,2.5,4.2]]},
+  {id:'3w',n:3,nom:'Volta del bosc de pedra',p:[[-4.4,-91.5,2.4,3.9],[-12,-92.5,2.6,4],[-20,-91,3,4.3],[-29,-93.5,5.4,6.4],[-38,-92,2.8,4.2,-0.4],[-45,-95.5,3,4.3,-0.8],[-51,-104,6.4,7,-1],[-47,-114,3,4.4,-0.6],[-39,-118.5,3,4.2],[-30,-116,5,5.8],[-22,-109.5,2.8,4],[-16,-110.5,3,4.4],[-10,-111,5.7,6.4],[-4.4,-111,2.3,3.7]]},
+  {id:'3e',n:3,nom:'Volta del forn',p:[[4.4,-103,2.3,3.7],[10,-103,5.5,5.8],[17,-101,2.7,4],[24,-95,3,4.2],[32,-93.5,5.4,6],[41,-95,3,4.2,0.4],[48,-102,5.4,6,0.4],[48.5,-111,3,4.2,0.2],[41,-118,3,4.2],[32,-115,5,5.6],[24,-118,2.8,4],[15,-117.5,2.7,4],[4.4,-116,2.5,3.9]]},
+  {id:'4w',n:4,nom:'Volta del llac cec',p:[[-4.4,-134.5,2.5,4.2],[-12,-134,2.8,4.4],[-20,-134,3,4.6],[-29,-136.5,5.4,6.4],[-38,-134.5,3,4.6],[-46,-138.5,3,4.6],[-48.5,-149,8,8.4],[-41,-160,3,4.6],[-33,-160,3,4.4],[-27,-153,4.8,7],[-20,-148,2.8,4.4],[-12,-145,2.7,4.2],[-4.4,-145,2.5,4.2]]},
+  {id:'4e',n:4,anella:2,nom:'Volta del jardí de llum',p:[[4.4,-160.5,2.5,4.2],[12,-161,2.8,4.4],[19,-158,3.4,5],[28,-161,3,4.4],[37,-158.5,5,5.8],[45,-153,3,4.6,-0.3],[48,-143,6.4,7.6,-0.5],[40,-135.5,3,4.6,-0.3],[31,-138,4.8,6.2],[24,-146,3,4.6],[19,-158,3.4,5]]},
+  {id:'5e',n:5,vies:true,nom:'Volta de les bombes',p:[[4.4,-175,2.4,4.2],[12,-174.5,2.8,4.6],[20,-176,3.2,5],[29,-176.5,6.2,8],[39,-176,3.2,5],[47,-181.5,3.2,5],[50,-191,6.2,7.4],[44,-200,3.2,5],[35,-201.5,5,6.4],[26,-196,3,4.8],[19,-189,3,4.8],[12,-185,2.8,4.6],[4.4,-184,2.4,4.2]]},
+  {id:'5w',n:5,anella:2,extra:true,nom:'Volta del pou mestre',p:[[-4.4,-188.5,2.5,4.2],[-13,-188,2.8,4.6],[-21,-187,3.4,5],[-29,-179.5,3,4.8],[-38,-177,5,6],[-47,-183,3,4.8],[-49,-193.5,7.4,15],[-40,-202,3,4.8],[-31,-201,4.6,6],[-23,-195,3,4.8],[-21,-187,3.4,5]]}
+];
+/* On la galeria principal ha cedit. La volta fa passar a l'altra banda. */
+var ESFONDRES=[-25.2,-55.5,-70.2,-107,-139.8,-179.5];
+/* Pilars que aguanten el sostre [x, z, radi] i aigua que no es trepitja [x, z, radi] */
+var PILARS=[[45.2,-63.5,1.1],[50.6,-68.6,1.0],[-49.2,-101.2,0.9],[-53.4,-106.4,0.8],[-48,-106.6,0.75],[-52.6,-99.8,0.6],[49.8,-194,0.9],[-27.6,-95.6,0.6],[-30.8,-91.2,0.6]];
+var BASSES=[[-48,-149.5,4.4],[46.6,-102.6,2.2],[-28.8,-154.4,1.9]];
+
+(function mostreja(){
+  function cr(a,b,c,d,t){ var t2=t*t,t3=t2*t; return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3); }
+  CIRCUITS.forEach(function(C,ci){
+    var P=C.p, y0=NIVELL_Y[C.n], S=[], L=0; C.i=ci; C.s=P[0][0]>0?1:-1;
+    for(var i=0;i<P.length-1;i++){
+      var a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];
+      if(C.anella!==undefined){ if(i===P.length-2)d=P[C.anella+1]; }
+      var n=Math.max(4,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/1.2));
+      for(var k=0;k<n+(i===P.length-2?1:0);k++){ var t=k/n, e=t*t*(3-2*t);
+        S.push({x:cr(a[0],b[0],c[0],d[0],t),z:cr(a[1],b[1],c[1],d[1],t),r:b[2]+(c[2]-b[2])*e,H:b[3]+(c[3]-b[3])*e,y:y0+(b[4]||0)+((c[4]||0)-(b[4]||0))*e}); }
+    }
+    S.forEach(function(q,k){ if(k)L+=Math.hypot(q.x-S[k-1].x,q.z-S[k-1].z); q.l=L; });
+    C.S=S; C.llarg=L; C.b=[1e9,-1e9,1e9,-1e9];
+    S.forEach(function(q){ C.b[0]=Math.min(C.b[0],q.x-q.r-3);C.b[1]=Math.max(C.b[1],q.x+q.r+3);C.b[2]=Math.min(C.b[2],q.z-q.r-3);C.b[3]=Math.max(C.b[3],q.z+q.r+3); });
+  });
+})();
+/* El tros de circuit més proper: d<0 vol dir a dins. o: {d,y,H,r,c,k} */
+function campCova(x,z,o,nomes){
+  o=o||{}; o.d=1e9; o.c=-1;
+  if(x>60||z>6)return o;
+  for(var i=0;i<CIRCUITS.length;i++){ if(nomes!==undefined&&i!==nomes)continue;
+    var C=CIRCUITS[i], b=C.b; if(x<b[0]||x>b[1]||z<b[2]||z>b[3])continue;
+    for(var k=0,S=C.S;k<S.length-1;k++){
+      var p=S[k],q=S[k+1],vx=q.x-p.x,vz=q.z-p.z,t=((x-p.x)*vx+(z-p.z)*vz)/(vx*vx+vz*vz||1); t=t<0?0:t>1?1:t;
+      var r=p.r+(q.r-p.r)*t, d=Math.hypot(x-p.x-vx*t,z-p.z-vz*t)-r;
+      if(d<o.d){ o.d=d; o.r=r; o.H=p.H+(q.H-p.H)*t; o.y=p.y+(q.y-p.y)*t; o.c=i; o.k=k; }
+    }
+  }
+  return o;
+}
+var TOPALLS=[]; /* mobles i màquines grossos [x, z, radi]: els omple 36_s_sales.js */
+var _lat={}, _lat2={}, MARGE_ROCA=0.8;
+function latDins(x,z){
+  if(Math.abs(x)<4.2)return false;
+  /* a la boca, un llindar recte: sense osques on quedar-se encallat */
+  if(Math.abs(x)<5.8&&z<3){ for(var c=0;c<CIRCUITS.length;c++){ var C=CIRCUITS[c]; if((x>0)!==(C.s>0)||!C.boques)continue; for(var b=0;b<C.boques.length;b++)if(Math.abs(z-C.boques[b].z)<C.boques[b].r-0.6)return true; } return false; }
+  if(campCova(x,z,_lat).d>-MARGE_ROCA)return false; var i,q;
+  for(i=0;i<PILARS.length;i++){ q=PILARS[i]; if(Math.hypot(x-q[0],z-q[1])<q[2]+0.75)return false; }
+  for(i=0;i<BASSES.length;i++){ q=BASSES[i]; if(Math.hypot(x-q[0],z-q[1])<q[2]+0.1)return false; }
+  for(i=0;i<TOPALLS.length;i++){ q=TOPALLS[i]; if(Math.abs(x-q[0])<2.4&&Math.hypot(x-q[0],z-q[1])<q[2]+0.3)return false; }
+  return true;
+}
+/* Circuit d'un punt (memòria d'un metre): -1 si és de la galeria principal */
+var _cirMem={};
+function cirDe(x,z){
+  if(Math.abs(x)<5.6||x>60||z>4)return -1;
+  var k=Math.round(x)+','+Math.round(z); if(_cirMem[k]!==undefined)return _cirMem[k];
+  var o=campCova(Math.round(x),Math.round(z),_lat2); return (_cirMem[k]=o.d<3.5?o.c:-1);
+}
+/* Alçada del terra a qualsevol lloc de la mina */
+function solY(x,z){ if(Math.abs(x)>4.9&&x<60&&z<4){ var o=campCova(x,z,_lat2); if(o.d<1.5)return o.y; } return FY(z); }
+
+/* ---------- El camí a peu: saber per on s'hi va, no només cap on és ---------- */
+var NODES=[], nodeLlest=false;
+function fesNodes(){
+  nodeLlest=true; function N(x,z,c){ var n={x:x,z:z,c:c,v:[],i:NODES.length,vist:false}; NODES.push(n); return n; }
+  function lliga(a,b){ a.v.push(b); b.v.push(a); }
+  var main=[], z, ant=null; for(z=111;z>=-206;z-=1.5){ var n=N(0,z,-1); if(ant)lliga(ant,n); ant=n; main.push(n); }
+  function prop(z){ return main[Math.max(0,Math.min(main.length-1,Math.round((111-z)/1.5)))]; }
+  CIRCUITS.forEach(function(C){ var pr=null, tots=[]; C.S.forEach(function(q){ var m=N(q.x,q.z,C.i); if(pr)lliga(pr,m); pr=m; tots.push(m); });
+    lliga(tots[0],prop(tots[0].z)); if(C.anella===undefined)lliga(pr,prop(pr.z)); else { var j=C.p[C.anella], m=null, d=1e9; tots.slice(0,40).forEach(function(q){ var e=Math.hypot(q.x-j[0],q.z-j[1]); if(e<d){d=e;m=q;} }); lliga(pr,m); }
+    C.nodes=tots; });
+}
+function nodeProper(x,z){ var m=null,d=1e9; for(var i=0;i<NODES.length;i++){ var n=NODES[i],e=Math.hypot(n.x-x,n.z-z); if(e<d){d=e;m=n;} } return m; }
+function tallat(a,b){
+  if(a.c!==-1||b.c!==-1||a.x||b.x)return false; var h=Math.max(a.z,b.z), l=Math.min(a.z,b.z), i;
+  for(i=0;i<ESFONDRES.length;i++)if(h>ESFONDRES[i]&&l<=ESFONDRES[i])return true;
+  for(i=0;i<gates.length;i++)if(!gates[i].open&&h>gates[i].z&&l<=gates[i].z)return true;
+  return false;
+}
+/* Retorna {x,z: on mirar ara; dist: metres a peu; pts: el camí} o null */
+function rutaCap(tx,tz){
+  if(!nodeLlest)fesNodes();
+  if(G.px>60||tx>60)return null;
+  var de=nodeProper(G.px,G.pz), a=nodeProper(tx,tz), cua=[a], ve={}; ve[a.i]=a;
+  for(var h=0;h<cua.length;h++){ var n=cua[h]; if(n===de)break; for(var k=0;k<n.v.length;k++){ var m=n.v[k]; if(ve[m.i]||tallat(n,m))continue; ve[m.i]=n; cua.push(m); } }
+  if(!ve[de.i])return null;
+  var pts=[], q=de, dist=0, mira=null, ul=de; while(true){ pts.push(q); dist+=Math.hypot(q.x-ul.x,q.z-ul.z); if(!mira&&dist>5.5)mira=q; if(q===a)break; ul=q; q=ve[q.i]; }
+  if(!mira||Math.hypot(tx-G.px,tz-G.pz)<7)mira={x:tx,z:tz};
+  return {x:mira.x,z:mira.z,dist:dist,pts:pts};
+}
+
 /* ===== 00_prototip.js ===== */
 var errBox=document.getElementById('err');
 window.onerror=function(m,s,l){errBox.style.display='block';errBox.textContent='Error: '+m+' (línia '+l+')';};
@@ -4947,12 +5055,9 @@ box(0.5,1.1,0.5,MAT.darkMetal,0.35,0.55,0,tapGroup);
 /* Walkable areas */
 var WALK=[
   {x0:-4.6,x1:4.6,z0:6,z1:-208},
-  {x0:4.6,x1:6.2,z0:-101.2,z1:-104.8},   /* coll de la cambra est: el tanquen els taulons */
-  {x0:6.2,x1:14.0,z0:-97.5,z1:-108.5},
-  {x0:-6.2,x1:-4.6,z0:-109.2,z1:-112.8}, /* coll de la cambra oest */
-  {x0:-14.0,x1:-6.2,z0:-105.5,z1:-116.5}
-];
-function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return false; }
+  {x0:-14.0,x1:-11.5,z0:-108.4,z1:-113.6} /* cornisa de la cambra oest */
+]; /* els circuits laterals: 00_a_circuits.js */
+function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return latDins(x,z); }
 
 /* Gates at the end of floors 1-4 */
 var gates=[];
@@ -4971,7 +5076,7 @@ var zoneLights=[];
 /* ================= CABLE REPAIR POINTS ================= */
 var cablePoints=[];
 function makeCable(floor,x,z,label){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
   var side=x>0?1:-1; if(Math.abs(x)>6) side=x>0?1:-1;
   box(0.3,2.4,0.3,MAT.wood,0,1.2,0,g);
   var panelM=new THREE.MeshStandardMaterial({color:0xb03024,emissive:0x661108,emissiveIntensity:0.7,roughness:0.5,metalness:0.4}); /* vermell: no funciona */
@@ -4985,13 +5090,13 @@ function makeCable(floor,x,z,label){
   cablePoints.push(cp); return cp;
 }
 makeCable(1, 4.55,-14,"Cable de la galeria");
-makeCable(1,-4.55,-30,"Cable de la galeria");
-makeCable(2,-4.55,-56,"Cable de les trinxeres");
-makeCable(2, 4.55,-73,"Cable de les trinxeres");
-makeCable(3, 4.55,-93,"Cable dels túnels");
-makeCable(3, 13.6,-103,"Cable del túnel amagat");
-makeCable(4,-4.55,-140,"Cable de la galeria inundada");
-makeCable(4, 4.55,-157,"Cable de la galeria inundada");
+makeCable(1,52.3,-10.6,"Cable de la llumeria");
+makeCable(2,53.7,-65.5,"Cable del gran tall");
+makeCable(2,-54.2,-55.5,"Cable de les vagonetes");
+makeCable(3,-56.6,-104,"Cable del bosc de pedra");
+makeCable(3,52.5,-102,"Cable del túnel amagat");
+makeCable(4,-55.6,-149,"Cable del llac cec");
+makeCable(4,53.6,-143,"Cable del jardí de llum");
 makeCable(5, 4.55,-188,"Cable del transformador");
 var tapPoint={kind:'tap',x:-3.3,z:-196,y:-12,done:false,label:"EL TAP · la vàlvula del fons"};
 
@@ -5069,7 +5174,7 @@ function updateParticles(dt){
 /* ================= ENEMIES (strange mine creatures — never people) ================= */
 function tagTargets(group,ent){ group.traverse(function(o){ if(o.isMesh){o.userData.ent=ent;} }); }
 function makeBat(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var bodyM=new THREE.MeshStandardMaterial({color:0x3a2b4d,roughness:0.8});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,10),bodyM); body.scale.set(1,0.85,1.25); g.add(body);
   var eyeM=new THREE.MeshStandardMaterial({color:0xffdd55,emissive:0xffbb00,emissiveIntensity:2});
@@ -5083,7 +5188,7 @@ function makeBat(x,z){
   tagTargets(g,e); enemies.push(e); return e;
 }
 function makeSpider(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var bodyM=new THREE.MeshStandardMaterial({color:0x241a20,roughness:0.7});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,10),bodyM); body.scale.set(1,0.75,1.2); body.position.y=0.42; g.add(body);
   var head2=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,8),bodyM); head2.position.set(0,0.38,-0.38); g.add(head2);
@@ -5100,7 +5205,7 @@ function makeSpider(x,z){
   tagTargets(g,e); enemies.push(e); return e;
 }
 function makeBeetle(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var shellM=new THREE.MeshStandardMaterial({color:0x5d4a33,roughness:0.55,metalness:0.35});
   var shell=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,10),shellM); shell.scale.set(1,0.72,1.25); shell.position.y=0.42; g.add(shell);
   var hornM=new THREE.MeshStandardMaterial({color:0xd8cfc0,roughness:0.5});
@@ -5126,7 +5231,7 @@ function spawnFor(z){
 
 /* ================= TREASURES (secondary, hidden) ================= */
 function makeTreasure(x,z,kind){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   if(kind==='chest'){
     box(0.72,0.42,0.5,MAT.woodDark,0,0.21,0,g);
     var lid=box(0.72,0.2,0.5,MAT.wood,0,0.5,0,g); lid.rotation.x=-0.25;
@@ -5145,7 +5250,7 @@ function makeTreasure(x,z,kind){
   treasures.push(t); return t;
 }
 makeTreasure(-3.9,-21,'ruby');
-makeTreasure(3.9,-49,'chest');
+makeTreasure(3.9,-46.8,'chest');
 makeTreasure(-2.8,-66,'emerald');
 makeTreasure(12.6,-107,'chest');
 makeTreasure(-12.6,-114,'sapphire');
@@ -5156,19 +5261,19 @@ makeTreasure(2.5,-183,'emerald');
 /* ================= EXPLOSIVE CRYSTALS (shootable) ================= */
 var boomCrystals=[];
 function makeBoom(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var base=new THREE.Mesh(rockGeo,MAT.rock); base.scale.set(0.55,0.4,0.55); base.position.y=0.15; g.add(base);
   var cm=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),new THREE.MeshStandardMaterial({color:0xff6a2a,emissive:0xcc3300,emissiveIntensity:1.1,roughness:0.25}));
   cm.position.y=0.75; cm.scale.y=1.6; g.add(cm);
   var b={kind:'boom',g:g,x:x,z:z,dead:false};
   tagTargets(g,b); boomCrystals.push(b); return b;
 }
-makeBoom(3.6,-27); makeBoom(-3.6,-60); makeBoom(3.6,-99); makeBoom(-3.6,-143); makeBoom(3.4,-176);
+makeBoom(-3.6,-60); makeBoom(24.6,-97.6); makeBoom(3.6,-146.5); makeBoom(-3.4,-182);
 
 /* ================= BARRICADES (shootable planks) ================= */
 var barricades=[];
 function makeBarricade(x,z,alongX){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var w=alongX?3.2:0.25, d=alongX?0.25:3.2;
   for(var i=0;i<5;i++){ var p=box(w,0.5,d,MAT.wood,0,0.35+i*0.58,0,g); if(alongX)p.rotation.z=(i-2)*0.03; else p.rotation.x=(i-2)*0.03; }
   box(alongX?0.3:0.25,3.1,alongX?0.25:0.3,MAT.woodDark,alongX?-1.4:0,1.55,alongX?0:-1.4,g);
@@ -5181,13 +5286,12 @@ function makeBarricade(x,z,alongX){
 }
 makeBarricade(4.55,-103,false);   // hidden tunnel A entrance
 makeBarricade(-4.55,-111,false);  // hidden tunnel B entrance
-makeBarricade(-2.6,-64,true);     // trench floor barricade (walk around or shoot)
 
 /* ================= TRAPS: pits/trenches, spikes ================= */
 var pits=[]; /* sense esvorancs, a petició de Marçal */
 var spikes=[];
 function makeSpike(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   box(1.5,0.08,1.5,MAT.darkMetal,0,0.04,0,g);
   var tips=new THREE.Group(); g.add(tips);
   var tipM=new THREE.MeshStandardMaterial({color:0xc8ccd2,roughness:0.3,metalness:0.9});
@@ -5388,7 +5492,7 @@ function spawnFallRock(x,z,vy){
   m.userData.ent={kind:'rock'}; dyn.add(m);
   fallRocks.push({m:m,vy:vy||0});
 }
-function warnThenRock(x,z,delay){
+function warnThenRock(x,z,delay){ if(!inWalk(x,z))return;
   var y=FY(z);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.06,8,24),new THREE.MeshBasicMaterial({color:0xff4433}));
   ring.rotation.x=Math.PI/2; ring.position.set(x,y+0.1,z); dyn.add(ring);
@@ -5439,7 +5543,7 @@ var LEDGE={x0:-14.0,x1:-11.5,z0:-114,z1:-108,y:-4};
 function groundY(x,z){
   if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
   if(inPool(x,z))return G.diving?-10.3:-9.3;
-  return FY(z);
+  return solY(x,z);
 }
 
 /* ================= STATIC BLOCKERS (narrow tunnel, rock wall) ================= */
@@ -5471,7 +5575,7 @@ function blockedAt(x,z){
 }
 
 /* ================= ZIPLINE (floor 2, over the trench) ================= */
-var zip={x:3.4,z0:-65.4,z1:-73.2,y0:FY(-65.4)+3.6,y1:FY(-73.2)+2.1};
+var zip={x:48,z0:-61.2,z1:-70.8,y0:FY(-61.2)+3.6,y1:FY(-70.8)+2.1};
 (function buildZip(){
   var pts=[new THREE.Vector3(zip.x,zip.y0,zip.z0),new THREE.Vector3(zip.x,zip.y1,zip.z1)];
   var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xcccccc}));
@@ -5503,7 +5607,7 @@ var fireflies={active:false,pts:null,light:null,data:[]};
 /* ================= PICKUPS (survival + collectibles) ================= */
 var pickups=[];
 function addPickup(kind,x,z,opts){
-  opts=opts||{}; var y=opts.y!==undefined?opts.y:FY(z);
+  opts=opts||{}; var y=opts.y!==undefined?opts.y:solY(x,z);
   var g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   if(kind==='water'){
     var b=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.42,10),new THREE.MeshStandardMaterial({color:0x2e8fd8,roughness:0.3}));
@@ -5534,9 +5638,9 @@ function addPickup(kind,x,z,opts){
 }
 addPickup('water',-3.8,-10); addPickup('can',2.5,-27);
 addPickup('water',3.8,-58); addPickup('can',-3.8,-74);
-addPickup('dynamite',8,-100);
-addPickup('water',6,-106); addPickup('can',-7,-115.5);
-addPickup('flower',-13,-116.3); addPickup('flower',-12.2,-106.5);
+addPickup('dynamite',7.4,-101.4);
+addPickup('water',7,-105.4); addPickup('can',-7.6,-114.4);
+addPickup('flower',-10.6,-115.4); addPickup('flower',-12,-107);
 addPickup('mineral',-12.8,-110.5,{y:LEDGE.y});
 addPickup('dynamite',-3.8,-136); addPickup('water',-3.5,-144);
 addPickup('mineral',0,-153.5,{y:-10.6,needDive:true}); addPickup('can',-2.5,-152,{y:-10.6,needDive:true});
@@ -5548,7 +5652,7 @@ addPickup('water',3.8,-182); addPickup('can',-3.8,-193); addPickup('mineral',-2,
 /* ================= LIGHT POINTS (connectable lamp posts) ================= */
 var lightPoints=[];
 function addLightPoint(x,z,label){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var post=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.0,8),MAT.darkMetal); post.position.y=1.0; post.castShadow=true; g.add(post);
   var lampM=new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0xffdf80,emissiveIntensity:0.08});
   var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.15,10,10),lampM); lamp.position.y=2.05; g.add(lamp);
@@ -5556,7 +5660,7 @@ function addLightPoint(x,z,label){
   var lp={kind:'light',x:x,z:z,done:false,light:pl,lampMat:lampM,label:label};
   lightPoints.push(lp); return lp;
 }
-addLightPoint(-3.9,-63.5,"Punt de llum de la trinxera");
+addLightPoint(-3.9,-57.5,"Punt de llum de la trinxera");
 addLightPoint(12.2,-99,"Punt de llum del túnel amagat");
 addLightPoint(9.6,-152,"Punt de llum de la cova secreta");
 
@@ -5588,7 +5692,7 @@ function useDynamite(){
 }
 function explodeDynamite(){
   var d=liveDyn; liveDyn=null; dyn.remove(d.g); sBoom(); G.shake=Math.min(0.7,G.shake+0.4);
-  var y=FY(d.z);
+  var y=solY(d.x,d.z);
   burst(d.x,y+0.6,d.z,0xff7a2a,36,8,0.8,5,1.7); burst(d.x,y+0.6,d.z,0xffd23f,18,5,0.6,5,1.2);
   burst(d.x,y+0.6,d.z,0x8a7360,20,6,0.9,4,1.4);
   enemies.slice().forEach(function(e){ if(Math.hypot(e.x-d.x,e.z-d.z)<3.8){ e.hp-=5; if(e.hp<=0)killEnemy(e); } });
@@ -5605,7 +5709,7 @@ function explodeDynamite(){
 
 /* ================= PLATFORMS (safe spots in the flooded floor) ================= */
 var PLATFORMS=[
-  {x0:3.2,x1:4.6,z0:-141.5,z1:-139,y:-8.15},
+  {x0:3.2,x1:4.6,z0:-137,z1:-134.5,y:-8.15},
   {x0:-4.6,x1:-3.2,z0:-153.5,z1:-151,y:-8.15}
 ];
 PLATFORMS.forEach(function(p){
@@ -5616,14 +5720,14 @@ function groundY2(x,z){
   if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
   for(var i=0;i<PLATFORMS.length;i++){ var p=PLATFORMS[i]; if(x>=p.x0&&x<=p.x1&&z<=p.z0&&z>=p.z1)return p.y; }
   if(inPool(x,z))return G.diving?-10.3:-9.3;
-  return FY(z);
+  return solY(x,z);
 }
 groundY=groundY2;
 
 WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5}); /* segona cova sota l'aigua */
 /* ================= LIZARDS + NESTS WITH EGGS ================= */
 function makeLizard(x,z){
-  var g=new THREE.Group(); var y=FY(z);
+  var g=new THREE.Group(); var y=solY(x,z);
   var skinM=new THREE.MeshStandardMaterial({color:0x4d8a3a,roughness:0.6});
   var body=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),skinM); body.scale.set(0.8,0.55,1.5); body.position.y=0.3; g.add(body);
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),skinM); head.scale.set(0.9,0.7,1.3); head.position.set(0,0.32,-0.5); g.add(head);
@@ -5650,7 +5754,7 @@ function makeNest(x,z,y){
   var n={g:g,x:x,z:z,found:false,spawned:false};
   nests.push(n); return n;
 }
-makeNest(12.4,-98.2,-6);
+makeNest(8,-99.2,-6);
 makeNest(-8.6,-153,-9);
 G.nestsFound=0;
 
@@ -5669,7 +5773,7 @@ makeKey('keyCopper',3.9,-76.5,-3);
 makeKey('keySilver',-9.6,-154.6,-9);
 var baguls=[];
 function makeBagul(id,x,z,keyKind,label,mapFloor){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
+  var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   box(1.05,0.6,0.72,MAT.woodDark,0,0.3,0,g);
   var lid=box(1.05,0.28,0.72,MAT.wood,0,0.72,-0.05,g);
   box(1.09,0.1,0.76,MAT.metal,0,0.45,0,g);
@@ -5733,7 +5837,7 @@ function doInteract(it){
     if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre és dins l\'aigua. Primer, el tap.',4.5); return; }
     cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44); if(cp.panelMat){cp.panelMat.color.setHex(0x1f8a3d); cp.panelMat.emissive.setHex(0x0d5a24);} /* verd: funciona */
     sFixed(); addScore(200); G.cablesTotal++;
-    zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
+    encenZona(cp);
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
     if(done<fc.length){ story('Ràdio · Marta','Un de menys','Aquí dalt s\'ha encès un pilot. Aquest ja el tens.',4); }
     else {
@@ -5830,7 +5934,7 @@ function collectPickups(){
     }
   }
   for(var t=0;t<treasures.length;t++){ var tr=treasures[t]; if(tr.taken)continue;
-    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<1.3&&Math.abs(G.py-FY(tr.z))<1.8){
+    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<1.3&&Math.abs(G.py-solY(tr.x,tr.z))<1.8){
       tr.taken=true; tr.g.visible=false; G.treasures++; sPickup(); addScore(250);
       if(G.treasures===1)story('En Bernat','Un tresor dels antics','Una gemma dels miners de fa un segle. No és la missió… però farà bonic a la vitrina del poble.',4.5);
       updateHUD();
@@ -5935,7 +6039,7 @@ function updateWorld(dt){
   btnDive.style.display=inPool(G.px,G.pz)?'block':'none';
   btnDive.textContent=G.diving?'PUJA':'BUSSEJA';
   /* spawns by progress */
-  spawnMarks.forEach(function(m){ if(!m.done&&G.pz<m.z+15){ m.done=true; if(enemies.length<7)spawnFor(m.z); } });
+  spawnMarks.forEach(function(m){ if(!m.done&&G.pz<m.z+15&&Math.abs(G.px)<5){ m.done=true; if(enemies.length<7)spawnFor(m.z); } });
   checkBeats();
   /* enemies */
   for(var i=enemies.length-1;i>=0;i--){ var e=enemies[i];
@@ -5952,7 +6056,7 @@ function updateWorld(dt){
       else if(inWalk(ex,e.z)&&!blockedAt(ex,e.z))e.x=ex;
       else if(inWalk(e.x,ez)&&!blockedAt(e.x,ez))e.z=ez;
     }
-    var ey=FY(e.z);
+    var ey=solY(e.x,e.z);
     if(e.kind==='bat'){ e.g.position.set(e.x,ey+2.3+Math.sin(e.flap*1.7)*0.3,e.z);
       if(e.wl){ e.wl.rotation.y=Math.sin(e.flap*2.2)*0.75; e.wr.rotation.y=-Math.sin(e.flap*2.2)*0.75; } }
     else if(e.kind==='lizard'){ e.g.position.set(e.x,ey+Math.abs(Math.sin(e.flap*1.6))*0.05,e.z); }
@@ -5991,7 +6095,7 @@ function updateWorld(dt){
   }
   /* falling-rock trap lines */
   rockTraps.forEach(function(rt){
-    if(!rt.done&&G.pz<rt.z){ rt.done=true;
+    if(!rt.done&&G.pz<rt.z&&Math.abs(G.px)<5){ rt.done=true;
       warnThenRock(G.px,G.pz-1,0.9); warnThenRock(G.px+1.2,G.pz-3,1.35); warnThenRock(G.px-1.2,G.pz-5,1.8);
       if(!BEATS.sostre){ BEATS.sostre=true; story('En Bernat','El sostre cruix…','Cau roca! On hi ha la marca vermella, no m\'hi puc quedar.',4); }
     } });
@@ -6005,14 +6109,14 @@ function updateWorld(dt){
   /* falling rocks */
   for(var fi=fallRocks.length-1;fi>=0;fi--){ var r=fallRocks[fi];
     r.vy+=26*dt; r.m.position.y-=r.vy*dt; r.m.rotation.x+=dt*3;
-    var gy=FY(r.m.position.z);
+    var gy=solY(r.m.position.x,r.m.position.z);
     if(r.m.position.y<=gy+0.35){
       if(Math.hypot(G.px-r.m.position.x,G.pz-r.m.position.z)<1.5)hurtPlayer(12);
       burst(r.m.position.x,gy+0.3,r.m.position.z,0x9a8468,10,3,0.4,7); sHit();
       dyn.remove(r.m); fallRocks.splice(fi,1);
     } }
   /* flood wave on floor 4 */
-  if(floorAt(G.pz).n===4){
+  if(floorAt(G.pz).n===4&&Math.abs(G.px)<5){
     if(wave.state==='idle'){ wave.t-=dt;
       if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop per la galeria! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
       if(wave.t<=0){ wave.state='run'; wave.z=-166; wave.mesh.visible=true; sDrain(); } }
@@ -6028,9 +6132,9 @@ function updateWorld(dt){
   cablePoints.forEach(function(cp){
     cp.bulbMat.emissiveIntensity=cp.done?1.3:(1.3+Math.sin(elapsed*7+cp.z)*0.8);
     if(!cp.done){ cp.sparkT-=dt;
-      if(cp.sparkT<=0&&Math.abs(cp.z-G.pz)<26){ cp.sparkT=0.14+Math.random()*0.25;
+      if(cp.sparkT<=0&&Math.hypot(cp.x-G.px,cp.z-G.pz)<26){ cp.sparkT=0.14+Math.random()*0.25;
         burst(cp.x,cp.y+1.6,cp.z,Math.random()<0.5?0xffe27a:0x9fd8ff,2,1.6,0.25,4);
-        if(Math.abs(cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
+        if(Math.hypot(cp.x-G.px,cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
   });
   transfLampMat.emissiveIntensity=G.pendingWin>0?1.4:(1.1+Math.sin(elapsed*6)*0.6);
   /* gates slide */
@@ -6332,9 +6436,9 @@ function makeSign(text,x,y,z,big,rotY){
 
 /* ---- Els llacs dins la galeria: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
 (function lakes(){
-  function alcove(cx,cz,backX,rotY,name){
+  function alcove(cx,cz,llarg,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
-    var dir=backX>0?1:-1, llarg=30;
+    var dir=cx>0?1:-1, k=llarg/30;
     box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
@@ -6350,10 +6454,10 @@ function makeSign(text,x,y,z,big,rotY){
     water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
     /* riba llunyana fosca i muntanyes en silueta, com al mirador */
     var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
-    box(1.4,7,17,darkM,backX+dir*19,3.2,cz).castShadow=false;
+    box(1.4,7,17,darkM,cx+dir*(llarg-0.8),3.2,cz).castShadow=false;
     for(var m=0;m<4;m++){
       var peak=new THREE.Mesh(new THREE.ConeGeometry(3.4+m,6+m*1.6,5),darkM);
-      peak.position.set(backX+dir*(15+m*1.5),2.6+m*0.7,cz-6+m*4);
+      peak.scale.setScalar(0.45+0.55*k); peak.position.set(cx+dir*(20.9+m*1.5)*k,2.6+m*0.7,cz-6+m*4);
       peak.castShadow=false; scene.add(peak);
     }
     box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,7.4,cz).castShadow=false;
@@ -6364,8 +6468,9 @@ function makeSign(text,x,y,z,big,rotY){
       rk.scale.setScalar(0.35+Math.random()*0.4); rk.castShadow=true; scene.add(rk); }
     makeSign(name,cx-dir*0.4,0,cz,false,rotY);
   }
-  alcove(5.2,-1,11.1,-Math.PI/2,'Llac de l\'est');
-  alcove(-5.2,-11,-11.1,Math.PI/2,'Llac de l\'oest');
+  /* el de l'est és més curt: al darrere hi passa la volta de la quadra */
+  alcove(5.2,-1,11.5,-Math.PI/2,'Llac de l\'est');
+  alcove(-5.2,-11,30,Math.PI/2,'Llac de l\'oest');
   box(0.08,0.08,2.6,MAT.woodDark,-4.85,1.0,-6);
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
@@ -6647,7 +6752,7 @@ function updateFlyLights(dt){
       var nx=p.x+f.vx*dt, nz=p.z+f.vz*dt;
       if(!inWalk(nx,nz)||blockedAt(nx,nz)||lightGateBlock(p.z,nz,nx)){ f.vx*=-0.25; f.vz*=-0.25; nx=p.x; nz=p.z; }
       p.x=nx; p.z=nz; p.y+=f.vy*dt;
-      var ceil=FY(p.z)+5.3; if(p.y>ceil){ p.y=ceil; f.vy=-Math.abs(f.vy)*0.3; }
+      var ceil=solY(p.x,p.z)+5.3; if(p.y>ceil){ p.y=ceil; f.vy=-Math.abs(f.vy)*0.3; }
       f.pit=pitUnder(p.x,p.z);
       var floorY=f.pit?FY(p.z)-2.6:groundY(p.x,p.z);
       if(p.y<=floorY+0.35){ p.y=floorY+0.35; f.landed=true;
@@ -6782,7 +6887,7 @@ function fleeStep(e,i,dt){
   if(inWalk(ex,ez)&&!blockedAt(ex,ez)){ e.x=ex; e.z=ez; }
   else if(inWalk(e.x,ez)&&!blockedAt(e.x,ez))e.z=ez;
   else if(inWalk(ex,e.z)&&!blockedAt(ex,e.z))e.x=ex;
-  var ey=FY(e.z), k=Math.max(0,e.flee/TUNING.fugida.durada);
+  var ey=solY(e.x,e.z), k=Math.max(0,e.flee/TUNING.fugida.durada);
   e.g.position.set(e.x,ey+(e.kind==='bat'?2.3+(1-k)*2.5:0),e.z);
   e.g.rotation.y=Math.atan2(dx,dz)+Math.PI;
   if(e.wl){ e.wl.rotation.y=Math.sin(e.flap*3)*0.9; e.wr.rotation.y=-Math.sin(e.flap*3)*0.9; }
@@ -6793,13 +6898,13 @@ function stunStep(e,dt){
   e.stun-=dt;
   e.g.rotation.y+=dt*6;
   if(Math.random()<dt*8)burst(e.g.position.x,e.g.position.y+(e.kind==='bat'?0.5:1.0),e.g.position.z,0xffe27a,1,1.2,0.35,0);
-  if(e.kind==='bat')e.g.position.y=FY(e.z)+1.4;
+  if(e.kind==='bat')e.g.position.y=solY(e.x,e.z)+1.4;
 }
 
 /* =====================================================================
    5. MILLORES D'EQUIP  (+ segona tirolina a la galeria)
    ===================================================================== */
-var zip2={x:-3.4,z0:-133.5,z1:-148.6,y0:FY(-133.5)+3.6,y1:FY(-148.6)+2.1};
+var zip2={x:-47.6,z0:-142.8,z1:-155.6,y0:FY(-142.8)+3.6,y1:FY(-155.6)+2.1};
 (function buildZip2(){
   var pts=[new THREE.Vector3(zip2.x,zip2.y0,zip2.z0),new THREE.Vector3(zip2.x,zip2.y1,zip2.z1)];
   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xcccccc})));
@@ -7074,10 +7179,11 @@ function nearestCableHint(n){
   var best=null, bd=1e9;
   floorCables(n).forEach(function(c){ if(c.done)return; var d=Math.hypot(c.x-G.px,c.z-G.pz); if(d<bd){bd=d;best=c;} });
   if(!best)return '';
-  var ang=Math.atan2(-(best.x-G.px),-(best.z-G.pz))-G.yaw;
+  var ru=rutaCap(best.x,best.z), mi=ru||best; if(ru)bd=ru.dist;
+  var ang=Math.atan2(-(mi.x-G.px),-(mi.z-G.pz))-G.yaw;
   ang=Math.atan2(Math.sin(ang),Math.cos(ang));
   var dir=Math.abs(ang)<0.6?'davant teu':Math.abs(ang)>2.4?'darrere teu':(ang>0?'a l\'esquerra':'a la dreta');
-  return ' El més proper és '+dir+', a '+Math.round(bd)+' m.';
+  return ' El camí al més proper és '+dir+', a '+Math.round(bd)+' m.';
 }
 G.gateToastT=0; G.gateStoryT=0;
 var _gbT2=gateBlock;
@@ -7269,101 +7375,7 @@ function animBernat(dt){
 
 /* ---------- Criatures ---------- */
 function glowM(col,em,k){ return new THREE.MeshStandardMaterial({color:col,emissive:em,emissiveIntensity:k||2}); }
-makeSpider=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var bodyM=std(0x2a1d24,{roughness:0.6}), legM=std(0x1b1418,{roughness:0.8}), markM=glowM(0x7ee06b,0x2a7a1a,1.1);
-  var abd=mesh(new THREE.IcosahedronGeometry(0.36,1),bodyM,0,0.5,0.22,g); abd.scale.set(1,0.8,1.15);
-  mesh(new THREE.IcosahedronGeometry(0.11,0),markM,0,0.78,0.2,g).scale.set(1,0.5,1.4);
-  [-1,1].forEach(function(s){ mesh(new THREE.IcosahedronGeometry(0.06,0),markM,s*0.16,0.7,0.42,g); });
-  var ceph=mesh(new THREE.IcosahedronGeometry(0.22,1),bodyM,0,0.42,-0.2,g); ceph.scale.set(1,0.75,1.1);
-  var eyeM=glowM(0xff5545,0xdd2211,2.4);
-  [[-0.07,0.52,-0.4,0.045],[0.07,0.52,-0.4,0.045],[-0.13,0.49,-0.36,0.03],[0.13,0.49,-0.36,0.03],[-0.04,0.58,-0.36,0.025],[0.04,0.58,-0.36,0.025]]
-    .forEach(function(p){ mesh(new THREE.SphereGeometry(p[3],6,5),eyeM,p[0],p[1],p[2],g); });
-  [-1,1].forEach(function(s){ var f=mesh(new THREE.ConeGeometry(0.035,0.14,5),std(0x8a1e1e),s*0.05,0.33,-0.4,g); f.rotation.x=Math.PI; });
-  var legs=[];
-  for(var i=0;i<4;i++){ [-1,1].forEach(function(s){
-    var hip=new THREE.Group(); hip.position.set(s*0.16,0.44,-0.3+i*0.14); hip.rotation.y=s*(0.5-i*0.33); g.add(hip);
-    var up=new THREE.Group(); up.rotation.z=-s*0.9; hip.add(up);
-    mesh(new THREE.CylinderGeometry(0.03,0.026,0.4,5),legM,s*0,0.2,0,up).position.set(0,0.2,0);
-    var knee=new THREE.Group(); knee.position.set(0,0.4,0); knee.rotation.z=-s*1.6; up.add(knee);
-    mesh(new THREE.SphereGeometry(0.035,5,4),legM,0,0,0,knee);
-    mesh(new THREE.CylinderGeometry(0.024,0.012,0.75,5),legM,0,0.375,0,knee);
-    legs.push({hip:hip,base:hip.rotation.y,ph:i*1.3+(s>0?Math.PI:0)});
-  }); }
-  g.position.set(x,y,z); dyn.add(g);
-  var e={kind:'spider',g:g,hp:2,speed:3.1,dmg:10,x:x,z:z,flap:Math.random()*6,atkCd:0,score:150,legs:legs};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeBat=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var furM=std(0x3a2b4d,{roughness:0.95}), wingM=std(0x55406e,{roughness:0.9,side:THREE.DoubleSide}), boneM=std(0x2b2038);
-  var body=mesh(new THREE.IcosahedronGeometry(0.26,1),furM,0,0,0,g); body.scale.set(0.9,1,1.15);
-  var head=mesh(new THREE.IcosahedronGeometry(0.17,1),furM,0,0.14,-0.24,g);
-  mesh(new THREE.ConeGeometry(0.07,0.1,6),std(0x6b4a6e),0,0.1,-0.4,g).rotation.x=-Math.PI/2;      // morro
-  [-1,1].forEach(function(s){
-    var ear=mesh(new THREE.ConeGeometry(0.07,0.24,4),furM,s*0.1,0.34,-0.22,g); ear.rotation.z=-s*0.35;
-    mesh(new THREE.SphereGeometry(0.04,6,5),glowM(0xffdd55,0xffbb00,2.4),s*0.075,0.19,-0.38,g);
-    var fang=mesh(new THREE.ConeGeometry(0.015,0.06,4),std(0xf3eee2),s*0.03,0.03,-0.42,g); fang.rotation.x=Math.PI;
-  });
-  // Ales amb la vora festonejada; pivot a l'espatlla (rotation.y del pivot = batec, vegeu el pare girat)
-  var shape=new THREE.Shape(); shape.moveTo(0,0.08); shape.lineTo(0.35,0.2); shape.lineTo(0.75,0.12); shape.lineTo(0.95,-0.05);
-  shape.quadraticCurveTo(0.8,-0.08,0.7,-0.22); shape.quadraticCurveTo(0.55,-0.12,0.42,-0.25); shape.quadraticCurveTo(0.28,-0.12,0.15,-0.2); shape.lineTo(0,-0.08);
-  var wgeo=new THREE.ShapeGeometry(shape);
-  function wing(s){
-    var frame=new THREE.Group(); frame.position.set(s*0.18,0.05,0); frame.rotation.x=-Math.PI/2; g.add(frame);
-    var piv=new THREE.Group(); frame.add(piv);
-    var w=new THREE.Mesh(wgeo,wingM); w.scale.x=s; piv.add(w);
-    [[0.35,0.2],[0.75,0.12],[0.95,-0.05]].forEach(function(p){
-      var len=Math.hypot(p[0],p[1]-0.0), b=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.008,len,4),boneM);
-      b.position.set(s*p[0]/2,p[1]/2,0.005); b.rotation.z=-s*Math.atan2(p[0],p[1]); piv.add(b); });
-    return piv;
-  }
-  var wl=wing(-1), wr=wing(1);
-  [-1,1].forEach(function(s){ mesh(new THREE.CylinderGeometry(0.015,0.01,0.14,4),boneM,s*0.07,-0.27,0.05,g); });
-  g.position.set(x,y+2.3,z); dyn.add(g);
-  var e={kind:'bat',g:g,hp:1,speed:2.6,dmg:8,x:x,z:z,flap:Math.random()*6,atkCd:0,wl:wl,wr:wr,score:100};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeBeetle=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var shellM=std(0x5d4a33,{roughness:0.35,metalness:0.55,emissive:0x1a1030,emissiveIntensity:0.4}), dark=std(0x231a12,{roughness:0.6});
-  [-1,1].forEach(function(s){ var h=mesh(new THREE.SphereGeometry(0.48,12,8,0,Math.PI,0,Math.PI/2),shellM,s*0.02,0.36,0.1,g);
-    h.rotation.y=s>0?-Math.PI/2:Math.PI/2; h.scale.set(1.25,0.9,1); });
-  mesh(new THREE.BoxGeometry(0.03,0.02,0.9),dark,0,0.8,0.1,g);                                     // ratlla entre èlitres
-  var pro=mesh(new THREE.IcosahedronGeometry(0.26,1),shellM,0,0.42,-0.45,g); pro.scale.set(1.3,0.7,0.8);
-  var head=mesh(new THREE.IcosahedronGeometry(0.16,1),dark,0,0.38,-0.68,g);
-  var horn=new THREE.Group(); horn.position.set(0,0.48,-0.75); g.add(horn);
-  var h1=mesh(new THREE.ConeGeometry(0.07,0.42,7),std(0xd8cfc0,{roughness:0.4}),0,0.18,-0.1,horn); h1.rotation.x=-0.6;
-  [-1,1].forEach(function(s){
-    mesh(new THREE.SphereGeometry(0.05,6,5),glowM(0x7ee0ff,0x2299cc,2.4),s*0.11,0.44,-0.8,g);
-    var mand=mesh(new THREE.ConeGeometry(0.035,0.2,5),dark,s*0.08,0.3,-0.86,g); mand.rotation.x=-Math.PI/2; mand.rotation.z=s*0.4;
-    var ant=mesh(new THREE.CylinderGeometry(0.01,0.008,0.35,4),dark,s*0.1,0.6,-0.78,g); ant.rotation.x=-0.7; ant.rotation.z=-s*0.5;
-    for(var i=0;i<3;i++){ var l=mesh(new THREE.CylinderGeometry(0.03,0.02,0.5,5),dark,s*0.5,0.2,-0.3+i*0.3,g); l.rotation.z=s*1.0; }
-  });
-  var gem=mesh(new THREE.OctahedronGeometry(0.14),new THREE.MeshStandardMaterial({color:0xff77cc,emissive:0xaa2277,emissiveIntensity:1.4,roughness:0.2}),0,0.86,0.1,g);
-  g.position.set(x,y,z); dyn.add(g);
-  var e={kind:'beetle',g:g,hp:3,speed:1.7,dmg:14,x:x,z:z,flap:0,atkCd:0,score:250,gem:gem};
-  tagTargets(g,e); enemies.push(e); return e;
-};
-makeLizard=function(x,z){
-  var g=new THREE.Group(), y=FY(z);
-  var skinM=std(0x4d8a3a,{roughness:0.55}), belly=std(0xb8c46a), crestM=std(0xe0a33e,{roughness:0.5});
-  [[0,0.28,0.05,0.26],[0,0.27,-0.22,0.22],[0,0.26,0.3,0.2]].forEach(function(p){ mesh(new THREE.IcosahedronGeometry(p[3],1),skinM,p[0],p[1],p[2],g).scale.set(0.95,0.62,1.2); });
-  mesh(new THREE.IcosahedronGeometry(0.2,1),belly,0,0.19,0,g).scale.set(1,0.35,2);
-  var head=mesh(new THREE.IcosahedronGeometry(0.16,1),skinM,0,0.32,-0.5,g); head.scale.set(0.9,0.65,1.4);
-  mesh(new THREE.BoxGeometry(0.18,0.03,0.2),std(0x8a2a2a),0,0.25,-0.6,g);                           // boca
-  [-1,1].forEach(function(s){
-    mesh(new THREE.SphereGeometry(0.045,6,5),glowM(0xffd94d,0xcc9900,2),s*0.09,0.41,-0.56,g);
-    mesh(new THREE.SphereGeometry(0.02,5,4),std(0x111111),s*0.105,0.41,-0.6,g);
-    [-0.18,0.3].forEach(function(zz){ var l=mesh(new THREE.CylinderGeometry(0.035,0.025,0.32,5),skinM,s*0.24,0.15,zz,g); l.rotation.z=s*1.1;
-      mesh(new THREE.SphereGeometry(0.04,5,4),skinM,s*0.37,0.04,zz-0.03,g); });
-  });
-  var tail=mesh(new THREE.ConeGeometry(0.1,1.0,7),skinM,0,0.22,0.85,g); tail.rotation.x=Math.PI/2+0.12;
-  for(var i=0;i<6;i++){ mesh(new THREE.ConeGeometry(0.04,0.14-i*0.01,4),crestM,0,0.46-i*0.025,-0.35+i*0.15,g); }
-  g.position.set(x,y,z); dyn.add(g);
-  var e2={kind:'lizard',g:g,hp:2,speed:3.6,dmg:9,x:x,z:z,flap:Math.random()*6,atkCd:0,score:175,tail:tail};
-  tagTargets(g,e2); enemies.push(e2); return e2;
-};
+/* els models: 91_criatures.js */
 function animCreatures(dt){
   enemies.forEach(function(e){
     if(e.legs) e.legs.forEach(function(l){ l.hip.rotation.y=l.base+Math.sin(e.flap*3+l.ph)*0.25; });
@@ -7573,10 +7585,12 @@ function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
 var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
-var TROS=12, forn={}, trossos=[], fornFora=false, muntanyes=[], llunyans=[];
+var TROS=12, forn={}, trossos=[], fornFora=false, fornOn=null, muntanyes=[], llunyans=[];
 function calaix(z,x,brilla){
-  var k=(fornFora?'F':x>CORBA_XMAX?'L':Math.floor(z/TROS))+(brilla?'b':'r');
-  return forn[k]||(forn[k]={p:[],c:[],fora:fornFora,z:fornFora||x>CORBA_XMAX?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
+  /* fornOn: el paisatge de fora ('vall') i del llac ('riba') no entra mai a les voltes, encara que els passi pel damunt */
+  var ci=fornFora||fornOn==='riba'||(fornOn&&Math.abs(x)>6)?-1:cirDe(x,z), F=fornFora||(ci<0&&Math.abs(x)>14&&z<12&&fornOn==='vall'), L=!F&&(x>CORBA_XMAX||fornOn==='riba');
+  var k=(F?'F':L?'L':ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
+  return forn[k]||(forn[k]={p:[],c:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
 function tri(a,b,c,col,brilla){
   var q=calaix((a[2]+b[2]+c[2])/3,a[0],brilla);
@@ -7607,9 +7621,9 @@ function fornMalles(){
     g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));
     if(!q.brilla)g.computeVertexNormals();
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
-    m.frustumCulled=q.z===null; m.matrixAutoUpdate=false; scene.add(m);
+    g.computeBoundingSphere(); g.boundingSphere.radius+=3.5; /* el dibuix es corba */ m.frustumCulled=true; m.matrixAutoUpdate=false; scene.add(m);
     if(q.fora)muntanyes.push(m); else if(q.z===null)llunyans.push(m);
-    if(q.z!==null)trossos.push({m:m,z:q.z});
+    if(q.z!==null)trossos.push({m:m,z:q.z,x:q.x,ci:q.ci});
   });
   forn={};
 }
@@ -7625,10 +7639,9 @@ var MEITAT=5.15, ALT=5.7, PASZ=1.5;
 /* Obertures laterals: s=costat, z0>z1, h=alçada del pas */
 var OBERTURES=[
   {s:1,z0:2,z1:-4,h:4.6},{s:-1,z0:-8,z1:-14,h:4.6},
-  {s:1,z0:-101,z1:-105,h:3.4},{s:-1,z0:-109,z1:-113,h:3.4},
   {s:1,z0:-150.5,z1:-155.5,h:3},{s:-1,z0:-150.5,z1:-155.5,h:3},
-  {s:1,z0:-17.6,z1:-22.4,h:3.8},{s:-1,z0:-61.6,z1:-66.4,h:3.8},{s:-1,z0:-141.6,z1:-146.4,h:3.8},{s:1,z0:-181.6,z1:-186.4,h:3.8}
 ];
+CIRCUITS.forEach(function(C){ C.boques=[C.S[0]]; if(C.anella===undefined)C.boques.push(C.S[C.S.length-1]); C.boques.forEach(function(q){ OBERTURES.push({s:C.s,z0:q.z+q.r-0.1,z1:q.z-q.r+0.1,h:q.H-0.25}); }); });
 function obertura(x,y,z){
   var s=x>0?1:-1;
   for(var i=0;i<OBERTURES.length;i++){ var o=OBERTURES[i]; if(o.s===s&&z<o.z0&&z>o.z1&&y<o.h&&Math.abs(x)>3)return true; }
@@ -7706,18 +7719,9 @@ function cambra(s,xa,xb,z0,z1,H,z,des,obert){
   }
   return prev;
 }
-cambra(1,6.4,14.4,-97.2,-108.8,5.4,-103,cambra(1,4.4,6.6,-101,-105,3.6,-103,null,true));
-cambra(-1,6.4,14.4,-105.2,-116.8,6.2,-111,cambra(-1,4.4,6.6,-109,-113,3.6,-111,null,true));
 cambra(1,4.4,11.4,-150,-156,4.2,-153); cambra(-1,4.4,11.4,-150,-156,4.2,-153);
-/* Ramalls: galeries laterals curtes i opcionals, amb premi al fons */
-var RAMALLS=[{z:-20,s:1},{z:-64,s:-1},{z:-144,s:-1},{z:-184,s:1}];
-RAMALLS.forEach(function(r){
-  cambra(r.s,4.4,13.2,r.z+2.7,r.z-2.7,4.2,r.z);
-  WALK.push({x0:r.s>0?4.6:-12.6,x1:r.s>0?12.6:-4.6,z0:r.z+2.2,z1:r.z-2.2});
-});
-
 /* ---------- Contraforts: roca als costats que estreny el pas, mai la via ---------- */
-var CONTRAFORTS=[[-1,-25],[1,-33.5],[1,-51],[-1,-69.5],[-1,-91],[1,-115.5],[1,-134.5],[-1,-160],[-1,-176],[1,-193.5]];
+var CONTRAFORTS=[[1,-35.6],[-1,-46.5],[1,-66],[1,-94.5],[1,-130.5],[-1,-163],[-1,-174.5],[1,-193.5]];
 CONTRAFORTS.forEach(function(c,i){
   var s=c[0], z=c[1], y=FY(z);
   for(var k=0;k<6;k++){
@@ -7832,26 +7836,27 @@ var marcs=[];
   bota(-4.1,-134);[[2.8,-138,0.4],[-2.4,-148,1.1],[1.9,-160.5,-0.5]].forEach(function(p){ caixaF(0.35,0.08,1.9,fusta,p[0],FY(p[1])+0.2,p[1],{ry:p[2],varia:0.4}); });
   /* 5 · la sala de màquines */
   canonada(4.8,3.4,-168,-199,0.26,rovell);canonada(4.8,2.75,-168,-199,0.14,ferro);canonada(-4.8,3.8,-168,-194,0.3,rovell);
-  [-176.5,-190.5].forEach(function(z){ var x=4.3,y=FY(z); caixaF(0.7,2.1,1.6,ferro,x,y+1.05,z); for(var d=0;d<3;d++){ posa(GEO.cil,0xe8dcc0,x-0.37,y+1.65,z-0.5+d*0.5,{sx:0.17,sy:0.05,sz:0.17,rz:Math.PI/2}); caixaF(0.03,0.13,0.03,0xc22e22,x-0.41,y+1.7,z-0.5+d*0.5,{rx:d-1}); } caixaF(0.05,0.12,0.9,0xff7a3c,x-0.37,y+1.15,z,{brilla:true}); staticBlockers.push({x0:3.8,x1:4.7,z0:z+0.9,z1:z-0.9}); });
+  [-190.5].forEach(function(z){ var x=4.3,y=FY(z); caixaF(0.7,2.1,1.6,ferro,x,y+1.05,z); for(var d=0;d<3;d++){ posa(GEO.cil,0xe8dcc0,x-0.37,y+1.65,z-0.5+d*0.5,{sx:0.17,sy:0.05,sz:0.17,rz:Math.PI/2}); caixaF(0.03,0.13,0.03,0xc22e22,x-0.41,y+1.7,z-0.5+d*0.5,{rx:d-1}); } caixaF(0.05,0.12,0.9,0xff7a3c,x-0.37,y+1.15,z,{brilla:true}); staticBlockers.push({x0:3.8,x1:4.7,z0:z+0.9,z1:z-0.9}); });
 })();
 
 /* ---------- Fanals que s'encenen d'un en un ---------- */
 (function fanals(){
   function fanal(x,z,gal){
-    var y=FY(z), H=altSostre(z), yl=y+H-1.75;
+    var o=Math.abs(x)>5?campCova(x,z):null, y=o?o.y:FY(z), H=o?Math.min(6.4,o.H*0.92):altSostre(z), yl=y+H-1.75;
     if(x===0||Math.abs(x)<4){ posa(GEO.cil,0x202226,x,(yl+y+H)/2,z,{sx:0.025,sy:y+H-yl,sz:0.025}); }
     posa(GEO.con,0x2f4038,x,yl+0.2,z,{sx:0.42,sy:0.26,sz:0.42});
     var m=new THREE.MeshBasicMaterial({color:0x3a2e20}), b=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,6),m);
     b.position.set(x,yl,z); scene.add(b);
-    zoneLights.push({mat:m,mesh:b,x:x,y:yl,z:z,on:false,t:0,galeria:gal});
+    zoneLights.push({mat:m,mesh:b,x:x,y:yl,z:z,on:false,t:0,galeria:gal,ci:cirDe(x,z)});
   }
   /* 4 fanals per galeria, com va demanar Marçal, i un a cada cambra */
   FLOOR_INFO.forEach(function(f){ for(var i=0;i<4;i++)fanal(i%2?2.7:-2.7,f.z0-(f.z0-f.z1)*(i+0.5)/4,f.n); });
-  fanal(9.8,-103,3); fanal(-9.8,-111,3); fanal(0,-200.5,5);
+  fanal(0,-200.5,5);
 })();
 
 /* ---------- La vall: vessants d'herba i roca als dos costats del camí ---------- */
 (function vall(){
+  fornOn='vall';
   var herba=new THREE.Color(0x6f9a48), herba2=new THREE.Color(0x4f7d3c), roca=new THREE.Color(0x9aa2a4), neu=new THREE.Color(0xeef4f8);
   [-1,1].forEach(function(s){
     var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], prev=null;
@@ -7881,17 +7886,266 @@ var marcs=[];
   for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
   /* Paret de la zona de la boca del túnel d'entrada */
   for(i=0;i<16;i++){ var b=Math.PI*i/15; [45.2,24.8].forEach(function(q){ posa(GEO.roc,0x848e94,Math.cos(b)*4.6,Math.sin(b)*5.4+0.4,q,{s:1.5+soroll(i,q)*0.6,ry:i,rx:i,varia:0.3}); }); }
+  fornOn=null;
 })();
 
 /* ---------- La riba del llac final ---------- */
 (function riba(){
+  fornOn='riba';
   var cx=120, cz=-184;
   for(var i=0;i<15;i++){ var a=i/15*Math.PI*2+0.2, r=60+soroll(i,1)*6, h=15+soroll(i,2)*20;
     posa(new THREE.ConeGeometry(h*0.8,h,7,3),i%3?0x5c7a86:0x6d8791,cx+Math.cos(a)*r,h/2-3,cz+Math.sin(a)*r,{ry:i,varia:0.3}); if(h>24)posa(new THREE.ConeGeometry(h*0.25,h*0.3,7,1),0xf1f6fa,cx+Math.cos(a)*r,h*0.86-2.7,cz+Math.sin(a)*r,{ry:i,varia:0.1}); }
   for(i=0;i<74;i++){ a=soroll(i,5)*Math.PI*2; r=32+soroll(i,6)*13; var x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r, s=0.8+soroll(i,7)*0.9; if(x<109&&Math.abs(z-cz)<15)continue;
     if(i%5===0){ posa(GEO.roc,0x8b9496,x,0.3,z,{s:s*1.5,ry:i,varia:0.3}); continue; }
     posa(GEO.cil,0x5a3f28,x,0.6*s,z,{sx:0.17*s,sy:1.3*s,sz:0.17*s}); for(var k=0;k<3;k++)posa(GEO.con,k?0x3f7a48:0x2f6340,x,(1.7+k*1.05)*s,z,{sx:(1.5-k*0.38)*s,sy:1.7*s,sz:(1.5-k*0.38)*s,ry:i+k,varia:0.25}); }
+  fornOn=null;
 })();
+
+/* ===== 36_h_coves.js ===== */
+/* ================= LES COVES DELS CIRCUITS (v12) =================
+   La roca de cada circuit surt del camp de distàncies de 00_a_circuits.js amb
+   «surface nets»: una malla que segueix el buit. Així les cruïlles, les sales
+   i els pilars són una sola cova contínua, sense costures ni caixes. */
+var SALES=[
+  /* id, circuit, x, z, color de la roca, nom, frase d'en Bernat */
+  {id:'quadra',x:25,z:-9.5,c:0x8a7354,llum:0xffb45c,nom:'La quadra de les mules',diu:'Aquí baixaven les mules. Algunes no tornaven a veure el sol en anys.'},
+  {id:'llumeria',x:47,z:-10,c:0x7a7468,llum:0xffc872,nom:'La llumeria',diu:'Cada llum té el seu número. Si a la nit en faltava un, tothom baixava a buscar-lo.'},
+  {id:'menjador',x:36,z:-30,c:0x6f6a60,llum:0xff9a4a,nom:'El menjador',diu:'Les gavetes encara són a taula. Van marxar a mig dinar.'},
+  {id:'bastides',x:26,z:-51.5,c:0x7a6250,llum:0xffb45c,nom:'La sala de les bastides',diu:'Tres pisos de taulons. I jo que em queixo de l\'escala de casa.'},
+  {id:'tall',x:48,z:-66,c:0x8a5a48,llum:0xffa050,nom:'El gran tall',diu:'Tot aquest buit era mineral. Ho van treure a cops de pic.'},
+  {id:'refugi',x:31,z:-76,c:0x5e6468,llum:0xffc070,nom:'El refugi',diu:'Fa olor de cafè. Aquí hi ha dormit algú.'},
+  {id:'polvori',x:-24,z:-51.5,c:0x6a5a52,llum:0xff7a4a,nom:'El polvorí vell',diu:'Barrils buits. O això espero.'},
+  {id:'vagonetes',x:-49,z:-55.5,c:0x6e5648,llum:0xffa868,nom:'El cementiri de vagonetes',diu:'Quan una vagoneta es trencava, la portaven aquí. Cap no en va sortir.'},
+  {id:'geoda',x:-46,z:-74.5,c:0x6a4a8a,llum:0xc79bff,nom:'La geoda',diu:'Mare meva. I això no surt a cap mapa.'},
+  {id:'arcs',x:-29,z:-93.5,c:0x7a7a6a,llum:0xffa648,nom:'La sala dels arcs',diu:'Ni un clau, ni un tauló. Pedra sobre pedra, i aguanta.'},
+  {id:'bosc',x:-51,z:-104,c:0x4f8a86,llum:0x54e0ff,nom:'El bosc de pedra',diu:'Gota a gota, un arbre cada cent mil anys.'},
+  {id:'pintures',x:-30,z:-116,c:0x9a6a4a,llum:0xffb060,nom:'La paret pintada',diu:'Una mà petita. Un nen va posar la mà aquí.'},
+  {id:'forn',x:32,z:-93.5,c:0x7a4a3a,llum:0xff6a2a,nom:'El forn dels antics',diu:'Encara és tebi, el forn? No. Sóc jo, que suo.'},
+  {id:'mirall',x:48,z:-102,c:0x3f7484,llum:0x54e0ff,nom:'El mirall',diu:'Aigua tan quieta que sembla que hi hagi una altra mina a sota.'},
+  {id:'gerres',x:32,z:-115,c:0x86684e,llum:0xffb868,nom:'El rebost de les gerres',diu:'Oli per als llums. Una gerra per setmana.'},
+  {id:'canal',x:-29,z:-136.5,c:0x3a7478,llum:0x35e0d0,nom:'El canal',diu:'Algú va desviar un riu sencer per aquí sota.'},
+  {id:'llac',x:-48.5,z:-149,c:0x2f6a80,llum:0x3fc8ff,nom:'El llac cec',diu:'Un llac que no ha vist mai el cel.'},
+  {id:'cascada',x:-27,z:-153,c:0x3f7f86,llum:0x7fe8ff,nom:'La cascada',diu:'Això ve de dalt. Del llac de debò.'},
+  {id:'sifo',x:37,z:-158.5,c:0x4a6a62,llum:0x6fe0a0,nom:'La sala de les canonades',diu:'Set canonades. Sis de rebentades.'},
+  {id:'jardi',x:48,z:-143,c:0x2f7a5c,llum:0x5effb0,nom:'El jardí de llum',diu:'Creixen soles, sense sol. Ningú no m\'ho creurà.'},
+  {id:'arrels',x:31,z:-138,c:0x5c6a48,llum:0xa8e070,nom:'Les arrels',diu:'Arrels. Deu haver-hi un bosc just aquí sobre.'},
+  {id:'bombes',x:29,z:-176.5,c:0x7a5a4c,llum:0xff8a48,nom:'La sala de bombes',diu:'Aquestes tres treien l\'aigua dia i nit. Quin silenci.'},
+  {id:'taller',x:50,z:-191,c:0x6e5a50,llum:0xff7a30,nom:'El taller',diu:'Cada eina al seu lloc, amb la silueta pintada a la paret.'},
+  {id:'comandament',x:35,z:-201.5,c:0x5e5a60,llum:0xffa060,nom:'La sala de comandament',diu:'Totes les agulles a zero. Menys una.'},
+  {id:'arxiu',x:-38,z:-177,c:0x6a6052,llum:0xffc880,nom:'L\'arxiu',diu:'Llibres de torns. Hi ha la mateixa firma cada nit, durant anys: Ermínia.'},
+  {id:'pou',x:-49,z:-193.5,c:0x747c84,llum:0xcfe8ff,nom:'El pou mestre',diu:'Allà dalt, aquell punt blanc… És el cel.'},
+  {id:'campana',x:-31,z:-201,c:0x7a6444,llum:0xffc050,nom:'La campana',diu:'Tres tocs, tot bé. Un de sol, correu.'}
+];
+SALES.forEach(function(s){ var o=campCova(s.x,s.z); s.y=o.y; s.r=o.r; s.H=o.H; s.ci=o.c; s.n=CIRCUITS[o.c].n; });
+
+function sorollSuau(x,y,z){
+  var i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),a=x-i,b=y-j,c=z-k; a=a*a*(3-2*a);b=b*b*(3-2*b);c=c*c*(3-2*c);
+  function s(q,w,e){return soroll(i+q,j+w,k+e);} function l(p,q,t){return p+(q-p)*t;}
+  return l(l(l(s(0,0,0),s(1,0,0),a),l(s(0,1,0),s(1,1,0),a),b),l(l(s(0,0,1),s(1,0,1),a),l(s(0,1,1),s(1,1,1),a),b),c);
+}
+/* Color de la roca d'un circuit: el del nivell, tenyit per la sala que tens més a prop */
+var _cS=new THREE.Color();
+function tenyeix(x,z,ci,col){ SALES.forEach(function(s){ if(s.ci!==ci)return; var d=Math.hypot(x-s.x,z-s.z), k=1-Math.max(0,Math.min(1,(d-s.r*0.7)/(s.r+1))); if(k>0)col.lerp(_cS.setHex(s.c),k*0.78); }); return col; }
+
+function fesCova(C){
+  var P=0.95, PY=0.85, x0=C.b[0], z0=C.b[2], NX=Math.ceil((C.b[1]-x0)/P)+1, NZ=Math.ceil((C.b[3]-z0)/P)+1;
+  var y0=NIVELL_Y[C.n]-2.6, Hm=0; C.S.forEach(function(q){Hm=Math.max(Hm,q.H+q.y-y0);}); var NY=Math.ceil((Hm+2)/PY)+1;
+  /* 1. columnes: la part cara només depèn de x i z */
+  var cd=new Float32Array(NX*NZ), cy=new Float32Array(NX*NZ), cH=new Float32Array(NX*NZ), cr=new Float32Array(NX*NZ), cp=new Float32Array(NX*NZ), o={}, i,j,k;
+  for(i=0;i<NX;i++)for(k=0;k<NZ;k++){ var x=x0+i*P,z=z0+k*P,q=i*NZ+k; campCova(x,z,o,C.i); cd[q]=o.d; cy[q]=o.y; cH[q]=o.H; cr[q]=o.r;
+    var pi=9; PILARS.forEach(function(p){ pi=Math.min(pi,Math.hypot(x-p[0],z-p[1])-p[2]); }); cp[q]=pi;
+    BASSES.forEach(function(b){ var d=Math.hypot(x-b[0],z-b[1]); if(d<b[2]+0.8)cy[q]-=1.5*Math.min(1,Math.max(0,(b[2]+0.5-d)/1.3)); }); }
+  function camp(i,j,k){
+    var q=i*NZ+k; if(cd[q]>2.6)return cd[q];
+    var h=j*PY+y0-cy[q], t=h/cH[q], ins=t<=0?0:t<1?cr[q]*(1-Math.pow(1-Math.pow(t,2.7),1/2.7)):cr[q]+(t-1)*cH[q];
+    var x=x0+i*P,z=z0+k*P,y=y0+j*PY, n=(sorollSuau(x*0.42,y*0.5,z*0.42)-0.5)*1.05+(sorollSuau(x*1.1+9,y*1.1,z*1.1)-0.5)*0.45;
+    var f=cd[q]+ins+n*Math.min(1,0.25+Math.max(0,h)*0.4);
+    if(cp[q]<4)f=Math.max(f,-(cp[q]+n*0.7-Math.pow(Math.abs(t-0.5)*2,4)*0.8));   /* pilars, més amples a dalt i a baix */
+    return Math.max(f,-h);
+  }
+  var V=new Float32Array(NX*NY*NZ); function I(i,j,k){return (i*NY+j)*NZ+k;}
+  for(i=0;i<NX;i++)for(k=0;k<NZ;k++)for(j=0;j<NY;j++)V[I(i,j,k)]=camp(i,j,k);
+  /* 2. un vèrtex per cel·la travessada */
+  var vx=new Int32Array(NX*NY*NZ).fill(-1), ver=[], E=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+  for(i=0;i<NX-1;i++)for(j=0;j<NY-1;j++)for(k=0;k<NZ-1;k++){
+    var v=[],m=0; for(q=0;q<8;q++){ v[q]=V[I(i+(q&1),j+((q>>1)&1),k+(q>>2))]; if(v[q]<0)m|=1<<q; } if(m===0||m===255)continue;
+    var sx=0,sy=0,sz=0,n=0; E.forEach(function(e){ var a=v[e[0]],b=v[e[1]]; if((a<0)===(b<0))return; var t=a/(a-b), A=e[0],B=e[1]; sx+=(A&1)+((B&1)-(A&1))*t; sy+=((A>>1)&1)+(((B>>1)&1)-((A>>1)&1))*t; sz+=(A>>2)+((B>>2)-(A>>2))*t; n++; });
+    vx[I(i,j,k)]=ver.length; ver.push([x0+(i+sx/n)*P,y0+(j+sy/n)*PY,z0+(k+sz/n)*P]);
+  }
+  /* 3. cares */
+  var roca=new THREE.Color(), clar=new THREE.Color(), gris=new THREE.Color(0x3f3a36);
+  function cara(a,b,c,d,inv){
+    if(a<0||b<0||c<0||d<0)return; var A=ver[a],B=ver[b],D=ver[c],F=ver[d]; if(inv){ var t=B;B=F;F=t; }
+    [[A,B,D],[A,D,F]].forEach(function(T,w){
+      var mx=(T[0][0]+T[1][0]+T[2][0])/3,my=(T[0][1]+T[1][1]+T[2][1])/3,mz=(T[0][2]+T[1][2]+T[2][2])/3; if(Math.abs(mx)<4.95)return;
+      var ii=Math.max(0,Math.min(NX-1,Math.round((mx-x0)/P))),kk=Math.max(0,Math.min(NZ-1,Math.round((mz-z0)/P))),q=ii*NZ+kk,h=(my-cy[q])/cH[q];
+      colorNivell('roca',mz,roca); colorNivell('clar',mz,clar); var s1=soroll(mx*3|0,my*3|0,mz*3|0), s2=soroll(mz*5|0,mx*5|0,my*4|0);
+      var pla=Math.abs((T[1][0]-T[0][0])*(T[2][2]-T[0][2])-(T[1][2]-T[0][2])*(T[2][0]-T[0][0]))/(P*P);
+      if(h<0.07&&pla>0.55){ colorNivell('terra',mz,_col); if(cd[q]<-cr[q]*0.6&&cr[q]<4.5)_col.lerp(gris,0.32); tenyeix(mx,mz,C.i,_col).multiplyScalar((0.7+s1*0.34)*(cd[q]>-0.9?0.72:1)); }
+      else { _col.copy(roca).lerp(clar,s1*s1*0.8); tenyeix(mx,mz,C.i,_col); var ao=0.5+0.55*Math.sin(Math.min(1,Math.max(0,h*1.02))*Math.PI*0.84+0.26); _col.multiplyScalar(ao*(0.84+s2*0.32)); }
+      tri(T[0],T[1],T[2],_col);
+    });
+  }
+  for(i=1;i<NX-1;i++)for(j=1;j<NY-1;j++)for(k=1;k<NZ-1;k++){
+    var s=V[I(i,j,k)]<0;
+    if(s!==(V[I(i+1,j,k)]<0))cara(vx[I(i,j-1,k-1)],vx[I(i,j,k-1)],vx[I(i,j,k)],vx[I(i,j-1,k)],s);
+    if(s!==(V[I(i,j+1,k)]<0))cara(vx[I(i-1,j,k-1)],vx[I(i,j,k-1)],vx[I(i,j,k)],vx[I(i-1,j,k)],!s);
+    if(s!==(V[I(i,j,k+1)]<0))cara(vx[I(i-1,j-1,k)],vx[I(i,j-1,k)],vx[I(i,j,k)],vx[I(i-1,j,k)],s);
+  }
+}
+CIRCUITS.forEach(fesCova);
+
+/* ---------- El camí: vies, travesses, marcs, llànties i pedres ---------- */
+CIRCUITS.forEach(function(C){
+  var fusta=new THREE.Color(0x7a5230), fosca=new THREE.Color(0x523620), ferro=new THREE.Color(0x8d8a86), acer=new THREE.Color(0x4c4b50), S=C.S, k;
+  function a(l){ for(var k=0;k<S.length-1;k++)if(S[k+1].l>=l){ var p=S[k],q=S[k+1],t=(l-p.l)/(q.l-p.l||1); return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,y:p.y+(q.y-p.y)*t,r:p.r+(q.r-p.r)*t,H:p.H+(q.H-p.H)*t,g:Math.atan2(q.x-p.x,q.z-p.z)}; } return Object.assign({g:0},S[S.length-1]); }
+  C.a=a;
+  /* vies d'una volta a l'altra; als nivells antics no n'hi ha */
+  if(C.vies)for(var l=1.5;l<C.llarg-1.5;l+=1){
+    var p=a(l),n=a(l+1), g=Math.atan2(n.x-p.x,n.z-p.z), c=Math.cos(g), s=Math.sin(g), L=Math.hypot(n.x-p.x,n.z-p.z)+0.07, pe=-Math.atan2(n.y-p.y,L);
+    if(PILARS.concat(BASSES).some(function(q){return Math.hypot(p.x-q[0],p.z-q[1])<q[2]+1.2;}))continue;
+    if(soroll(l,C.i,4)<0.06)continue;   /* algun tram arrencat */
+    [-0.62,0.62].forEach(function(d){ caixaF(0.1,0.12,L,ferro,(p.x+n.x)/2+c*d,(p.y+n.y)/2+0.12,(p.z+n.z)/2-s*d,{ry:g,rx:pe,varia:0.12}); });
+    caixaF(1.8,0.08,0.28,fusta,p.x,p.y+0.05,p.z,{ry:g+atzar(-0.08,0.08),varia:0.4});
+  }
+  /* un marc cada 8 m on el túnel és estret; fusta, pedra o acer segons el nivell */
+  for(l=0.6;l<C.llarg;l+=7.6){
+    p=a(l); if(p.r>3.6)continue; var w=p.r-0.28, h=p.H-0.75; c=Math.cos(p.g); s=Math.sin(p.g); var pal=C.n===5?acer:fusta;
+    if(C.n===3){ for(k=0;k<=12;k++){ var an=Math.PI*k/12, px=Math.cos(an)*w, py=Math.pow(Math.sin(an),0.7)*(p.H-0.35); colorNivell('clar',p.z,_cB2); posa(GEO.caixa,_cB2.clone().multiplyScalar(0.75),p.x+c*px,p.y+py,p.z-s*px,{sx:0.4,sy:0.86,sz:0.7,ry:p.g,rz:an,varia:0.4}); } continue; }
+    [-1,1].forEach(function(e){ caixaF(0.3,h,0.32,pal,p.x+c*w*e,p.y+h/2,p.z-s*w*e,{ry:p.g,rz:atzar(-0.04,0.04),varia:0.3}); caixaF(0.95,0.16,0.18,C.n===5?acer:fosca,p.x+c*(w-0.38)*e,p.y+h-0.42,p.z-s*(w-0.38)*e,{ry:p.g,rz:-e*0.78}); });
+    caixaF(w*2+0.7,0.34,0.36,pal,p.x,p.y+h,p.z,{ry:p.g,rz:atzar(-0.03,0.03),varia:0.3});
+  }
+  /* llànties sempre enceses: marquen el camí a cada revolt */
+  for(l=5;l<C.llarg-3;l+=11){
+    p=a(l); if(p.r>4)continue; var e=(Math.round(l/11)%2)?1:-1, d=p.r-0.55; c=Math.cos(p.g); s=Math.sin(p.g); var lx=p.x+c*d*e, lz=p.z-s*d*e, ly=p.y+1.95;
+    var ac=C.n===4?0x5fe8d8:0xffb45a; caixaF(0.05,0.05,0.5,0x2a2c30,lx,ly+0.34,lz,{ry:p.g+Math.PI/2}); posa(GEO.cil,0x2a2c30,lx,ly+0.2,lz,{sx:0.13,sy:0.06,sz:0.13}); posa(GEO.cil,ac,lx,ly,lz,{sx:0.09,sy:0.28,sz:0.09,brilla:true,varia:0}); posa(GEO.cil,0x2a2c30,lx,ly-0.18,lz,{sx:0.13,sy:0.06,sz:0.13});
+    zonesLlum.push({x:lx-c*0.4*e,y:ly,z:lz+s*0.4*e,color:ac,i:8,d:11,flama:C.n!==4});
+  }
+  /* pedres a la vora i estalactites */
+  var o={};
+  for(k=0;k<C.llarg*1.5;k++){ p=a(atzar(1,C.llarg-1)); var t=atzar(0,6.28), rr=p.r-atzar(0.1,0.75), x=p.x+Math.cos(t)*rr, z=p.z+Math.sin(t)*rr; if(Math.abs(x)<5.6)continue; if(campCova(x,z,o,C.i).d<-0.85)continue;
+    colorNivell('roca',z,_cB2); tenyeix(x,z,C.i,_cB2).multiplyScalar(atzar(0.75,1.1)); var q=Math.pow(atzar(),2)*0.55+0.15; posa(GEO.roc,_cB2.clone(),x,o.y+q*0.3,z,{sx:q*atzar(0.8,1.3),sy:q*atzar(0.6,1.1),sz:q*atzar(0.8,1.3),ry:atzar(0,3),rx:atzar(0,3),varia:0.3}); }
+  for(k=0;k<C.llarg*(C.n===5?0.25:0.8);k++){ p=a(atzar(2,C.llarg-2)); t=atzar(0,6.28); rr=p.r*Math.sqrt(atzar())*0.8; x=p.x+Math.cos(t)*rr; z=p.z+Math.sin(t)*rr; if(Math.abs(x)<6)continue; campCova(x,z,o,C.i); var f=1-Math.pow(1+o.d/o.r,2.7), sy=o.y+Math.pow(Math.max(0,f),1/2.7)*o.H, lo=atzar(0.3,C.n===3||C.n===4?1.6:0.8);
+    colorNivell('clar',z,_cB2); tenyeix(x,z,C.i,_cB2).multiplyScalar(atzar(0.5,0.8)); posa(GEO.con,_cB2.clone(),x,sy-lo*0.36,z,{sx:lo*0.2,sy:lo,sz:lo*0.2,rx:Math.PI,varia:0.3}); }
+});
+
+/* ---------- Els esfondraments que tallen la galeria principal ---------- */
+ESFONDRES.forEach(function(z,e){
+  var y=FY(z), H=altSostre(z);
+  staticBlockers.push({x0:-4.8,x1:4.8,z0:z+1.35,z1:z-1.35});
+  for(var i=0;i<46;i++){ var h=Math.pow(atzar(),1.3)*(H-0.4), am=1.9*(1-h/H*0.55); colorNivell('roca',z,_cB2).lerp(colorNivell('clar',z),atzar()*0.6).multiplyScalar(0.72+h/H*0.35);
+    var q=atzar(0.55,1.25); posa(GEO.roc,_cB2.clone(),atzar(-4.6,4.6),y+h,z+atzar(-am,am)*0.8,{sx:q*atzar(0.9,1.3),sy:q*atzar(0.8,1.1),sz:q,ry:atzar(0,3),rx:atzar(0,3),varia:0.35}); }
+  for(i=0;i<5;i++)caixaF(0.32,atzar(3,5),0.32,e<3?0x7a5230:0x5a4632,atzar(-3.4,3.4),y+atzar(1,2.4),z+atzar(-1.6,1.6),{rz:atzar(-1.1,1.1),rx:atzar(-0.5,0.5),varia:0.3});
+});
+/* A cada boca, un tauló amb fletxa pintada: per aquí es passa */
+CIRCUITS.forEach(function(C){
+  var q=C.boques[0], y=q.y, s=C.s; makeSign(C.nom,s*4.3,y+0.2,q.z+q.r+0.7,false,s>0?-Math.PI/2:Math.PI/2);
+  C.boques.forEach(function(q){ [-1,1].forEach(function(e){ caixaF(0.42,q.H-0.4,0.42,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+(q.H-0.4)/2,q.z+e*(q.r-0.1),{varia:0.3}); }); caixaF(0.46,0.46,q.r*2+0.6,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+q.H-0.45,q.z,{varia:0.3});
+    zonesLlum.push({x:s*3.9,y:y+2.7,z:q.z,color:0xffb45a,i:9,d:11,flama:true}); posa(GEO.cil,0xffb45a,s*4.45,y+q.H-0.85,q.z,{sx:0.1,sy:0.26,sz:0.1,brilla:true,varia:0}); });
+  /* fletxa de llum al terra */
+  for(var k=0;k<3;k++)[-1,1].forEach(function(e){ caixaF(0.62,0.03,0.13,0xffc84a,s*(1.9+k*0.62),FY(q.z)+0.05,q.z+e*0.2,{ry:s*e*0.75,brilla:true,varia:0}); });
+});
+/* Quan un quadre torna a funcionar, s'encén tota la volta i el tros de galeria del costat */
+function encenZona(cp){
+  var ci=cirDe(cp.x,cp.z);
+  zoneLights.forEach(function(zl){ if(zl.galeria!==cp.floor)return; if(ci<0){ if(Math.abs(zl.x)<5&&Math.abs(zl.z-cp.z)<14)zl.on=true; return; }
+    var B=CIRCUITS[ci].boques; if(zl.ci===ci||Math.abs(zl.x)<5&&zl.z<B[0].z+7&&zl.z>B[B.length-1].z-9)zl.on=true; });
+}
+
+/* ===== 36_s_sales.js ===== */
+/* ================= LES SALES (v12): què hi feia la gent =================
+   Cada sala es moblava per a una feina. Els objectes es posen sols a la vora,
+   on no passa el camí ni hi ha cap quadre, mirant cap al centre. */
+var FUSTA=0x7a5230, FOSCA=0x4e3420, FERRO=0x5c6068, ROVELL=0x8a4a2c, LLAUNA=0xb8a878;
+/* Punt d'ancoratge: x cap al costat, z cap al centre de la sala */
+function ancora(x,y,z,gir){
+  var M=new THREE.Matrix4().makeRotationY(gir); M.setPosition(x,y,z); var A={x:x,y:y,z:z};
+  A.p=function(geo,col,px,py,pz,o){ o=o||{}; _o.position.set(px,py,pz); _o.rotation.set(o.rx||0,o.ry||0,o.rz||0); var s=o.s||1; _o.scale.set(o.sx||s,o.sy||s,o.sz||s); _o.updateMatrix(); cou(geo,new THREE.Matrix4().multiplyMatrices(M,_o.matrix),col,o.brilla,o.varia===undefined?0.2:o.varia); };
+  A.c=function(w,h,d,col,px,py,pz,o){ o=o||{}; o.sx=w;o.sy=h;o.sz=d; A.p(GEO.caixa,col,px,py,pz,o); };
+  A.v=function(r,h,col,px,py,pz,o){ o=o||{}; o.sx=r;o.sy=h;o.sz=r; A.p(GEO.cil,col,px,py,pz,o); };
+  A.llum=function(px,py,pz,col,i,d,fl){ var v=new THREE.Vector3(px,py,pz).applyMatrix4(M); zonesLlum.push({x:v.x,y:v.y,z:v.z,color:col,i:i,d:d,flama:fl}); };
+  A.topa=function(px,pz,r){ var v=new THREE.Vector3(px,0,pz).applyMatrix4(M); TOPALLS.push([v.x,v.z,r]); };
+  return A;
+}
+var MOBLES={
+  estable:function(A){ [-1.1,1.1].forEach(function(x){A.c(0.14,1.5,1.9,FUSTA,x,0.75,0.2);A.v(0.1,2.3,FOSCA,x,1.15,1.1);}); A.c(2.1,0.42,0.5,FOSCA,0,0.75,-0.55); A.c(1.9,0.2,0.4,0xc9a24a,0,1.0,-0.55,{varia:0.5}); for(var i=0;i<7;i++)A.p(GEO.roc,0xc8a044,(i%3-1)*0.5,0.08,0.1+(i%2)*0.5,{sx:0.42,sy:0.1,sz:0.36,ry:i,varia:0.5}); A.p(GEO.arc,FERRO,0.95,1.5,1.12,{s:0.16}); A.topa(0,-0.2,1.1); },
+  palla:function(A){ [[-0.5,0.32,0],[0.55,0.32,0.1],[0,0.95,-0.05]].forEach(function(p,i){A.c(1.0,0.6,0.7,0xc9a24a,p[0],p[1],p[2],{ry:i*0.2,varia:0.45});A.c(0.06,0.62,0.72,0x7a5a28,p[0],p[1],p[2],{ry:i*0.2});}); A.topa(0,0,0.8); },
+  abeurador:function(A){ A.c(2.2,0.55,0.8,0x8a8578,0,0.3,0,{varia:0.3}); A.c(1.95,0.04,0.58,0x3f9ab0,0,0.56,0,{brilla:true}); A.v(0.06,1.4,FERRO,0,1.1,-0.35); A.v(0.05,0.4,FERRO,0,1.7,-0.18,{rx:1.57}); A.topa(0,0,0.95); },
+  prestatgeLlums:function(A){ for(var f=0;f<3;f++){ A.c(2.6,0.08,0.45,FUSTA,0,0.65+f*0.62,0); for(var i=0;i<6;i++){ var x=-1.1+i*0.44, on=(i*7+f*3)%5===0; if((i+f*2)%7===3)continue; A.v(0.1,0.1,0xa88a3c,x,0.75+f*0.62,0.05); A.v(0.075,0.2,on?0xffd27a:0x9fb0b4,x,0.9+f*0.62,0.05,{brilla:on,varia:0.1}); A.v(0.1,0.05,0xa88a3c,x,1.03+f*0.62,0.05); A.c(0.12,0.09,0.02,0xe8dcc0,x,0.63+f*0.62,0.24); } } [-1.35,1.35].forEach(function(x){A.c(0.1,2.3,0.45,FOSCA,x,1.15,0);}); A.llum(0,1.6,0.8,0xffc872,9,9,true); A.topa(-0.8,0,0.5);A.topa(0.8,0,0.5); },
+  taula:function(A){ A.c(2.4,0.1,0.95,FUSTA,0,0.82,0.2,{varia:0.3}); [-1,1].forEach(function(x){A.c(0.12,0.8,0.8,FOSCA,x,0.4,0.2);}); [-0.55,0.95].forEach(function(z){A.c(2.2,0.08,0.3,FUSTA,0,0.46,0.2+z,{varia:0.3});}); [[-0.8,0x9aa0a8],[-0.1,LLAUNA],[0.7,0x9aa0a8]].forEach(function(p,i){A.c(0.32,0.16,0.22,p[1],p[0],0.96,0.1+i*0.12,{ry:i});A.v(0.06,0.13,0xd8d0c0,p[0]+0.28,0.94,0.35);}); A.p(GEO.con,0xffc66b,0.3,1.1,0.2,{sx:0.04,sy:0.14,sz:0.04,brilla:true}); A.v(0.05,0.16,0xf0e6cc,0.3,0.95,0.2); A.llum(0.3,1.5,0.4,0xffa648,8,9,true); A.topa(-0.7,0.2,0.75);A.topa(0.7,0.2,0.75); },
+  estufa:function(A){ A.v(0.42,1.0,0x33363c,0,0.7,0,{varia:0.2}); A.v(0.48,0.08,0x24262a,0,1.22,0); [-0.25,0.25].forEach(function(x){A.v(0.05,0.25,0x24262a,x,0.12,0.2);}); A.c(0.3,0.24,0.06,0xff7a2a,0,0.62,0.41,{brilla:true}); A.v(0.12,3.4,0x2c2f34,0,2.9,-0.1); A.v(0.16,0.24,0x3f5a8a,0.12,1.38,0.05); A.llum(0,0.9,0.9,0xff7a2a,9,8,true); A.topa(0,0,0.55); },
+  bastida:function(A){ var x,z,k; [-1.5,1.5].forEach(function(x){[-0.6,0.7].forEach(function(z){A.v(0.09,5.6,FUSTA,x,2.8,z,{varia:0.3});});}); [1.7,3.3,4.9].forEach(function(h,k){ for(var i=0;i<6;i++)if((i+k)%5)A.c(0.5,0.08,1.5,FUSTA,-1.3+i*0.52,h,0.05,{varia:0.5}); A.c(3.4,0.12,0.1,FOSCA,0,h-0.12,0.72);A.c(3.4,0.12,0.1,FOSCA,0,h-0.12,-0.6); }); A.c(3.4,0.1,0.08,FOSCA,0,0.9,-0.6,{rz:0.45});A.c(3.4,0.1,0.08,FOSCA,0,2.5,0.72,{rz:-0.45}); [-0.25,0.25].forEach(function(d){A.v(0.05,3.7,FOSCA,0.9+d,1.75,1.1,{rx:-0.2});}); for(k=0;k<7;k++)A.c(0.5,0.05,0.06,FOSCA,0.9,0.4+k*0.45,1.38-k*0.09); [-1.5,1.5].forEach(function(x){A.topa(x,0,0.55);}); A.topa(0,-0.2,0.6); },
+  cabrestant:function(A){ [-0.7,0.7].forEach(function(x){A.c(0.18,1.5,0.18,FUSTA,x,0.75,0.35,{rx:0.25});A.c(0.18,1.5,0.18,FUSTA,x,0.75,-0.35,{rx:-0.25});}); A.v(0.32,1.3,0xb09a72,0,1.35,0,{rz:Math.PI/2,varia:0.4}); [-0.72,0.72].forEach(function(x){A.p(GEO.arc,FERRO,x,1.35,0,{s:0.5,ry:Math.PI/2});}); A.v(0.03,4.4,0xb09a72,0.1,3.4,0.25); A.topa(0,0,0.85); },
+  llitera:function(A){ [0.45,1.45].forEach(function(h,i){A.c(2.1,0.1,0.9,FUSTA,0,h,0);A.c(1.95,0.14,0.8,[0x9c4338,0x4a6a7a][i],0,h+0.12,0,{varia:0.25});A.c(0.4,0.14,0.6,0xd8d0bc,-0.8,h+0.22,0);}); [-1,1].forEach(function(x){[-0.42,0.42].forEach(function(z){A.c(0.1,2,0.1,FOSCA,x,1,z);});}); A.topa(-0.6,0,0.6);A.topa(0.6,0,0.6); },
+  barrils:function(A){ [[-0.55,0.45,0],[0.4,0.45,0.05],[-0.05,0.45,-0.75],[-0.08,1.35,-0.2]].forEach(function(p){A.v(0.36,0.88,FUSTA,p[0],p[1],p[2],{varia:0.35});[-0.25,0.25].forEach(function(h){A.v(0.385,0.07,FERRO,p[0],p[1]+h,p[2]);});A.c(0.3,0.16,0.03,0xb8342a,p[0],p[1],p[2]+0.37);}); A.topa(0,-0.15,0.95); },
+  caixes:function(A){ [[-0.45,0.4,0,0.8],[0.5,0.35,0.1,0.7],[-0.1,1.1,-0.05,0.6]].forEach(function(p,i){A.c(p[3],p[3],p[3],FUSTA,p[0],p[1],p[2],{ry:i*0.35,varia:0.4});A.c(p[3]*1.04,0.09,p[3]*1.04,FOSCA,p[0],p[1]+p[3]*0.38,p[2],{ry:i*0.35});}); A.topa(0,0,0.85); },
+  sacs:function(A){ for(var i=0;i<9;i++)A.p(GEO.bola,0x9a8a68,(i%4-1.5)*0.55+(i>3?0.25:0),0.2+Math.floor(i/4)*0.32,(i%2)*0.1,{sx:0.36,sy:0.2,sz:0.28,varia:0.3}); A.topa(-0.5,0,0.5);A.topa(0.5,0,0.5); },
+  vagoneta:function(A,k){ var t=[1.45,-0.35,0.15][k%3], y=[0.75,0.45,0.35][k%3]; function q(w,h,d,c,x,yy,z,rz,rx){ var ca=Math.cos(t),sa=Math.sin(t); A.c(w,h,d,c,x*ca-yy*sa,y+x*sa+yy*ca,z,{rz:t+(rz||0),rx:rx||0,varia:0.35}); }
+    q(1.2,0.1,1.7,0x5e3220,0,-0.3,0); q(0.08,0.8,1.9,ROVELL,-0.72,0.1,0,0.2); q(0.08,0.8,1.9,ROVELL,0.72,0.1,0,-0.2); q(1.4,0.8,0.08,ROVELL,0,0.1,-0.95); q(1.4,0.8,0.08,ROVELL,0,0.1,0.95);
+    [[-0.5,-0.6],[0.5,-0.6],[-0.5,0.6],[0.5,0.6]].forEach(function(w){var ca=Math.cos(t),sa=Math.sin(t);A.v(0.24,0.1,0x3a3d42,w[0]*ca+0.45*sa,y+w[0]*sa-0.45*ca,w[1],{rz:Math.PI/2+t});}); A.topa(0,0,1); },
+  cristalls:function(A,k,s){ var c=new THREE.Color(s.llum); for(var i=0;i<9;i++){ var h=1.1+soroll(i,k,s.x)*2.6, a=(i-4)*0.24; A.p(GEO.cristall,c.clone().multiplyScalar(0.35+soroll(i,k)*0.6),(i-4)*0.3,h*0.42,-0.3+soroll(k,i)*0.5,{sx:h*0.13,sy:h,sz:h*0.13,rz:-a,rx:0.25,brilla:true,varia:0.55}); } A.llum(0,1.6,1.1,s.llum,10,11); A.topa(-0.6,-0.1,0.6);A.topa(0.6,-0.1,0.6); },
+  arcPedra:function(A){ for(var k=0;k<=10;k++){var a=Math.PI*k/10; A.c(0.62,0.62,0.7,0x9a9684,Math.cos(a)*1.25,1.5+Math.sin(a)*1.3,-0.1,{rz:a,varia:0.35});} [-1.25,1.25].forEach(function(x){for(var i=0;i<3;i++)A.c(0.66,0.5,0.75,0x9a9684,x,0.25+i*0.5,-0.1,{varia:0.4});}); A.c(1.5,0.8,0.5,0x7e7a6a,0,0.4,-0.25,{varia:0.3}); [-0.4,0,0.4].forEach(function(x,i){A.v(0.09,0.12,0xa8743c,x,0.87,-0.2);A.p(GEO.con,0xffc66b,x,1.03,-0.2,{sx:0.05,sy:0.18,sz:0.05,brilla:true});}); A.llum(0,1.5,0.7,0xffa648,9,9,true); A.topa(-1.2,-0.1,0.5);A.topa(0,-0.2,0.5);A.topa(1.2,-0.1,0.5); },
+  pintura:function(A,k){ var O=[0xc2542a,0xe8b04a,0x3a2018][k%3]; A.p(GEO.roc,0xb48a62,0,1.7,-0.75,{sx:2.1,sy:1.9,sz:0.55,varia:0.12}); var z=-0.13;
+    function t(x1,y1,x2,y2,g){ A.c(Math.hypot(x2-x1,y2-y1)+g*0.6,g,0.05,O,(x1+x2)/2,(y1+y2)/2,z,{rz:Math.atan2(y2-y1,x2-x1),varia:0.25}); }
+    if(k%3===0){ t(-0.7,1.7,0.5,1.75,0.3);t(-0.6,1.7,-0.7,1.1,0.11);t(-0.35,1.7,-0.3,1.1,0.11);t(0.25,1.7,0.2,1.1,0.11);t(0.45,1.7,0.55,1.1,0.11);t(0.5,1.8,0.8,2.15,0.18);t(0.8,2.15,1.0,2.05,0.13);t(0.75,2.2,0.65,2.55,0.05);t(0.85,2.2,0.95,2.55,0.05); }
+    else if(k%3===1){ [-0.6,0.05,0.65].forEach(function(x,i){ t(x,1.45,x,2.0,0.13);t(x,1.45,x-0.18,1.0,0.08);t(x,1.45,x+0.18,1.0,0.08);t(x,1.9,x+0.35,2.15-i*0.2,0.07);t(x,1.9,x-0.3,1.6,0.07);A.p(GEO.bola,O,x,2.18,z,{sx:0.12,sy:0.13,sz:0.03});}); }
+    else for(var m=0;m<5;m++){ var x=-0.9+m*0.44,y=1.4+(m%2)*0.6,e=0.6+m*0.1; A.p(GEO.bola,O,x,y,z,{sx:0.13*e,sy:0.14*e,sz:0.03}); for(var d=0;d<5;d++){var a=0.5+d*0.5; t(x+Math.cos(a)*0.11*e,y+Math.sin(a)*0.11*e,x+Math.cos(a)*0.28*e,y+Math.sin(a)*0.28*e,0.05);} }
+    A.llum(0,2.2,1.4,0xffb060,7,7,true); },
+  forn:function(A){ A.v(1.25,1.7,0x8a6a58,0,0.85,-0.2,{varia:0.4}); A.p(GEO.con,0x7a5c4c,0,2.4,-0.2,{sx:1.25,sy:1.5,sz:1.25,varia:0.4}); A.v(0.35,1.5,0x5a463c,0,3.6,-0.2,{varia:0.3}); A.c(0.85,0.8,0.5,0x1a0e0a,0,0.55,0.85); A.c(0.7,0.3,0.4,0xff5a1c,0,0.3,0.98,{brilla:true,varia:0.4}); for(var i=0;i<6;i++)A.p(GEO.roc,i%2?0xff8a2a:0x3a2a24,-0.35+i*0.14,0.12,1.2+(i%2)*0.15,{s:0.11,brilla:i%2===1}); A.llum(0,0.9,1.7,0xff6a2a,16,12,true); A.topa(0,-0.1,1.35); },
+  gerres:function(A){ [[-0.8,0,1],[-0.1,-0.15,1.25],[0.65,0.05,0.9],[-0.4,0.6,0.7],[0.3,0.65,0.75]].forEach(function(p,i){ var s=p[2],c=[0xb06a3c,0xa05a34,0xc07a48][i%3]; A.p(GEO.bola,c,p[0],0.5*s,p[1],{sx:0.34*s,sy:0.5*s,sz:0.34*s,varia:0.2}); A.v(0.14*s,0.28*s,c,p[0],1.02*s,p[1]); A.v(0.2*s,0.06*s,c,p[0],1.17*s,p[1]); A.c(0.62*s,0.05,0.08,0x3a2018,p[0],0.62*s,p[1]+0.3*s); }); A.topa(-0.4,0.1,0.65);A.topa(0.4,0.1,0.65); },
+  canonades:function(A){ for(var i=0;i<4;i++){ var x=-1.1+i*0.7; A.v(0.2,4.6,i%2?0x3f7a78:ROVELL,x,2.3,-0.2,{varia:0.25}); [0.6,2,3.4].forEach(function(h){A.v(0.27,0.14,FERRO,x,h+i*0.2,-0.2);}); if(i%2===0){A.p(GEO.arc,0xb8342a,x,1.35,0.12,{s:0.26});A.v(0.04,0.4,FERRO,x,1.35,0,{rx:1.57});} } A.v(0.18,2.6,0x3f7a78,0,3.2,0.05,{rz:1.57}); A.p(GEO.con,0x9fe8ff,0.3,2.7,0.4,{sx:0.28,sy:0.9,sz:0.28,brilla:true}); A.topa(-0.7,-0.2,0.5);A.topa(0.5,-0.2,0.6); },
+  bolets:function(A,k,s){ for(var i=0;i<7;i++){ var h=0.4+soroll(i,k,s.z)*1.7,x=(i-3)*0.38,z=-0.2+soroll(k,i)*0.9; A.v(0.05+h*0.05,h,0xcfe8d0,x,h/2,z,{varia:0.15}); A.p(GEO.bola,[0x5effb0,0x35e0d0,0xa0ff7a][i%3],x,h,z,{sx:0.16+h*0.24,sy:0.1+h*0.1,sz:0.16+h*0.24,brilla:true,varia:0.45}); } A.llum(0,1.6,0.8,s.llum,10,10); A.topa(0,0,0.9); },
+  arrels:function(A,k){ for(var i=0;i<9;i++){ var x=(i-4)*0.32,y=5,z=-0.3+soroll(i,k)*0.7,n=6; for(var j=0;j<n;j++){ var nx=x+(soroll(i,j,k)-0.5)*0.7,ny=y-0.9,nz=z+(soroll(j,i,k)-0.5)*0.5,L=Math.hypot(nx-x,ny-y,nz-z); A.v(0.1-j*0.013,L*1.08,0x6a5236,(x+nx)/2,(y+ny)/2,(z+nz)/2,{rz:Math.atan2(nx-x,y-ny),rx:-Math.atan2(nz-z,y-ny),varia:0.3}); x=nx;y=ny;z=nz; if(y<0.3+soroll(i,k,3)*2)break; } } },
+  bomba:function(A){ A.c(2.0,0.4,1.4,0x6a6a68,0,0.2,0,{varia:0.2}); A.v(0.62,1.3,0x3f6a5a,-0.35,1.05,0,{rz:1.57}); A.v(0.7,0.12,FERRO,0.32,1.05,0,{rz:1.57}); A.p(GEO.arc,0xb8342a,0.75,1.15,0,{s:0.85,ry:1.57}); [0,1,2].forEach(function(i){A.c(0.06,1.6,0.08,0xb8342a,0.75,1.15,0,{rx:i*1.05});}); A.v(0.2,3.6,ROVELL,-0.6,2.9,-0.2); A.v(0.16,0.05,0xe8dcc0,-0.35,1.72,0.35,{rx:1.1}); A.topa(-0.3,0,0.9);A.topa(0.6,0,0.7); },
+  eines:function(A){ A.c(2.8,1.7,0.08,0x5a4a38,0,1.75,-0.2); for(var i=0;i<7;i++){ var x=-1.15+i*0.38; A.c(0.06,0.8,0.05,FUSTA,x,1.7,-0.12); A.c(0.24,0.1,0.07,0x9aa0a8,x,2.1,-0.1,{rz:i%2?0.4:0}); if(i===4)A.c(0.3,0.9,0.02,0xe8dcc0,x,1.75,-0.14); } A.c(2.6,0.12,0.8,FUSTA,0,0.85,0.1,{varia:0.3}); [-1.1,1.1].forEach(function(x){A.c(0.14,0.85,0.7,FOSCA,x,0.42,0.1);}); A.c(0.4,0.26,0.3,FERRO,0.7,1.03,0.1); A.llum(0,2.2,1.1,0xffa058,8,8,true); A.topa(-0.8,0.1,0.6);A.topa(0.8,0.1,0.6); },
+  enclusa:function(A){ A.v(0.42,0.6,FOSCA,0,0.3,0); A.c(0.75,0.22,0.3,0x44474e,0,0.86,0); A.c(0.3,0.2,0.24,0x44474e,0,0.68,0); A.p(GEO.con,0x44474e,0.52,0.88,0,{sx:0.13,sy:0.4,sz:0.13,rz:-1.57}); A.c(0.5,0.07,0.09,0xff7a2a,-0.1,1.0,0,{brilla:true}); A.topa(0,0,0.55); },
+  comandament:function(A,k){ A.c(2.6,1.0,0.8,0x4a5058,0,0.5,0); A.c(2.6,1.3,0.35,0x59616a,0,1.6,-0.3); for(var i=0;i<5;i++){ A.v(0.19,0.05,0xe8dcc0,-1+i*0.5,1.85,-0.1,{rx:1.57}); A.c(0.03,0.15,0.03,0xc22e22,-1+i*0.5,1.9,-0.06,{rz:k===0&&i===3?-1.1:0.9}); A.c(0.07,0.34,0.07,0x22252a,-1+i*0.5,1.18,0.1,{rx:-0.4}); A.p(GEO.bola,i===3&&k===0?0xff5030:0x40464c,-1+i*0.5,1.4,-0.08,{s:0.06,brilla:i===3&&k===0}); } A.llum(0,1.9,1,0xffa060,6,7,true); A.topa(-0.8,0,0.65);A.topa(0,0,0.65);A.topa(0.8,0,0.65); },
+  llibres:function(A){ [-1.2,1.2].forEach(function(x){A.c(0.1,2.5,0.45,FOSCA,x,1.25,0);}); for(var f=0;f<4;f++){ A.c(2.4,0.07,0.45,FUSTA,0,0.2+f*0.62,0); for(var i=0;i<11;i++){ if(soroll(i,f,7)<0.18)continue; A.c(0.15,0.36+soroll(i,f)*0.12,0.3,[0x7a3a2c,0x3a5a6a,0x8a7440,0x4a5a3a][(i*3+f)%4],-1.02+i*0.205,0.44+f*0.62,0.02,{rz:soroll(i,f,2)<0.2?0.25:0,varia:0.2}); } } A.topa(-0.7,0,0.55);A.topa(0.7,0,0.55); },
+  escriptori:function(A){ A.c(1.7,0.1,0.85,FUSTA,0,0.85,0); [-0.7,0.7].forEach(function(x){A.c(0.4,0.8,0.75,FOSCA,x,0.4,0);}); A.c(0.6,0.05,0.42,0xf0e6cc,-0.15,0.93,0.05,{ry:0.15}); A.c(0.02,0.06,0.42,0x7a3a2c,-0.15,0.94,0.05,{ry:0.15}); A.v(0.1,0.3,0x3f6a4a,0.55,1.05,-0.1); A.v(0.15,0.1,0xffd890,0.55,1.24,-0.1,{brilla:true}); A.llum(0.4,1.6,0.6,0xffc880,9,8,true); A.topa(-0.4,0,0.65);A.topa(0.4,0,0.65); },
+  barca:function(A){ for(var i=0;i<5;i++)A.c(0.12,0.5,2.7-i*0.1,0x5a4a3a,-0.6+i*0.05,0.25+i*0.02,0,{rz:0.5,varia:0.4}); A.c(0.12,0.55,2.7,0x5a4a3a,0.55,0.35,0,{rz:-0.5,varia:0.4}); A.c(1.0,0.1,2.4,0x4a3c2e,0,0.1,0,{varia:0.4}); A.c(1.1,0.08,0.3,FUSTA,0,0.45,0.4); A.v(0.04,2.4,FUSTA,0.8,0.7,0.2,{rz:0.8,rx:0.6}); A.topa(0,0.6,0.7);A.topa(0,-0.6,0.7); }
+};
+/* Cada sala, què hi va */
+var CONTINGUT={quadra:['estable','estable','abeurador','palla','estable'],llumeria:['prestatgeLlums','prestatgeLlums','taula','caixes'],menjador:['taula','taula','estufa','caixes'],bastides:['bastida','bastida','caixes','sacs'],tall:['bastida','cabrestant','sacs','caixes'],refugi:['llitera','estufa','caixes'],polvori:['barrils','barrils','sacs','barrils'],vagonetes:['vagoneta','vagoneta','vagoneta','vagoneta','caixes'],geoda:['cristalls','cristalls','cristalls','cristalls','cristalls'],arcs:['arcPedra','arcPedra','gerres'],bosc:['cristalls','bolets','cristalls'],pintures:['pintura','pintura','pintura','gerres'],forn:['forn','gerres','sacs'],mirall:['cristalls','bolets'],gerres:['gerres','gerres','gerres','caixes'],canal:['canonades','sacs','caixes'],llac:['barca','bolets','cristalls','caixes'],cascada:['bolets','cristalls'],sifo:['canonades','canonades','eines'],jardi:['bolets','bolets','bolets','bolets','cristalls'],arrels:['arrels','arrels','arrels','bolets'],bombes:['bomba','bomba','bomba','eines'],taller:['eines','forn','enclusa','caixes'],comandament:['comandament','comandament','escriptori'],arxiu:['llibres','llibres','escriptori','caixes'],pou:['cabrestant','caixes','sacs','vagoneta'],campana:['caixes','barrils','llibres']};
+SALES.forEach(function(s){
+  var C=CIRCUITS[s.ci], ocupat=[], k, a;
+  C.S.forEach(function(q){ var d=Math.hypot(q.x-s.x,q.z-s.z); if(d>s.r*0.45&&d<s.r+2.5)ocupat.push([Math.atan2(q.z-s.z,q.x-s.x),d<s.r*0.8?0.42:0.62]); });
+  cablePoints.concat(PILARS.map(function(p){return {x:p[0],z:p[1]};}),[{x:31.6,z:-78.6},{x:46.2,z:-138.4},{x:zip.x,z:zip.z0},{x:zip.x,z:zip.z1}]).forEach(function(q){ var d=Math.hypot(q.x-s.x,q.z-s.z); if(d<s.r+1&&d>1)ocupat.push([Math.atan2(q.z-s.z,q.x-s.x),0.5]); });
+  function marge(a){ var m=3; ocupat.forEach(function(o){ var d=Math.abs(Math.atan2(Math.sin(a-o[0]),Math.cos(a-o[0]))); m=Math.min(m,d-o[1]); }); return m; }
+  CONTINGUT[s.id].forEach(function(nom,n){
+    var millor=-9,ma=0; for(k=0;k<72;k++){ a=k/72*Math.PI*2; var m=marge(a)-(n===0?0:0); if(m>millor+0.001){millor=m;ma=a;} } if(millor<0.12)return;
+    /* arrambat al cantó lliure més ample, deixant lloc per als altres */
+    if(millor>0.75){ while(marge(ma)>0.42)ma+=0.03; }
+    var d=s.r-1.15, x=s.x+Math.cos(ma)*d, z=s.z+Math.sin(ma)*d; ocupat.push([ma,1.5/s.r+0.12]);
+    MOBLES[nom](ancora(x,campCova(x,z,{},s.ci).y,z,Math.atan2(-Math.cos(ma),-Math.sin(ma))),n,s);
+  });
+  zonesLlum.push({x:s.x,y:s.y+Math.min(4.2,s.H*0.6),z:s.z,color:s.llum,i:11,d:s.r*2.4+4});
+  /* un fanal gran que s'encén quan torna el corrent */
+  var y=s.y+Math.min(6,s.H*0.8), b=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,6),new THREE.MeshBasicMaterial({color:0x3a2e20})); b.position.set(s.x+0.9,y,s.z); scene.add(b); posa(GEO.con,0x2f4038,s.x+0.9,y+0.24,s.z,{sx:0.55,sy:0.3,sz:0.55}); posa(GEO.cil,0x202226,s.x+0.9,y+0.9,s.z,{sx:0.03,sy:1.3,sz:0.03});
+  zoneLights.push({mat:b.material,mesh:b,x:s.x+0.9,y:y,z:s.z,on:false,t:0,galeria:s.n,ci:s.ci});
+});
+
+/* ---------- Peces úniques ---------- */
+function sala(id){ return SALES.filter(function(s){return s.id===id;})[0]; }
+var AIGUES=[];
+(function uniques(){
+  /* aigua de les basses, viva (98_z_llums.js hi posa la textura) */
+  BASSES.forEach(function(b,i){ var o=campCova(b[0],b[1]), m=new THREE.Mesh(new THREE.CircleGeometry(b[2]+0.35,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:[0x2aa0c8,0x54d8f0,0x7fe8ff][i],transparent:true,opacity:0.82,depthWrite:false})); m.position.set(b[0],o.y-0.16,b[1]); m.userData.mobil=true; scene.add(m); AIGUES.push(m); zonesLlum.push({x:b[0],y:o.y+0.9,z:b[1],color:0x3fc8ff,i:12,d:b[2]*2.4+6});
+    for(var k=0;k<22;k++){ var a=k/22*6.283, q=0.25+soroll(k,i)*0.3; posa(GEO.roc,0x5f8a94,b[0]+Math.cos(a)*(b[2]+0.35),o.y+0.04,b[1]+Math.sin(a)*(b[2]+0.35),{sx:q*1.3,sy:q*0.8,sz:q,ry:k,varia:0.35}); } });
+  /* la cascada: cortines d'aigua que cauen del sostre */
+  var s=sala('cascada'), b=BASSES[2]; for(var i=0;i<9;i++){ var m=new THREE.Mesh(new THREE.PlaneGeometry(0.5,s.H+1),new THREE.MeshBasicMaterial({color:i%2?0xbff4ff:0x6fdcf4,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false})); m.position.set(b[0]+Math.cos(i*0.7)*0.9,s.y+s.H/2-0.2,b[1]+Math.sin(i*0.7)*0.9); m.rotation.y=i*0.7; m.userData.mobil=true; m.userData.cau=i; scene.add(m); AIGUES.push(m); }
+  /* canal amb passera */
+  s=sala('canal'); var A=ancora(s.x,s.y,s.z,0); [-1,1].forEach(function(e){A.c(0.4,0.5,7.6,0x7c8a86,e*0.95+2.6,0.2,0,{varia:0.3});}); A.c(1.5,0.06,7.6,0x2fb8c0,2.6,0.28,0,{brilla:true,varia:0.35}); for(i=0;i<5;i++)A.c(2.6,0.1,0.34,FUSTA,2.6,0.52,-0.85+i*0.42,{varia:0.4});
+  /* el gran tall: cordes i politges penjant del sostre */
+  s=sala('tall'); A=ancora(s.x,s.y,s.z,0); for(i=0;i<6;i++){ var x=-3+i*1.2,h=3+soroll(i,3)*4; A.v(0.035,h,0xb09a72,x,s.H-h/2,-1+(i%3)*1.2); if(i%2)A.c(0.5,0.6,0.5,FUSTA,x,s.H-h,-1+(i%3)*1.2,{ry:i}); }
+  /* el pou mestre: gàbia, cables i la llum del cel */
+  s=sala('pou'); A=ancora(s.x+1.6,s.y,s.z-1.4,0.3); [-1,1].forEach(function(x){[-1,1].forEach(function(z){A.c(0.14,14,0.14,FERRO,x*1.15,7,z*1.15);A.c(0.1,2.5,0.1,ROVELL,x*0.95,1.4,z*0.95);});}); for(i=0;i<7;i++){A.c(2.4,0.1,0.1,FERRO,0,2+i*2,1.15,{rz:i%2?0.5:-0.5});A.c(0.1,0.1,2.4,FERRO,1.15,2+i*2,0,{rx:i%2?0.5:-0.5});} A.c(2,0.12,2,ROVELL,0,0.15,0);A.c(2,0.12,2,ROVELL,0,2.7,0); [-0.3,0.3].forEach(function(x){A.v(0.04,12,0x22252a,x,8.6,0);}); A.topa(0,0,1.5);
+  var raig=new THREE.Mesh(new THREE.CylinderGeometry(0.7,2.6,s.H+1,14,1,true),new THREE.MeshBasicMaterial({color:0xcfe8ff,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})); raig.position.set(s.x-1.6,s.y+s.H/2,s.z+1); raig.userData.mobil=true; scene.add(raig);
+  var cel=new THREE.Mesh(new THREE.CircleGeometry(1.0,14).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xeaf6ff,fog:false})); cel.position.set(s.x-1.6,s.y+s.H-1.1,s.z+1); cel.userData.mobil=true; scene.add(cel); zonesLlum.push({x:s.x-1.6,y:s.y+3.5,z:s.z+1,color:0xd8ecff,i:34,d:20}); for(i=0;i<9;i++)posa(GEO.con,0x5f9a4a,s.x-1.6+Math.cos(i)*1.3*soroll(i,2),s.y+0.18,s.z+1+Math.sin(i)*1.3*soroll(i,2),{sx:0.1,sy:0.45,sz:0.1,varia:0.4});
+  /* la campana, sota el seu travesser */
+  s=sala('campana'); A=ancora(s.x-0.6,s.y,s.z-1.5,0); [-1,1].forEach(function(x){A.c(0.24,2.9,0.24,FUSTA,x*1.05,1.45,0);}); A.c(2.6,0.3,0.32,FUSTA,0,2.95,0); A.p(new THREE.LatheGeometry([[0.62,0],[0.56,0.12],[0.42,0.4],[0.36,0.75],[0.2,0.95],[0.01,1]].map(function(p){return new THREE.Vector2(p[0],p[1]);}),12),0xc9963a,0,1.75,0,{varia:0.15}); A.v(0.09,0.3,0x5a4424,0,1.66,0); A.topa(-1.05,0,0.25);A.topa(1.05,0,0.25);
+})();
+/* La campana es pot tocar */
+var CAMPANA={x:sala('campana').x-0.6,z:sala('campana').z-1.5};
 
 /* ===== 40_hud_gps.js ===== */
 /* =====================================================================
@@ -7966,6 +8220,7 @@ var marcs=[];
     {nom:'Mirador de la vall',x:-3.3,z:64.4},{nom:"Túnel d'entrada",x:0,z:46.2},
     {nom:'Pati de vagonetes',x:3.35,z:22},{nom:'Baixada a la mina',x:0,z:6.8}
   ];
+  window.objectiveTarget=objectiveTarget;
   function objectiveTarget(){
     if(G.finaleStage===1)return {nom:'Conducte al llac · nedant!',x:3.4,z:-201,icon:'🌊'};
     if(G.finaleStage===2)return {nom:'La barca de la Marta',x:124,z:-188,icon:'⛵'};
@@ -7999,8 +8254,8 @@ var marcs=[];
     /* Passadís i cambres */
     g.fillStyle='rgba(214,190,140,0.28)';
     g.fillRect(X(-4.6),Y(112),9.2*scale,(112+208)*scale);
-    g.fillRect(X(4.6),Y(-97),9.4*scale,11*scale);
-    g.fillRect(X(-14),Y(-105),9.4*scale,11*scale);
+    pintaCircuits(g,X,Y,scale,'rgba(150,134,98,0.75)');
+    ESFONDRES.forEach(function(z){ g.fillStyle='#5a4632'; g.fillRect(X(-4.6),Y(z+1.6),9.2*scale,3.2*scale); });
     g.fillStyle='rgba(90,180,230,0.55)';
     g.fillRect(X(4.6),Y(2.5),6*scale,7*scale);
     g.fillRect(X(-10.6),Y(-7.5),6*scale,7*scale);
@@ -8027,7 +8282,8 @@ var marcs=[];
     if(typeof mapMarks!=='undefined'&&mapMarks){ g.font='bold 20px sans-serif'; g.textAlign='center';
       mapMarks.forEach(function(m){ g.fillText('📌',X(m.x),Y(m.z)+7); }); }
     /* Objectiu */
-    var ob=objectiveTarget();
+    var ob=objectiveTarget(), ru=G.pz<=6?rutaViva(ob.x,ob.z):null;
+    if(ru){ g.strokeStyle='rgba(125,255,138,.9)'; g.lineWidth=5; g.setLineDash([9,9]); g.beginPath(); g.moveTo(X(G.px),Y(G.pz)); ru.pts.slice(1).forEach(function(p){g.lineTo(X(p.x),Y(p.z));}); g.stroke(); g.setLineDash([]); }
     g.strokeStyle='#7dff8a'; g.lineWidth=4;
     g.beginPath(); g.arc(X(ob.x),Y(ob.z),15+Math.sin(elapsed*6)*4,0,7); g.stroke();
     /* En Bernat, amb la direcció on mira */
@@ -8039,7 +8295,7 @@ var marcs=[];
     g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
     g.fillText('GPS',10,22);
     /* Text d'objectiu amb fletxa relativa, sense distàncies */
-    var dx=ob.x-G.px,dz=ob.z-G.pz,dist=Math.hypot(dx,dz);
+    var mi=ru||ob, dx=mi.x-G.px,dz=mi.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
     gpsObj.innerHTML=ob.icon+' <b>'+ob.nom+'</b><br><span id="gpsFletxa" style="transform:rotate('+
       Math.round(rel*180/Math.PI)+'deg)">⬆</span> ⭐ '+G.score;
@@ -8050,7 +8306,7 @@ var marcs=[];
   function updateSigns(){
     signGroups.forEach(function(s){
       var d=Math.hypot(G.px-s.x,G.pz-s.z);
-      if(Math.abs(FY(G.pz)-(s.y||0))>4)d=999;
+      if(Math.abs(solY(G.px,G.pz)-(s.y||0))>4)d=999;
       if(d>11){ s.shownAt=null; s.gone=false; signSeen[s.text]=false; }
       if(d<9&&!s.shownAt&&!s.gone)s.shownAt=elapsed;
       var age=s.shownAt?elapsed-s.shownAt:0;
@@ -8681,10 +8937,14 @@ movePlayer=function(dt){
   var dir=fwd<0?-1:1, moving=Math.abs(fwd)>0.05;
   if(moving){
     G.walkT+=dt*9*Math.abs(fwd);
+    var ax0=G.px, az0=G.pz, pas=speed*dt;
     var nx=G.px+fx*dir*speed*dt;
     if(inWalk(nx,G.pz)&&!blockedAt(nx,G.pz)&&stepOK(nx,G.pz))G.px=nx;
     var nz=G.pz+fz*dir*speed*dt;
     if(inWalk(G.px,nz)&&!blockedAt(G.px,nz)&&!gateBlock(G.pz,nz,G.px)&&stepOK(G.px,nz))G.pz=nz;
+    /* topa de cara amb una cantonada de roca: la ressegueix en lloc d'encallar-se */
+    if(Math.hypot(G.px-ax0,G.pz-az0)<pas*0.35)for(var gi=0;gi<6;gi++){ var ga=[0.5,-0.5,0.95,-0.95,1.35,-1.35][gi], gc=Math.cos(ga), gs=Math.sin(ga), qx=ax0+(fx*gc-fz*gs)*dir*pas*0.8, qz=az0+(fx*gs+fz*gc)*dir*pas*0.8;
+      if(inWalk(qx,qz)&&!blockedAt(qx,qz)&&!gateBlock(az0,qz,qx)&&stepOK(qx,qz)){ G.px=qx; G.pz=qz; break; } }
     if(inPool(G.px,G.pz)&&Math.random()<dt*6){ burst(G.px,G.py+0.35,G.pz,0x9fd8ff,2,1.2,0.3,3); if(Math.random()<0.3)sSplash(); }
   }
   legL.rotation.x=moving?Math.sin(G.walkT)*0.65:0;
@@ -8881,6 +9141,7 @@ updateCamera=function(dt){
     if(dins)return x>0.95&&x<4.4&&z>77.3&&z<86.7;
     if(estret&&Math.abs(x)>2.4)return false;
     /* marge perquè la càmera no entri a la roca, que fa panxa cap endins */
+    if(Math.abs(x)>5.2&&x<60&&z<4&&cirDe(x,z)>=0)return campCova(x,z,_lat).d<-0.75&&!PILARS.some(function(q){return Math.hypot(x-q[0],z-q[1])<q[2]+0.5;});
     var m=z<6?0.75:0.1; return inWalk(x+m,z)&&inWalk(x-m,z)&&(Math.abs(x)<4||(inWalk(x,z+m)&&inWalk(x,z-m)));
   }
   var k2=1; for(var t=0.12;t<=1.001;t+=0.08){ if(!lliure(G.px+(rx*lat-fx*dist)*t,G.pz+(rz*lat-fz*dist)*t)){ k2=Math.max(0.16,t-0.1); break; } }
@@ -9001,46 +9262,7 @@ updateCamera=function(dt){
   document.getElementById('btnStart').addEventListener('click',function(){ startGame(); });
 })();
 
-/* ---------- Bernat com a la làmina: barba, ulleres, genolleres ---------- */
-(function bernatBiblia(){
-  if(typeof BERNAT==='undefined'||!BERNAT.head)return;
-  function std(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85,flatShading:true},o||{})); }
-  function mesh(geo,mat,x,y,z,parent){
-    var m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true;
-    (parent||player).add(m); return m;
-  }
-  var grey=std(0x9fb4b8,{roughness:1}), brown=std(0x6b4423), dark=std(0x2a2118);
-  /* Barba grisa plena, com el personatge de la bíblia */
-  var beard=mesh(new THREE.SphereGeometry(0.16,10,8),grey,0,-0.13,-0.1,BERNAT.head);
-  beard.scale.set(1.05,1.25,0.85);
-  mesh(new THREE.ConeGeometry(0.11,0.24,8),grey,0,-0.3,-0.12,BERNAT.head).rotation.x=0.25;
-  /* Ulleres de protecció sobre el casc */
-  [-0.075,0.075].forEach(function(x){
-    var lens=mesh(new THREE.CylinderGeometry(0.055,0.055,0.035,12),
-      std(0x3a4a52,{roughness:0.25,metalness:0.5}),x,0.2,-0.2,BERNAT.head);
-    lens.rotation.x=Math.PI/2;
-    var glass=mesh(new THREE.CircleGeometry(0.045,12),
-      new THREE.MeshStandardMaterial({color:0xbfe8ff,emissive:0x4a90b8,emissiveIntensity:0.7}),
-      x,0.2,-0.222,BERNAT.head);
-    glass.rotation.y=Math.PI;
-  });
-  mesh(new THREE.BoxGeometry(0.24,0.035,0.03),dark,0,0.2,-0.19,BERNAT.head);
-  /* Genolleres i cinturó d'eines amb bossa */
-  if(typeof legL!=='undefined'){
-    [legL,legR].forEach(function(leg){
-      var pad=mesh(new THREE.SphereGeometry(0.1,8,6),std(0x4a5560,{roughness:0.6}),0,-0.38,-0.1,leg);
-      pad.scale.set(1,1.15,0.55);
-    });
-  }
-  mesh(new THREE.BoxGeometry(0.16,0.2,0.09),brown,-0.3,0.62,0.05,player);
-  mesh(new THREE.BoxGeometry(0.05,0.18,0.05),std(0xb8c4cc,{metalness:0.7,roughness:0.35}),-0.3,0.78,0.05,player);
-  /* Llanterna càlida a l'eina, com la de la làmina */
-  if(BERNAT.tool){
-    mesh(new THREE.BoxGeometry(0.1,0.12,0.1),
-      new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xff9a2e,emissiveIntensity:2.2}),
-      0,0.1,-0.3,BERNAT.tool);
-  }
-})();
+
 
 /* ---------- Kit de props de la làmina dins el joc ---------- */
 (function propsBiblia(){
@@ -9111,159 +9333,177 @@ updateCamera=function(dt){
   };
 })();
 
-/* ===== 90_bernat_organic.js ===== */
-/* ================= BERNAT ORGÀNIC AMB SPLINES (v3.2) =================
-   Res de caixes: el cos es construeix amb corbes.
-   - Torso i barba: superfícies de revolució (LatheGeometry) des d'un
-     perfil spline, com modelar amb torn.
-   - Braços, cames, tirants i cable: tubs (TubeGeometry) seguint corbes
-     CatmullRom, amb colzes i genolls suaus.
-   - Cap, casc, guants i botes: esferes deformades.
-   Es conserven legL/legR, BERNAT.armL/armR/head/tool i el focus del casc,
-   perquè l'animació i la jugabilitat no canviïn. */
-(function bernatOrganic(){
-  player.children.slice().forEach(function(o){
-    if(o!==headLamp&&o!==headLamp.target)player.remove(o);
-  });
-  function std(c,o){ return new THREE.MeshStandardMaterial(Object.assign(
-    {color:c,roughness:0.8,flatShading:false},o||{})); }
-  var suit=std(0x2c4470), pants=std(0x2a3a56), skin=std(0xe2ac80,{roughness:0.6});
-  var grey=std(0xa8bcc0,{roughness:1}), helmetM=std(0xffc92e,{roughness:0.35,metalness:0.12});
-  var boot=std(0x5a3a20,{roughness:0.85}), glove=std(0x7a5230,{roughness:0.9});
-  var dark=std(0x2a2118), gold=std(0xc9a447,{metalness:0.8,roughness:0.3});
-  function add(geo,mat,x,y,z,parent){
-    var m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0);
-    m.castShadow=true; (parent||player).add(m); return m;
-  }
-  /* Tub seguint una corba spline pels punts donats */
-  function tube(points,radius,mat,parent){
-    var curve=new THREE.CatmullRomCurve3(points.map(function(p){
-      return new THREE.Vector3(p[0],p[1],p[2]);
-    }));
-    return add(new THREE.TubeGeometry(curve,20,radius,10,false),mat,0,0,0,parent);
-  }
-  /* Superfície de revolució des d'un perfil (radi, alçada) */
-  function lathe(profile,mat,x,y,z,parent){
-    var pts=profile.map(function(p){ return new THREE.Vector2(p[0],p[1]); });
-    return add(new THREE.LatheGeometry(pts,22),mat,x,y,z,parent);
-  }
-
-  /* ---- Cames: tub corbat maluc-genoll-turrell + bota arrodonida ---- */
-  function leg(sx){
-    var g=new THREE.Group(); g.position.set(sx,0.78,0); player.add(g);
-    tube([[0,0,0],[sx*0.25,-0.3,-0.05],[sx*0.2,-0.58,0.01],[0,-0.72,0.02]],0.115,pants,g);
-    var knee=add(new THREE.SphereGeometry(0.105,12,9),std(0x4a5560,{roughness:0.55}),sx*0.22,-0.4,-0.11,g);
-    knee.scale.set(1,1.2,0.6);
-    var bt=add(new THREE.SphereGeometry(0.13,12,9),boot,0,-0.76,-0.05,g);
-    bt.scale.set(0.95,0.62,1.55);
-    var toe=add(new THREE.SphereGeometry(0.095,10,8),boot,0,-0.78,-0.2,g);
-    toe.scale.set(1,0.6,1);
-    return g;
-  }
-  legL=leg(-0.15); legR=leg(0.15);
-
-  /* ---- Torso: perfil spline de granota amb panxa, com la làmina ---- */
-  var torso=lathe([
-    [0.01,0],[0.24,0.02],[0.3,0.12],[0.33,0.3],[0.32,0.48],
-    [0.29,0.62],[0.24,0.74],[0.15,0.82],[0.01,0.86]
-  ],suit,0,0.62,0);
-  torso.scale.set(1,1,0.78);
-  /* Pitrera de la granota i tirants corbats */
-  var bib=add(new THREE.SphereGeometry(0.24,14,10),std(0x35507e),0,1.18,-0.13);
-  bib.scale.set(0.95,1.05,0.55);
-  [-0.16,0.16].forEach(function(x){
-    tube([[x,1.08,-0.24],[x,1.32,-0.2],[x,1.46,-0.02],[x,1.34,0.2],[x,1.1,0.24]],0.045,suit);
-    add(new THREE.SphereGeometry(0.035,8,6),gold,x,1.1,-0.26);
-  });
-  /* Cinturó toroïdal i bossa d'eines arrodonida */
-  var belt=add(new THREE.TorusGeometry(0.3,0.045,10,24),std(0x4a3220),0,0.86,0);
-  belt.rotation.x=Math.PI/2; belt.scale.set(1,0.8,1);
-  var pouch=add(new THREE.SphereGeometry(0.11,10,8),glove,-0.32,0.74,0.04);
-  pouch.scale.set(0.8,1.15,0.65);
-  /* Motxilla arrodonida amb corda enrotllada */
-  var pack=add(new THREE.SphereGeometry(0.27,14,10),std(0x6b4a2c),0,1.08,0.27);
-  pack.scale.set(0.95,1.15,0.62);
-  var rope=add(new THREE.TorusGeometry(0.14,0.04,8,20),std(0xc9b17a,{roughness:1}),0,1.34,0.34);
-  rope.rotation.x=Math.PI/2.3;
-
-  /* ---- Braços: tubs amb colze suau i guant-esfera ---- */
-  function arm(sx){
-    var g=new THREE.Group(); g.position.set(sx,1.34,0); player.add(g);
-    add(new THREE.SphereGeometry(0.13,12,9),suit,0,0,0,g);
-    tube([[0,0,0],[sx*0.35,-0.22,0.02],[sx*0.42,-0.42,-0.04],[sx*0.3,-0.58,-0.1]],0.085,suit,g);
-    var hand=add(new THREE.SphereGeometry(0.095,12,9),glove,sx*0.3,-0.62,-0.11,g);
-    hand.scale.set(0.9,1.15,0.95);
-    return g;
-  }
-  BERNAT.armL=arm(-0.34); BERNAT.armR=arm(0.34);
-  armR=new THREE.Object3D();
-
-  /* ---- Cap: esfera, nas, barba de revolució, casc corbat ---- */
-  var headG=new THREE.Group(); headG.position.set(0,1.58,0); player.add(headG);
-  BERNAT.head=headG;
-  var neck=add(new THREE.CylinderGeometry(0.075,0.09,0.14,12),skin,0,-0.16,0,headG);
-  var hd=add(new THREE.SphereGeometry(0.195,20,16),skin,0,0.03,0,headG);
-  hd.scale.set(0.94,1.06,0.96);
-  [-0.07,0.07].forEach(function(x){
-    add(new THREE.SphereGeometry(0.03,8,6),std(0xffffff,{roughness:0.3}),x,0.07,-0.165,headG);
-    add(new THREE.SphereGeometry(0.017,8,6),dark,x,0.07,-0.19,headG);
-    var brow=tube([[x-0.045,0.135,-0.165],[x,0.15,-0.18],[x+0.045,0.135,-0.165]],0.016,grey,headG);
-    var ear=add(new THREE.SphereGeometry(0.045,8,6),skin,x*2.55,0.02,0,headG);
-    ear.scale.set(0.5,1,0.8);
-    var cheek=add(new THREE.SphereGeometry(0.04,8,6),std(0xd0906a),x*1.35,-0.02,-0.145,headG);
-    cheek.scale.set(1,0.8,0.5);
-  });
-  var nose=add(new THREE.SphereGeometry(0.045,10,8),skin,0,0.0,-0.2,headG);
-  nose.scale.set(0.8,1.1,1);
-  /* Barba plena amb perfil spline, com la de la làmina */
-  var beard=lathe([
-    [0.01,-0.42],[0.09,-0.38],[0.15,-0.28],[0.185,-0.14],[0.19,-0.02],[0.15,0.06],[0.01,0.08]
-  ],grey,0,0.02,-0.045,headG);
-  beard.scale.set(1,1,0.88);
-  var must=tube([[-0.1,-0.045,-0.175],[-0.04,-0.07,-0.2],[0,-0.055,-0.205],
-    [0.04,-0.07,-0.2],[0.1,-0.045,-0.175]],0.028,grey,headG);
-  /* Casc: cúpula de revolució amb ala corbada */
-  var hel=lathe([
-    [0.3,0],[0.3,0.025],[0.24,0.05],[0.235,0.13],[0.19,0.21],[0.11,0.26],[0.01,0.28]
-  ],helmetM,0,0.13,0.01,headG);
-  hel.scale.set(1,1,1.06);
-  var crest=tube([[0,0.38,0.16],[0,0.43,0],[0,0.38,-0.16]],0.028,helmetM,headG);
-  /* Ulleres sobre el casc */
-  [-0.078,0.078].forEach(function(x){
-    var lens=add(new THREE.CylinderGeometry(0.057,0.057,0.04,14),
-      std(0x3a4a52,{roughness:0.25,metalness:0.5}),x,0.21,-0.2,headG);
-    lens.rotation.x=Math.PI/2;
-    var glass=add(new THREE.CircleGeometry(0.047,14),
-      new THREE.MeshStandardMaterial({color:0xbfe8ff,emissive:0x4a90b8,emissiveIntensity:0.7}),
-      x,0.21,-0.223,headG);
-    glass.rotation.y=Math.PI;
-  });
-  tube([[-0.14,0.21,-0.19],[0,0.23,-0.21],[0.14,0.21,-0.19]],0.014,dark,headG);
-  /* Focus del casc */
-  var lampBox=add(new THREE.CylinderGeometry(0.055,0.07,0.09,12),dark,0,0.24,-0.25,headG);
-  lampBox.rotation.x=Math.PI/2;
-  var lampFace=add(new THREE.CircleGeometry(0.05,14),
-    new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0xffdf80,emissiveIntensity:2.6}),
-    0,0.24,-0.298,headG);
-  lampFace.rotation.y=Math.PI;
-  /* Cable corbat de la bateria al casc */
-  tube([[0.2,0.82,0.24],[0.34,1.1,0.3],[0.3,1.45,0.24],[0.12,1.72,0.14]],0.014,dark);
-
-  /* ---- Eina-llanterna a la mà dreta, sense caixes ---- */
-  var tool=new THREE.Group(); tool.position.set(0.1,-0.62,-0.12); BERNAT.armR.add(tool);
-  BERNAT.tool=tool;
-  var grip=tube([[0,0.06,0.06],[0,-0.02,0],[0,-0.08,-0.06]],0.032,dark,tool);
-  var body=add(new THREE.CylinderGeometry(0.055,0.07,0.34,14),MAT.darkMetal,0,0.02,-0.2,tool);
-  body.rotation.x=Math.PI/2;
-  var bell=add(new THREE.CylinderGeometry(0.085,0.055,0.12,14),gold,0,0.02,-0.42,tool);
-  bell.rotation.x=Math.PI/2;
-  var glow=add(new THREE.SphereGeometry(0.05,12,9),
-    new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xff9a2e,emissiveIntensity:2.4}),
-    0,0.02,-0.5,tool);
-  glow.scale.set(1,1,0.6);
-  var tank=add(new THREE.SphereGeometry(0.075,12,9),std(0x8a5a30,{metalness:0.4,roughness:0.45}),0,-0.09,-0.16,tool);
-  tank.scale.set(0.9,1.1,1.3);
+/* ===== 89_motlle.js ===== */
+/* ================= EL MOTLLE DELS PERSONATGES (v12) =================
+   Estil cartoon: volums rodons, colors vius, ombra a esglaons i un contorn
+   fosc. Totes les peces d'una extremitat es fonen en una sola malla: cada
+   personatge es veu amb detall i costa ben poques crides de dibuix. */
+var MOTLLE=(function(){
+  var d=new Uint8Array([88,150,214,255]), t=new THREE.DataTexture(d,4,1,THREE.RedFormat); t.minFilter=t.magFilter=THREE.NearestFilter; t.needsUpdate=true;
+  return {toon:new THREE.MeshToonMaterial({vertexColors:true,gradientMap:t}), brilla:new THREE.MeshBasicMaterial({vertexColors:true}), vora:new THREE.MeshBasicMaterial({color:0x130d16,side:THREE.BackSide})};
 })();
+var FORMA={ bola:new THREE.SphereGeometry(1,16,12), cil:new THREE.CylinderGeometry(1,1,1,14), con:new THREE.ConeGeometry(1,1,12), dau:new THREE.BoxGeometry(1,1,1,1,1,1), gema:new THREE.OctahedronGeometry(1,0) };
+function motlle(){
+  var L=[], G2=[], o=new THREE.Object3D(), col=new THREE.Color(), v=new THREE.Vector3(), nm=new THREE.Matrix3();
+  function acumula(D,geo,c,x,y,z,s,r,fi){
+    var g=geo.index?geo.toNonIndexed():geo, p=g.attributes.position, n=g.attributes.normal; o.position.set(x||0,y||0,z||0);
+    if(s===undefined)s=1; if(s.length)o.scale.set(s[0],s[1],s[2]); else o.scale.setScalar(s); o.rotation.set(r?r[0]:0,r?r[1]:0,r?r[2]:0); o.updateMatrix(); nm.getNormalMatrix(o.matrix); col.setHex(c);
+    var ini=D.length, junts={};
+    for(var i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(o.matrix); var P=[v.x,v.y,v.z]; v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); D.push({p:P,n:[v.x,v.y,v.z],c:[col.r,col.g,col.b],f:fi}); }
+    /* el contorn surt cap a la normal mitjana de cada punt: puntes i cantonades queden tancades */
+    if(!fi){ var clau=function(q){return Math.round(q.p[0]*2e3)+','+Math.round(q.p[1]*2e3)+','+Math.round(q.p[2]*2e3);}; for(i=ini;i<D.length;i++){ var k=clau(D[i]), e=junts[k]||(junts[k]=[0,0,0]); for(var j=0;j<3;j++)e[j]+=D[i].n[j]; }
+      for(i=ini;i<D.length;i++){ e=junts[clau(D[i])]; var l=Math.hypot(e[0],e[1],e[2])||1; D[i].m=[e[0]/l,e[1]/l,e[2]/l]; } }
+  }
+  function fon(D,gruix){ var g=new THREE.BufferGeometry(), P=[],N=[],C=[]; D.forEach(function(q){ if(gruix){ if(q.f)return; P.push(q.p[0]+q.m[0]*gruix,q.p[1]+q.m[1]*gruix,q.p[2]+q.m[2]*gruix); } else P.push(q.p[0],q.p[1],q.p[2]); N.push(q.n[0],q.n[1],q.n[2]); C.push(q.c[0],q.c[1],q.c[2]); });
+    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); if(!gruix)g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); return g; }
+  var M={
+    /* geometria, color, posició, escala, gir; fi=true: detall petit sense contorn */
+    p:function(geo,c,x,y,z,s,r,fi){ acumula(L,geo,c,x,y,z,s,r,fi); return M; },
+    g:function(geo,c,x,y,z,s,r){ acumula(G2,geo,c,x,y,z,s,r,true); return M; },
+    tub:function(pts,r,c,fi){ return M.p(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(function(q){return new THREE.Vector3(q[0],q[1],q[2]);})),12,r,8,false),c,0,0,0,1,null,fi); },
+    torn:function(perfil,c,x,y,z,s,r,fi){ return M.p(new THREE.LatheGeometry(perfil.map(function(q){return new THREE.Vector2(q[0],q[1]);}),18),c,x,y,z,s,r,fi); },
+    geos:function(gruix){ return {a:L.length?fon(L,0):null,b:G2.length?fon(G2,0):null,v:gruix===0?null:fon(L,gruix||0.02)}; },
+    fes:function(pare,gruix){ return munta(M.geos(gruix),pare); }
+  };
+  return M;
+}
+function munta(q,pare){ var g=new THREE.Group(); if(q.a)g.add(new THREE.Mesh(q.a,MOTLLE.toon)); if(q.b)g.add(new THREE.Mesh(q.b,MOTLLE.brilla)); if(q.v)g.add(new THREE.Mesh(q.v,MOTLLE.vora)); if(pare)pare.add(g); return g; }
+
+/* ===== 90_bernat_organic.js ===== */
+/* ================= EN BERNAT, CARTOON (v12) =================
+   Concepte B · Cartoon, triat per en Marçal: cap gros, casc groc amb focus,
+   barba grisa, ulleres, granota blau marí amb tirants de cuir, alicates i
+   cable de coure al cinturó, guants, genolleres i botes grosses.
+   Es conserven legL/legR i BERNAT.armL/armR/head/tool: l'animació no canvia. */
+(function bernatCartoon(){
+  player.children.slice().forEach(function(o){ if(o!==headLamp&&o!==headLamp.target)player.remove(o); });
+  var F=FORMA, CAMISA=0x3a5c96, GRANOTA=0x23407c, CUIR=0x9a5a2c, CUIRF=0x6a3a1c, PELL=0xf0b088, BARBA=0xb4c8cc, CASC=0xffc81e, ACER=0xa8b4c0, FOSC=0x2a2530, COURE=0xe07a34, GUANT=0xa8683a;
+
+  function cama(s){
+    var g=new THREE.Group(); g.position.set(s*0.17,0.66,0); player.add(g); var m=motlle();
+    m.p(F.bola,GRANOTA,0,-0.08,0,[0.17,0.2,0.18]).p(F.cil,GRANOTA,0,-0.24,0,[0.145,0.3,0.15]);
+    m.p(F.bola,ACER,0,-0.27,-0.11,[0.115,0.12,0.075]).p(F.cil,CUIRF,0,-0.27,0,[0.156,0.05,0.16],null,true);              /* genollera */
+    m.p(F.cil,CUIRF,0,-0.42,0,[0.17,0.07,0.17]).p(F.cil,CUIR,0,-0.5,0,[0.15,0.16,0.155]);
+    m.p(F.bola,CUIR,0,-0.56,-0.08,[0.165,0.115,0.25]).p(F.bola,CUIRF,0,-0.575,-0.22,[0.14,0.085,0.115]).p(F.dau,FOSC,0,-0.645,-0.08,[0.29,0.045,0.44]);
+    [-0.44,-0.49,-0.54].forEach(function(y,i){ m.p(F.dau,0xf0dcb0,0,y+0.01,-0.155-i*0.035,[0.13,0.018,0.03],null,true); });
+    m.fes(g); return g;
+  }
+  legL=cama(-1); legR=cama(1);
+
+  /* tors de barril, tirants creuats a l'esquena, butxaca i cinturó d'eines */
+  var m=motlle();
+  m.torn([[0.01,0],[0.2,0.01],[0.31,0.09],[0.35,0.22],[0.345,0.34],[0.31,0.4]],GRANOTA,0,0.55,0,[1,1,0.86]);
+  m.torn([[0.3,0],[0.345,0.03],[0.35,0.14],[0.31,0.28],[0.22,0.36],[0.01,0.4]],CAMISA,0,0.9,0,[1,1,0.84]);
+  m.p(F.dau,GRANOTA,0,1.02,-0.26,[0.36,0.26,0.07],[-0.1,0,0]).p(F.dau,0x3a5c9c,0,1.02,-0.305,[0.2,0.13,0.03],[-0.1,0,0]).p(F.dau,GRANOTA,0,0.98,0.265,[0.34,0.16,0.05],[0.08,0,0]);
+  [-1,1].forEach(function(s){
+    m.tub([[s*0.14,1.1,-0.29],[s*0.17,1.24,-0.2],[s*0.16,1.29,-0.02],[s*0.12,1.24,0.17],[0,1.1,0.29],[-s*0.12,0.96,0.29]],0.032,CUIR);
+    m.p(F.cil,0xffd76a,s*0.14,1.1,-0.32,[0.034,0.025,0.034],[1.57,0,0],true); });
+  m.p(F.cil,CUIRF,0,0.75,0,[0.362,0.1,0.315]).p(F.dau,0xffd76a,0,0.75,-0.32,[0.13,0.11,0.03]).p(F.dau,CUIRF,0,0.75,-0.338,[0.07,0.05,0.02],null,true);
+  /* alicates a l'esquerra */
+  m.p(F.dau,CUIRF,-0.36,0.66,-0.02,[0.07,0.17,0.13]); [-0.035,0.035].forEach(function(d){ m.p(F.cil,0xd8402c,-0.38,0.82,-0.02+d,[0.02,0.17,0.02],[d*4,0,0]); }); m.p(F.bola,ACER,-0.38,0.73,-0.02,[0.035,0.04,0.05]);
+  /* rotlle de cable de coure a la dreta */
+  [0.15,0.12,0.09].forEach(function(r,i){ m.p(new THREE.TorusGeometry(r,0.024,7,18),i%2?0xb85a22:COURE,0.37+i*0.012,0.63,0.02,1,[0,1.57,0]); });
+  /* cantimplora penjada a l'esquena */
+  m.p(F.cil,0x4f8a5a,0.02,0.88,0.33,[0.135,0.09,0.135],[1.57,0,0]).p(F.cil,0x376842,0.02,0.88,0.38,[0.09,0.02,0.09],[1.57,0,0],true).p(F.cil,CUIRF,0.02,1.04,0.33,[0.035,0.06,0.035]);
+  m.p(F.cil,0xe8483a,0,1.27,0,[0.17,0.07,0.16]).p(F.bola,0xe8483a,0,1.25,-0.15,[0.09,0.06,0.05]);                         /* mocador */
+  m.fes(player);
+
+  function brac(s){
+    var g=new THREE.Group(); g.position.set(s*0.36,1.17,0); player.add(g); var m=motlle();
+    m.p(F.bola,CAMISA,0,-0.02,0,[0.15,0.155,0.15]); m.tub([[0,0,0],[s*0.05,-0.13,0.01],[s*0.055,-0.24,-0.01]],0.115,CAMISA); m.p(F.cil,0x2c4a80,s*0.055,-0.25,-0.01,[0.13,0.065,0.13]);
+    m.tub([[s*0.055,-0.24,-0.01],[s*0.05,-0.34,-0.04],[s*0.04,-0.4,-0.06]],0.075,PELL);
+    m.p(F.cil,CUIRF,s*0.04,-0.41,-0.06,[0.115,0.09,0.115]).p(F.bola,GUANT,s*0.03,-0.51,-0.08,[0.115,0.125,0.115]).p(F.bola,GUANT,-s*0.06,-0.5,-0.14,[0.05,0.075,0.05],[0.5,0,0]);
+    [-0.05,0,0.05].forEach(function(d){ m.p(F.bola,GUANT,s*0.03+d,-0.6,-0.1,[0.036,0.06,0.045]); });
+    m.fes(g); return g;
+  }
+  BERNAT.armL=brac(-1); BERNAT.armR=brac(1); armR=new THREE.Object3D();
+
+  /* cap gros: la mirada, el bigoti i la barba es llegeixen de lluny */
+  var h=new THREE.Group(); h.position.set(0,1.32,0); player.add(h); BERNAT.head=h; m=motlle();
+  m.p(F.bola,PELL,0,0.2,0,[0.25,0.25,0.24]); [-1,1].forEach(function(s){ m.p(F.bola,PELL,s*0.25,0.17,0.02,[0.05,0.075,0.055]).p(F.bola,0xf08c70,s*0.14,0.12,-0.19,[0.055,0.04,0.035],null,true).p(F.bola,BARBA,s*0.21,0.08,0,[0.07,0.13,0.12]); });
+  m.p(F.bola,0xf49a78,0,0.15,-0.26,[0.07,0.062,0.065]);
+  m.p(F.bola,BARBA,0,0,-0.12,[0.23,0.16,0.17]).p(F.bola,BARBA,0,-0.13,-0.16,[0.16,0.13,0.12]).p(F.con,BARBA,0,-0.25,-0.17,[0.09,0.14,0.08],[3.14,0,0]); [-1,1].forEach(function(s){ m.p(F.bola,0xd2e0e2,s*0.08,0.075,-0.255,[0.1,0.045,0.05],[0,0,-s*0.35]).p(F.bola,BARBA,s*0.12,-0.1,-0.17,[0.08,0.1,0.08]); });
+  m.p(F.bola,0x7a3a30,0,0.02,-0.275,[0.05,0.018,0.02],null,true);
+  /* ulleres rodones: el vidre deixa veure els ulls */
+  [-1,1].forEach(function(s){ m.p(new THREE.TorusGeometry(0.08,0.024,8,18),0x5a4a40,s*0.095,0.235,-0.225,1); m.p(F.bola,0xffffff,s*0.095,0.235,-0.205,[0.075,0.075,0.035],null,true).p(F.bola,0x3a2618,s*0.085,0.232,-0.237,[0.032,0.037,0.012],null,true).p(F.bola,0xffffff,s*0.085+0.014,0.248,-0.248,0.01,null,true).p(F.bola,0x9ab0b4,s*0.1,0.33,-0.215,[0.075,0.022,0.035],[0,0,-s*0.15]); });
+  m.p(F.cil,0x5a4a40,0,0.235,0.0,[0.262,0.035,0.25],null,true);
+  m.torn([[0.36,0],[0.37,0.02],[0.3,0.055],[0.29,0.12],[0.25,0.22],[0.16,0.29],[0.01,0.32]],CASC,0,0.31,0.015,[1,1,1.05],[0.06,0,0]);
+  m.p(F.bola,CASC,0,0.335,-0.29,[0.22,0.022,0.13]).tub([[0,0.4,0.3],[0,0.57,0.18],[0,0.645,0],[0,0.57,-0.17],[0,0.46,-0.27]],0.033,0xf0a80c); [-0.13,0.13].forEach(function(x){ m.tub([[x,0.42,0.26],[x,0.56,0.14],[x,0.6,0],[x,0.54,-0.14]],0.018,0xf0a80c,true); });
+  m.p(F.cil,CUIRF,0,0.385,0.01,[0.307,0.035,0.32],null,true);
+  m.p(F.cil,0x4a4e58,0,0.44,-0.33,[0.1,0.1,0.1],[1.57,0,0]).p(new THREE.TorusGeometry(0.095,0.02,7,18),ACER,0,0.44,-0.385,1);
+  m.g(F.bola,0xfff2b8,0,0.44,-0.385,[0.082,0.082,0.028]);
+  m.tub([[0.08,0.46,-0.28],[0.28,0.42,-0.1],[0.29,0.33,0.16],[0.17,0.08,0.28],[0.1,-0.14,0.27]],0.015,FOSC,true);
+  m.fes(h,0.022);
+
+  /* llanterna-llançador: tub d'acer amb el dipòsit ambre a la vista */
+  var tool=new THREE.Group(); tool.position.set(0.03,-0.53,-0.1); BERNAT.armR.add(tool); BERNAT.tool=tool; m=motlle(); var E=[1.57,0,0];
+  m.p(F.cil,CUIRF,0,0.0,0.03,[0.045,0.15,0.05]).p(F.cil,0x4a4e58,0,0.08,0.02,[0.085,0.1,0.085],E).p(F.cil,0x4a4e58,0,0.08,-0.32,[0.092,0.09,0.092],E).p(F.cil,ACER,0,0.08,-0.4,[0.07,0.08,0.07],E);
+  for(var i=0;i<4;i++){ var a=i*1.571+0.78; m.p(F.cil,ACER,Math.cos(a)*0.078,0.08+Math.sin(a)*0.078,-0.15,[0.014,0.28,0.014],E); }
+  m.g(F.cil,0xffb52e,0,0.08,-0.15,[0.058,0.26,0.058],E).g(F.bola,0xffe08a,0,0.08,-0.44,[0.05,0.05,0.02]);
+  m.fes(tool,0.014);
+})();
+
+/* ===== 91_criatures.js ===== */
+/* ================= CRIATURES CARTOON (v12) =================
+   Animals de la mina: rodons, d'ulls grossos i més espantats que en Bernat.
+   Fugen sempre, no ataquen ni moren. La forma es fa un sol cop i es comparteix. */
+var BESTIES={};
+(function(){
+  var F=FORMA;
+  function ulls(m,sep,y,z,r,iris,s){ [-1,1].forEach(function(e){ m.g(F.bola,0xffffff,e*sep,y,z,[r,r*1.12,r*0.7]).g(F.bola,iris,e*sep*0.92,y,z-r*0.5,[r*0.62,r*0.72,r*0.35]).g(F.bola,0x120c14,e*sep*0.9,y,z-r*0.72,[r*0.36,r*0.45,r*0.2]).g(F.bola,0xffffff,e*sep*0.9+r*0.2,y+r*0.28,z-r*0.86,r*0.14); }); }
+  /* ratpenat: una bola de pèl amb orelles més grosses que el cap */
+  var m=motlle(), P=0x7a4fa8, C=0xb58ad8;
+  m.p(F.bola,P,0,0,0,[0.29,0.28,0.27]).p(F.bola,C,0,-0.07,-0.09,[0.2,0.19,0.2]).p(F.bola,0xf0a0b8,0,0.0,-0.27,[0.045,0.035,0.03]);
+  [-1,1].forEach(function(s){ m.p(F.con,P,s*0.17,0.36,-0.02,[0.12,0.34,0.06],[0,0,-s*0.35]).p(F.con,0xf0a0b8,s*0.165,0.34,-0.05,[0.07,0.24,0.04],[0,0,-s*0.35],true).p(F.con,0xffffff,s*0.04,-0.085,-0.27,[0.016,0.05,0.016],[3.14,0,0],true).p(F.bola,0x4a2a6a,s*0.09,-0.28,0,[0.05,0.035,0.07]); });
+  for(var i=0;i<5;i++)m.p(F.con,C,(i-2)*0.07,0.24-Math.abs(i-2)*0.02,-0.12,[0.04,0.12,0.04],[-0.5,0,-(i-2)*0.25],true);
+  ulls(m,0.115,0.07,-0.2,0.092,0xffc23a); BESTIES.bat=m.geos(0.022);
+  [-1,1].forEach(function(s){ var w=motlle(), sh=new THREE.Shape(); sh.moveTo(0,0.1); sh.quadraticCurveTo(0.3,0.36,0.62,0.3); sh.quadraticCurveTo(0.9,0.24,1.02,-0.04); sh.quadraticCurveTo(0.86,-0.02,0.78,-0.22); sh.quadraticCurveTo(0.6,-0.08,0.48,-0.28); sh.quadraticCurveTo(0.34,-0.1,0.18,-0.24); sh.lineTo(0,-0.1);
+    var g=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:false,curveSegments:5}); g.scale(s,1,1); if(s<0){ var p=g.toNonIndexed(), a=p.attributes.position; for(var i=0;i<a.count;i+=3){ var x=a.getX(i),y=a.getY(i),z=a.getZ(i); a.setXYZ(i,a.getX(i+2),a.getY(i+2),a.getZ(i+2)); a.setXYZ(i+2,x,y,z); } p.computeVertexNormals(); g=p; }
+    w.p(g,0x5a3488,0,0,-0.015); [[0.62,0.3],[0.78,-0.2],[0.48,-0.26]].forEach(function(q){ w.tub([[0,0.05,0.01],[s*q[0]*0.5,q[1]*0.5+0.09,0.015],[s*q[0],q[1],0.01]],0.018,C,true); }); BESTIES[s<0?'ala_e':'ala_d']=w.geos(0.016); });
+  /* aranya: peluda, de mitjons ratllats */
+  m=motlle(); P=0x3f3a5c; C=0x62e07a;
+  m.p(F.bola,P,0,0.5,0.24,[0.34,0.31,0.36]).p(F.bola,0x57507c,0,0.42,-0.16,[0.26,0.23,0.22]); [[0,0.79,0.2,0.09],[-0.17,0.72,0.3,0.065],[0.17,0.72,0.3,0.065],[0,0.7,0.46,0.07]].forEach(function(q){ m.g(F.bola,C,q[0],q[1],q[2],[q[3],q[3]*0.45,q[3]*1.2]); });
+  [-1,1].forEach(function(s){ m.p(F.con,0xffffff,s*0.05,0.27,-0.34,[0.022,0.07,0.022],[3.14,0,0],true).g(F.bola,0xffffff,s*0.19,0.52,-0.27,0.04).g(F.bola,0x120c14,s*0.19,0.52,-0.305,0.02); }); ulls(m,0.092,0.46,-0.32,0.088,0xe8503a); BESTIES.spider=m.geos(0.022);
+  m=motlle(); m.p(F.cil,P,0,0.19,0,[0.042,0.38,0.042]).p(F.bola,C,0,0.39,0,0.058); BESTIES.pota1=m.geos(0.014);
+  m=motlle(); m.p(F.cil,P,0,0.15,0,[0.034,0.3,0.034]).p(F.cil,C,0,0.36,0,[0.036,0.1,0.036]).p(F.cil,P,0,0.46,0,[0.032,0.1,0.032]).p(F.cil,C,0,0.55,0,[0.032,0.08,0.032]).p(F.bola,0x2a2640,0,0.63,0.0,[0.055,0.045,0.055]); BESTIES.pota2=m.geos(0.014);
+  /* escarabat: closca de joia, banya i un cristall enganxat */
+  m=motlle(); P=0x1f9a94; C=0x2a2440; [-1,1].forEach(function(s){ m.p(F.bola,P,s*0.17,0.42,0.12,[0.32,0.33,0.5],[0,0,-s*0.12]).p(F.bola,0x7af0d0,s*0.25,0.66,0.0,[0.07,0.03,0.17],[0,0,-s*0.5],true); [0,1,2].forEach(function(k){ m.p(F.bola,0xffd23f,s*(0.33-k*0.03),0.56-k*0.03,0.02+k*0.2,[0.05,0.05,0.05],null,true); m.tub([[s*0.3,0.28,-0.18+k*0.27],[s*0.52,0.33,-0.24+k*0.32],[s*0.58,0.03,-0.26+k*0.36]],0.042,C); m.p(F.bola,C,s*0.58,0.04,-0.29+k*0.36,[0.06,0.04,0.08]); });
+    m.tub([[s*0.1,0.56,-0.62],[s*0.2,0.8,-0.76],[s*0.32,0.82,-0.92]],0.016,C).p(F.bola,0xffd23f,s*0.32,0.82,-0.93,0.04); });
+  m.p(F.bola,0x146c70,0,0.43,-0.36,[0.36,0.28,0.2]).p(F.bola,C,0,0.4,-0.56,[0.25,0.23,0.2]).tub([[0,0.5,-0.7],[0,0.72,-0.86],[0,0.94,-0.82]],0.055,0xf4e4c0).p(F.con,0xf4e4c0,0,1.02,-0.76,[0.055,0.17,0.055],[0.5,0,0]); ulls(m,0.12,0.42,-0.68,0.085,0x36c4ff); BESTIES.beetle=m.geos(0.024);
+  m=motlle(); m.g(F.gema,0xff6ac0,0,0,0,[0.13,0.2,0.13]).g(F.gema,0xffa8dc,0.12,-0.05,0.03,[0.07,0.12,0.07],[0,0,-0.5]).g(F.gema,0xd84a9c,-0.11,-0.05,0.05,[0.07,0.12,0.07],[0,0,0.5]); BESTIES.gema=m.geos(0);
+  /* salamandra: negra i groga, com les de debò */
+  m=motlle(); P=0x2c2a38; C=0xffc81e; m.p(F.bola,P,0,0.24,0.06,[0.22,0.17,0.4]).p(F.bola,P,0,0.3,-0.4,[0.21,0.15,0.23]).p(F.bola,0xf4b858,0,0.21,-0.42,[0.18,0.075,0.2]);
+  [[-0.09,0.38,0.1,0.07],[0.11,0.37,-0.08,0.06],[0.02,0.36,0.3,0.075],[-0.1,0.42,-0.38,0.045],[0.09,0.43,-0.33,0.04],[-0.19,0.28,-0.08,0.05],[0.2,0.27,0.16,0.055]].forEach(function(q){ m.p(F.bola,C,q[0],q[1],q[2],[q[3],q[3]*0.6,q[3]*1.3],null,true); });
+  [-1,1].forEach(function(s){ [-0.16,0.3].forEach(function(z){ m.tub([[s*0.15,0.2,z],[s*0.31,0.2,z-0.03],[s*0.35,0.05,z-0.06]],0.05,P); [-1,0,1].forEach(function(d){ m.p(F.bola,C,s*0.36+d*0.045,0.035,z-0.12+Math.abs(d)*0.03,[0.028,0.026,0.045],null,true); }); }); }); ulls(m,0.135,0.4,-0.47,0.08,0xff8a2a); BESTIES.lizard=m.geos(0.02);
+  m=motlle(); m.tub([[0,0,0],[0,-0.02,0.3],[0.1,-0.07,0.6],[0.22,-0.09,0.8]],0.085,P); m.p(F.bola,P,0.23,-0.09,0.82,[0.06,0.06,0.1],[0,0.7,0]).p(F.bola,C,0.02,0.07,0.2,[0.05,0.03,0.08],null,true).p(F.bola,C,0.09,0.02,0.52,[0.045,0.03,0.07],null,true); BESTIES.cua=m.geos(0.016);
+})();
+function neixBestia(kind,x,z,dades,dy){
+  var g=new THREE.Group(); g.position.set(x,solY(x,z)+(dy||0),z); munta(BESTIES[kind],g); dyn.add(g);
+  var e={kind:kind,g:g,x:x,z:z,flap:Math.random()*6,atkCd:0}; for(var k in dades)e[k]=dades[k]; return e;
+}
+function apunta(e){ tagTargets(e.g,e); enemies.push(e); return e; }
+makeBat=function(x,z){ var e=neixBestia('bat',x,z,{hp:1,speed:2.6,dmg:0,score:100},2.3);
+  function ala(s){ var b=new THREE.Group(); b.position.set(s*0.2,0.04,0.04); b.rotation.x=-Math.PI/2; e.g.add(b); var p=new THREE.Group(); b.add(p); munta(BESTIES[s<0?'ala_e':'ala_d'],p); return p; }
+  e.wl=ala(-1); e.wr=ala(1); return apunta(e); };
+makeSpider=function(x,z){ var e=neixBestia('spider',x,z,{hp:2,speed:3.1,dmg:0,score:150}); e.legs=[];
+  for(var i=0;i<4;i++)[-1,1].forEach(function(s){ var hip=new THREE.Group(); hip.position.set(s*0.17,0.42,-0.22+i*0.14); hip.rotation.y=s*(0.55-i*0.36); e.g.add(hip); var up=new THREE.Group(); up.rotation.z=-s*0.85; hip.add(up); munta(BESTIES.pota1,up); var kn=new THREE.Group(); kn.position.y=0.39; kn.rotation.z=-s*1.75; up.add(kn); munta(BESTIES.pota2,kn); e.legs.push({hip:hip,base:hip.rotation.y,ph:i*1.3+(s>0?Math.PI:0)}); });
+  return apunta(e); };
+makeBeetle=function(x,z){ var e=neixBestia('beetle',x,z,{hp:3,speed:1.7,dmg:0,score:250}); e.gem=new THREE.Group(); e.gem.position.set(0,0.9,0.16); e.g.add(e.gem); munta(BESTIES.gema,e.gem); return apunta(e); };
+makeLizard=function(x,z){ var e=neixBestia('lizard',x,z,{hp:2,speed:3.6,dmg:0,score:175}); e.tail=new THREE.Group(); e.tail.position.set(0,0.24,0.4); e.g.add(e.tail); munta(BESTIES.cua,e.tail); return apunta(e); };
+
+/* ---------- Gent: la Marta i l'Ermínia ---------- */
+function fesPersona(qui,pare,x,z){
+  var g=new THREE.Group(); g.position.set(x,0.6,z); pare.add(g); var F=FORMA, m=motlle(), M=qui==='marta', a=M?1.05:0.86, PELL=M?0xe8a880:0xf0c0a0, ROBA=M?0xe05a34:0x4a6f96, CAB=M?0x4a2a1c:0xf0f2f4;
+  m.torn([[0.01,0],[0.24,0.01],[0.3,0.12],[0.27,0.4],[0.21,0.62],[0.01,0.7]],ROBA,0,0.12,0,[1,a,0.85]); m.p(F.cil,PELL,0,0.84*a,0,[0.08,0.12,0.08]);
+  var h=1.1*a; m.p(F.bola,PELL,0,h,0,[0.24,0.245,0.23]).p(F.bola,0xf08c70,-0.13,h-0.05,0.18,[0.05,0.035,0.03],null,true).p(F.bola,0xf08c70,0.13,h-0.05,0.18,[0.05,0.035,0.03],null,true).p(F.bola,PELL,0,h-0.02,0.24,[0.035,0.04,0.045]).p(F.bola,0x9a3a34,0,h-0.105,0.21,[0.06,0.018,0.02],null,true);
+  [-1,1].forEach(function(s){ m.p(F.bola,0xffffff,s*0.09,h+0.04,0.195,[0.05,0.058,0.03],null,true).p(F.bola,M?0x4a2a18:0x3a6a9a,s*0.087,h+0.038,0.22,[0.027,0.034,0.014],null,true).p(F.bola,CAB,s*0.09,h+0.125,0.2,[0.05,0.014,0.02],null,true).p(F.bola,PELL,s*0.235,h,0,[0.035,0.05,0.04]); });
+  m.p(new THREE.SphereGeometry(1,16,10,0,6.3,0,1.75),CAB,0,h+0.035,-0.03,[0.262,0.26,0.255],[-0.35,0,0]);
+  if(M){ m.p(F.bola,CAB,0,h+0.05,-0.28,[0.09,0.09,0.09]).tub([[0,h+0.05,-0.3],[0,h-0.1,-0.38],[0,h-0.32,-0.34]],0.07,CAB).p(F.bola,CAB,0.09,h+0.2,0.13,[0.15,0.06,0.09],[0,0,-0.3]); m.p(new THREE.TorusGeometry(0.13,0.05,8,16),0xffd23f,0,0.83*a,0,1,[1.57,0,0]).p(F.con,0xffd23f,0.05,0.73*a,0.2,[0.05,0.16,0.03],[3.14,0,0.2]).p(F.dau,0x2a2e38,-0.25,0.52,0.14,[0.09,0.16,0.06]).p(F.cil,0x2a2e38,-0.28,0.67,0.14,[0.01,0.18,0.01]); }
+  else { m.p(F.bola,CAB,0,h+0.24,-0.12,[0.12,0.11,0.12]).torn([[0.36,0],[0.33,0.12],[0.25,0.24],[0.12,0.32]],0xb84a44,0,0.42*a,0,[1,1,0.9]).p(F.bola,0xffd76a,0,0.68*a,0.21,0.035); [-1,1].forEach(function(s){ m.p(new THREE.TorusGeometry(0.062,0.01,6,14),0x8a6a3a,s*0.09,h+0.035,0.228,1,null,true); }); m.p(F.cil,0x8a6a3a,0,h+0.045,0.235,[0.008,0.05,0.008],[0,0,1.57],true); }
+  m.tub([[-0.25,0.68*a,0],[-0.34,0.48*a,0.05],[-0.27,0.32*a,0.18]],0.075,ROBA).p(F.bola,PELL,-0.26,0.31*a,0.21,0.075); m.fes(g,0.018);
+  g.bras=new THREE.Group(); g.bras.position.set(0.25,0.7*a,0); g.add(g.bras); motlle().tub([[0,0,0],[0.02,0.16,0],[0,0.3,0]],0.078,ROBA).p(F.cil,0xf4ecd8,0,0.33,0,[0.082,0.04,0.082]).p(F.bola,PELL,0,0.42,0,[0.08,0.09,0.06]).p(F.bola,PELL,0.07,0.41,0.02,[0.03,0.05,0.03]).fes(g.bras,0.016);
+  return g;
+}
 
 /* ===== 95_telescopi.js ===== */
 /* ================= TELESCOPI DEL MIRADOR (v3.5) =================
@@ -9377,8 +9617,8 @@ updateCamera=function(dt){
     var ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.72,28),
       new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0.85,side:THREE.DoubleSide}));
     ring.rotation.x=-Math.PI/2;
-    ring.position.set(cp.x,FY(cp.z)+0.06,cp.z); scene.add(ring);
-    var bolt=textSprite('⚡'); bolt.position.set(cp.x,FY(cp.z)+2.9,cp.z); scene.add(bolt);
+    ring.position.set(cp.x,cp.y+0.06,cp.z); scene.add(ring);
+    var bolt=textSprite('⚡'); bolt.position.set(cp.x,cp.y+2.9,cp.z); scene.add(bolt);
     cableMarks.push({cp:cp,ring:ring,bolt:bolt});
   });
   /* Avís com el del mirador quan ets a prop d'un quadre */
@@ -9409,7 +9649,7 @@ updateCamera=function(dt){
 
   /* 4. Menjar i beure junts, sobre un tauló-prestatge en una roca;
         i les vies desallotjades: res no les ocupa. */
-  var shelfSpots=[[-3.9,-14],[3.9,-31],[-3.9,-52],[3.9,-74],[-3.9,-96],[3.9,-128],[-3.9,-160],[3.9,-188]];
+  var shelfSpots=[[-3.9,-14],[-3.9,-33.4],[-3.9,-52],[3.9,-74],[-3.9,-96],[3.9,-128],[-3.9,-160],[3.9,-188]];
   var pairs=[];
   pickups.forEach(function(p){
     if(p.kind==='water'||p.kind==='can')pairs.push(p);
@@ -9529,7 +9769,7 @@ updateCamera=function(dt){
       m.ring.visible=on; m.bolt.visible=on;
       if(on){
         var s=1+Math.sin(t)*0.18; m.ring.scale.set(s,s,1);
-        m.bolt.position.y=FY(m.cp.z)+2.9+Math.sin(t*1.4)*0.12;
+        m.bolt.position.y=m.cp.y+2.9+Math.sin(t*1.4)*0.12;
         if(Math.hypot(G.px-m.cp.x,G.pz-m.cp.z)<3.2)nearPanel=true;
       }
     });
@@ -9667,6 +9907,44 @@ updateCamera=function(dt){
     g.fillText('Quadres '+fets+' de '+cablePoints.length+' · 🛗 ascensor',W/2,H-18);
   };
 })();
+
+/* ===== 96_z_mapa.js ===== */
+/* ================= EL MAPA DE DEBÒ (v12) =================
+   Planta de cada nivell, amb les voltes tal com són, les sales que ja s'han
+   trepitjat i el camí a peu fins al que toca. Un nivell no visitat no surt. */
+function pintaCircuits(g,X,Y,k,color,n){
+  g.lineCap='round'; g.lineJoin='round'; g.strokeStyle=color;
+  CIRCUITS.forEach(function(C){ if(n&&C.n!==n)return; for(var i=0;i<C.S.length-1;i+=2){ var a=C.S[i],b=C.S[Math.min(C.S.length-1,i+2)]; g.lineWidth=Math.max(2,(a.r+b.r)*k*0.92); g.beginPath(); g.moveTo(X(a.x),Y(a.z)); g.lineTo(X(b.x),Y(b.z)); g.stroke(); } });
+}
+var _ruta={t:-9,r:null,x:0,z:0};
+function rutaViva(x,z){ if(elapsed-_ruta.t>0.35||elapsed<_ruta.t||Math.hypot(x-_ruta.x,z-_ruta.z)>0.5){ _ruta={t:elapsed,r:rutaCap(x,z),x:x,z:z}; } return _ruta.r; }
+var CURT={quadra:'Quadra',llumeria:'Llumeria',menjador:'Menjador',bastides:'Bastides',tall:'Gran tall',refugi:'Refugi',polvori:'Polvorí',vagonetes:'Vagonetes',geoda:'Geoda',arcs:'Arcs',bosc:'Bosc de pedra',pintures:'Pintures',forn:'Forn',mirall:'Mirall',gerres:'Gerres',canal:'Canal',llac:'Llac cec',cascada:'Cascada',sifo:'Canonades',jardi:'Jardí de llum',arrels:'Arrels',bombes:'Bombes',taller:'Taller',comandament:'Comandament',arxiu:'Arxiu',pou:'Pou mestre',campana:'Campana'};
+window.drawBigMap=function(){
+  var cv=document.getElementById('bigMapCanvas'), r=cv.getBoundingClientRect(); if(cv.width!==Math.round(r.width*2)||cv.height!==Math.round(r.height*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
+  var W=cv.width,H=cv.height,g=cv.getContext('2d'), actual=G.pz>6?0:floorAt(G.pz).n, maxPis=Math.max(actual,gates.filter(function(q){return q.open;}).length+1);
+  var NOMS=['','La galeria de la boca','Les trinxeres','Els túnels dels antics','La galeria inundada','Cambra del transformador'], Z0=[0,6,-42,-84,-126,-167], Z1=[0,-40,-82,-124,-166,-210];
+  g.fillStyle='#17130f'; g.fillRect(0,0,W,H); var fila=(H-46)/5, k=Math.min(W*0.96/122,(fila-34)/46), f=Math.round(Math.max(20,Math.min(30,fila*0.13)));
+  var ob=G.px<60&&window.objectiveTarget?window.objectiveTarget():null, ru=ob&&G.pz<=6?rutaCap(ob.x,ob.z):null;
+  for(var n=1;n<=5;n++){
+    var top=(n-1)*fila+6, cy=top+32+((fila-34)-46*k)/2, vist=n<=maxPis; function X(x){return W/2+x*k;} function Y(z){return cy+(Z0[n]-z)*k;}
+    g.save(); g.beginPath(); g.rect(0,top,W,fila-4); g.clip(); g.fillStyle=n===actual?'#2e251a':'#211b15'; g.fillRect(6,top,W-12,fila-8);
+    if(vist){ g.save(); g.beginPath(); g.rect(0,top+30,W,fila-38); g.clip();
+      pintaCircuits(g,X,Y,k,n===actual?'#d9b777':'#9a8560',n);
+      g.fillStyle=n===actual?'#d9b777':'#9a8560'; g.fillRect(X(-4.6),Y(Z0[n]),9.2*k,(Z0[n]-Z1[n])*k);
+      ESFONDRES.forEach(function(z){ if(z<Z0[n]&&z>Z1[n]){ g.fillStyle='#4a3a2c'; g.fillRect(X(-4.6),Y(z+1.6),9.2*k,3.2*k); } });
+      if(ru&&n===actual){ g.strokeStyle='#2f8f4a'; g.lineWidth=Math.max(4,k*0.8); g.setLineDash([k*1.6,k*1.6]); g.beginPath(); ru.pts.forEach(function(p,i){ g[i?'lineTo':'moveTo'](X(p.x),Y(p.z)); }); g.stroke(); g.setLineDash([]); }
+      g.textAlign='center'; g.font='bold '+Math.round(f*0.72)+'px sans-serif';
+      SALES.forEach(function(s){ if(s.n!==n)return; var am=cablePoints.some(function(c){return Math.hypot(c.x-s.x,c.z-s.z)<9;}), ty=Y(s.z)+f*(am?1.35:0.28), mx=Math.max(70,Math.min(W-70,X(s.x))); if(s.vista){ g.lineWidth=6; g.strokeStyle='rgba(20,14,8,.9)'; g.strokeText(CURT[s.id],mx,ty); g.fillStyle='#fff1cf'; g.fillText(CURT[s.id],mx,ty); } else { g.fillStyle='#5a4628'; g.fillText('?',X(s.x),ty); } });
+      gates.forEach(function(q){ if(q.z<=Z0[n]&&q.z>Z1[n]){ g.fillStyle=q.open?'#51ff7a':'#ff5540'; g.fillRect(X(-4.6),Y(q.z)-4,9.2*k,8); } });
+      cablePoints.forEach(function(c){ if(c.floor!==n)return; g.fillStyle=c.done?'#51ff7a':'#ff5540'; g.beginPath(); g.arc(X(c.x),Y(c.z),f*0.5,0,7); g.fill(); g.fillStyle='#23160a'; g.font='bold '+Math.round(f*0.7)+'px sans-serif'; g.fillText('⚡',X(c.x),Y(c.z)+f*0.25); });
+      g.font=f+'px sans-serif'; mapMarks.forEach(function(q){ if(q.z<=Z0[n]&&q.z>Z1[n])g.fillText('📌',X(q.x),Y(q.z)); }); if(n===1)g.fillText('🛗',X(-9),Y(-6));
+      if(n===actual){ g.save(); g.translate(X(G.px),Y(G.pz)); g.rotate(-G.yaw); g.fillStyle='#fff'; g.strokeStyle='#23160a'; g.lineWidth=4; g.beginPath(); g.moveTo(0,-f*0.75); g.lineTo(f*0.5,f*0.55); g.lineTo(0,f*0.25); g.lineTo(-f*0.5,f*0.55); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+      g.restore(); }
+    else { g.fillStyle='#5a4c3a'; g.textAlign='center'; g.font='bold '+f+'px sans-serif'; g.fillText('? ? ?',W/2,top+fila*0.55); }
+    g.textAlign='left'; g.fillStyle=vist?'#ffe9b0':'#6e6252'; g.font='bold '+Math.round(f*0.85)+'px sans-serif'; g.fillText(n+' · '+NOMS[n],16,top+f+2); g.restore();
+  }
+  g.fillStyle='#ffe9b0'; g.textAlign='center'; g.font='bold '+f+'px sans-serif'; g.fillText('Quadres '+cablePoints.filter(function(c){return c.done;}).length+' de '+cablePoints.length+' · Sales '+SALES.filter(function(s){return s.vista;}).length+' de '+SALES.length,W/2,H-12);
+};
 
 /* ===== 97_hud_mobil.js ===== */
 
@@ -9817,11 +10095,12 @@ updateCamera=function(dt){
    abans que ell del perill. Al final torna amb qui li posava l'aigua. */
 var canari={g:new THREE.Group(),lliure:false,p:new THREE.Vector3(-3.9,1.3,-2.6),t:0,piu:3};
 (function fesCanari(){
-  var groc=new THREE.MeshBasicMaterial({color:0xffd638}), fosc=new THREE.MeshBasicMaterial({color:0xe0a21c}), bec=new THREE.MeshBasicMaterial({color:0xff7a2c}), ull=new THREE.MeshBasicMaterial({color:0x101010}), g=canari.g;
-  function m(geo,mt,x,y,z){ var q=new THREE.Mesh(geo,mt); q.position.set(x,y,z); g.add(q); return q; }
-  var cos=m(new THREE.IcosahedronGeometry(0.13,1),groc,0,0,0); cos.scale.set(0.85,0.85,1.25); m(new THREE.IcosahedronGeometry(0.09,1),groc,0,0.11,-0.12); var b=m(new THREE.ConeGeometry(0.03,0.09,4),bec,0,0.1,-0.23); b.rotation.x=-Math.PI/2;
-  [-0.06,0.06].forEach(function(x){ m(new THREE.SphereGeometry(0.017,5,4),ull,x,0.14,-0.18); }); var cua=m(new THREE.BoxGeometry(0.08,0.02,0.22),fosc,0,0.02,0.22); cua.rotation.x=0.3;
-  canari.ales=[-1,1].map(function(s){ var p=new THREE.Group(); p.position.set(s*0.08,0.04,0); var a=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.02,0.15),fosc); a.position.x=s*0.11; p.add(a); g.add(p); p.s=s; return p; });
+  var g=canari.g, F=FORMA, GR=0xffd62e, CL=0xfff0a0, m=motlle();
+  m.p(F.bola,GR,0,0,0,[0.14,0.135,0.17]).p(F.bola,CL,0,-0.035,-0.06,[0.1,0.09,0.11]).p(F.bola,GR,0,0.12,-0.11,[0.112,0.108,0.108]).p(F.con,0xff8a2a,0,0.105,-0.235,[0.036,0.09,0.03],[-1.57,0,0]);
+  [-1,0,1].forEach(function(d){ m.p(F.con,0xffb81e,d*0.025,0.245,-0.09+Math.abs(d)*0.02,[0.018,0.09,0.018],[0.5,0,-d*0.45]).p(F.bola,0xf0a418,d*0.045,0.02,0.24,[0.032,0.014,0.12],[0.3,d*0.25,0]); });
+  [-1,1].forEach(function(s){ m.p(F.bola,0xff9a7a,s*0.085,0.095,-0.165,[0.026,0.02,0.02],null,true).g(F.bola,0xffffff,s*0.066,0.145,-0.185,0.034).g(F.bola,0x17101a,s*0.064,0.145,-0.203,[0.022,0.026,0.018]).g(F.bola,0xffffff,s*0.058,0.155,-0.22,0.008).p(F.cil,0xff8a2a,s*0.05,-0.15,0,[0.01,0.07,0.01],null,true); });
+  m.fes(g,0.012);
+  canari.ales=[-1,1].map(function(s){ var p=new THREE.Group(); p.position.set(s*0.1,0.05,0.01); motlle().p(F.bola,0xf0a418,s*0.1,0,0.02,[0.13,0.018,0.085]).p(F.bola,CL,s*0.17,0,0.06,[0.09,0.012,0.05]).fes(p,0.01); g.add(p); p.s=s; return p; });
   g.userData.mobil=true; g.userData.sempre=true; g.scale.setScalar(0.95); g.position.copy(canari.p); scene.add(g);
 })();
 function alliberaCanari(){ canari.lliure=true; canari.piu=0.4; }
@@ -9832,7 +10111,8 @@ function objectiuCanari(){
   var n=floorAt(G.pz).n, m=null, md=17;
   function mira(x,z){ var d=Math.hypot(x-G.px,z-G.pz); if(d<md){ md=d; m={x:x,z:z}; } }
   if(G.finaleStage===1)return {x:3.4,z:-201}; if(n===5&&!G.tapDone)mira(tapPoint.x,tapPoint.z);
-  RASTRES.forEach(function(r){ if(!r.fet&&r.z<6)mira(r.x,r.z); }); floorCables(n).forEach(function(c){ if(!c.done&&!(n===5&&!G.tapDone))mira(c.x,c.z); }); return m;
+  RASTRES.concat(FITXES).forEach(function(r){ if(!r.fet&&r.z<6)mira(r.x,r.z); }); floorCables(n).forEach(function(c){ if(!c.done&&!(n===5&&!G.tapDone))mira(c.x,c.z); });
+  if(m){ var ru=rutaCap(m.x,m.z); if(!ru||ru.dist>24)return null; m=ru; } return m;   /* per on s'hi va, no a través de la roca */
 }
 var _uwC=updateWorld, _objC=null, _objT=0;
 updateWorld=function(dt){
@@ -9854,19 +10134,19 @@ var _pl2=new THREE.Vector3();
 /* ================= PARTIDA GUARDADA (v11) =================
    Es desa sola en aquest aparell. A la portada surt CONTINUA. */
 (function desat(){
-  var CLAU='mina.partida.v11', t=0;
+  var CLAU='mina.partida.v12', t=0;
   function llegeix(){ try{ var d=JSON.parse(localStorage.getItem(CLAU)||'null'); return d&&d.v===1&&typeof d.pz==='number'?d:null; }catch(e){ return null; } }
   function oblida(){ try{ localStorage.removeItem(CLAU); }catch(e){} }
   function bits(a,f){ return a.map(function(o){return f(o)?1:0;}); }
   function desa(){
     if(G.mode!=='playing'||G.anim||G.diving||G.finaleStage>0||G.health<=0||G.pz>104)return;
     try{ localStorage.setItem(CLAU,JSON.stringify({v:1,px:+G.px.toFixed(2),pz:+G.pz.toFixed(2),yaw:G.yaw,score:G.score,health:G.health,hunger:G.hunger,thirst:G.thirst,kills:G.kills,dyn:G.dynamite,keys:G.keys,maps:G.maps,tap:!!G.tapDone,fl:G.flowers,mi:G.minerals,lp:G.lightPoints,ni:G.nestsFound,tr:G.treasures,upg:G.upg,jar:fireflies.active,elev:elevator.repaired,journal:G.journal,jSeen:G.jSeen,jc:jCount,llumMax:G.llumMax,canari:canari.lliure,beats:BEATS,
-      cables:bits(cablePoints,function(c){return c.done;}),rastres:bits(RASTRES,function(r){return r.fet;}),pick:bits(pickups.filter(function(p){return !p.fromElevator;}),function(p){return p.taken;}),tres:bits(treasures,function(p){return p.taken;}),bar:bits(barricades,function(b){return b.dead;}),boom:bits(boomCrystals,function(b){return b.dead;}),bag:bits(baguls,function(b){return b.opened;}),lps:bits(lightPoints,function(l){return l.done;}),nst:bits(nests,function(n){return n.found;}),via:bits(VIATGES,function(V){return V.fet;}),wall:rockWall.alive?1:0})); }catch(e){}
+      cables:bits(cablePoints,function(c){return c.done;}),rastres:bits(RASTRES,function(r){return r.fet;}),pick:bits(pickups.filter(function(p){return !p.fromElevator;}),function(p){return p.taken;}),tres:bits(treasures,function(p){return p.taken;}),bar:bits(barricades,function(b){return b.dead;}),boom:bits(boomCrystals,function(b){return b.dead;}),bag:bits(baguls,function(b){return b.opened;}),lps:bits(lightPoints,function(l){return l.done;}),nst:bits(nests,function(n){return n.found;}),via:bits(VIATGES,function(V){return V.fet;}),wall:rockWall.alive?1:0,fitxes:bits(FITXES,function(f){return f.fet;}),sales:bits(SALES,function(s){return s.vista;}),camp:!!G.campana})); }catch(e){}
   }
   function carrega(d){
     ['score','health','hunger','thirst','kills','keys','maps','upg','journal','jSeen','llumMax'].forEach(function(k){ if(d[k]!==undefined)G[k]=d[k]; });
     G.dynamite=d.dyn||0; G.flowers=d.fl||0; G.minerals=d.mi||0; G.lightPoints=d.lp||0; G.nestsFound=d.ni||0; G.treasures=d.tr||0; G.tapDone=!!d.tap; tapPoint.done=G.tapDone; jCount=d.jc||jCount; G.llum=G.llumMax; for(var b in d.beats)BEATS[b]=d.beats[b];
-    cablePoints.forEach(function(c,i){ if(!(d.cables||[])[i])return; c.done=true; G.cablesTotal++; c.bulbMat.color.setHex(0x51ff7a); c.bulbMat.emissive.setHex(0x22cc44); if(c.panelMat){c.panelMat.color.setHex(0x1f8a3d);c.panelMat.emissive.setHex(0x0d5a24);} zoneLights.forEach(function(z){if(Math.abs(z.z-c.z)<14)z.on=true;}); });
+    cablePoints.forEach(function(c,i){ if(!(d.cables||[])[i])return; c.done=true; G.cablesTotal++; c.bulbMat.color.setHex(0x51ff7a); c.bulbMat.emissive.setHex(0x22cc44); if(c.panelMat){c.panelMat.color.setHex(0x1f8a3d);c.panelMat.emissive.setHex(0x0d5a24);} encenZona(c); });
     gates.forEach(function(g,i){ g.open=floorCables(i+1).every(function(c){return c.done;}); });
     RASTRES.forEach(function(r,i){ r.fet=!!(d.rastres||[])[i]; }); canari.lliure=!!d.canari;
     function tr(a,l,f){ a.forEach(function(o,i){ if((l||[])[i])f(o); }); }
@@ -9876,6 +10156,7 @@ var _pl2=new THREE.Vector3();
     tr(VIATGES,d.via,function(V){V.fet=true;V.g.position.set(0,FY(V.a)+0.22,V.a);}); if((d.via||[])[0]){cart.at='B';cart.z=cart.zB;} if(d.wall===0&&rockWall.alive){rockWall.alive=false;dyn.remove(rockWall.g);}
     fireflies.active=!!d.jar; fireflies.pts.visible=fireflies.active; if(fireflies.jar)fireflies.jar.visible=!fireflies.active; if(d.elev){elevator.repaired=true;elevator.bulbMat.color.setHex(0x51ff7a);elevator.bulbMat.emissive.setHex(0x22cc44);}
     [['dynCount',G.dynamite],['flowerCount',G.flowers+'/5'],['mineralCount',G.minerals],['lpCount',G.lightPoints+'/3']].forEach(function(q){var e=document.getElementById(q[0]);if(e)e.textContent=q[1];});
+    tr(FITXES,d.fitxes,function(f){f.fet=true;f.g.visible=false;}); tr(SALES,d.sales,function(q){q.vista=true;}); G.campana=!!d.camp;
     G.px=d.px; G.pz=d.pz; G.py=groundY(G.px,G.pz); G.yaw=d.yaw||0; camSmooth=null; visT=0; canari.p.set(G.px,G.py+2,G.pz); ambientNivell(0,true); updateHUD();
   }
   window.__desa=desa;
@@ -9909,7 +10190,7 @@ var _pl2=new THREE.Vector3();
     if(typeof G==='undefined'||G.mode!=='playing'){ return; }
     pols.visible=G.pz<6&&G.px<60; if(!pols.visible)return;
     var t=(Date.now()-t0)/1000;
-    pols.position.set(G.px,FY(G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
+    pols.position.set(G.px,solY(G.px,G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
     pols.rotation.y=t*0.03;
   },90);
 })();
@@ -9941,15 +10222,8 @@ var _pl2=new THREE.Vector3();
   b.addEventListener('pointercancel',deixa);
   b.addEventListener('pointerleave',deixa);
 
-  /* --- Ramalls opcionals (la roca és a 36_galeries.js): premi al fons --- */
-  RAMALLS.forEach(function(r){
-    var y=FY(r.z), n=floorAt(r.z).n;
-    makeSign(['','Ramall del mineral','Ramall de les trinxeres','','Ramall inundat','Ramall del transformador'][n],r.s*4.4,y,r.z,false,r.s>0?-Math.PI/2:Math.PI/2);
-    addPickup('mineral',r.s*11.2,r.z,{y:y}); addPickup('water',r.s*9.5,r.z+1.2,{y:y}); addPickup('can',r.s*9.5,r.z-1.2,{y:y}); if(n>3)addPickup('dynamite',r.s*11.4,r.z-1.4,{y:y});
-    zonesLlum.push({x:r.s*9.6,y:y+2.6,z:r.z,color:NIVELLS[n].accent,i:9,d:12});
-  });
   /* Zones dels plans de Marçal */
-  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-58],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-108],['Pou de Ventilació',-138],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1])+0.6,t[1],false,0); });
+  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-48],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-114.5],['Pou de Ventilació',-131.5],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1])+0.6,t[1],false,0); });
 
   /* --- Escàner al mòbil --- */
   var head=document.getElementById('bigMapHead');
@@ -10013,13 +10287,13 @@ var RASTRES=[
    diu:[['En Bernat','Una foto vella','Una noia amb una gàbia. Al darrere hi diu: «Ermínia i Espurna, torn de nit».',5]]},
   {id:'gabia',x:-3.9,z:-2.6,titol:'Un canari amb aigua neta',diari:'La gàbia tenia aigua fresca. Algú havia passat per aquí feia poc.',btn:'OBRE',
    diu:[['En Bernat','Hola, menuda','Un canari. I té aigua neta. Aquí ha vingut algú avui.',4.5],['Ràdio · Marta','Un canari?','Un canari, dius? No hi baixa ningú, aquí, des de fa anys.',4.5]]},
-  {id:'tall',x:-3.9,z:-26.6,titol:'Un tall net',diari:'El cable no està cremat. L\'han tallat amb una tenalla, i han deixat els caps ben lligats.',
+  {id:'tall',x:-3.9,z:-28.6,titol:'Un tall net',diari:'El cable no està cremat. L\'han tallat amb una tenalla, i han deixat els caps ben lligats.',
    diu:[['En Bernat','Això no s\'ha cremat','És un tall net, de tenalla. I els caps, ben lligats perquè no facin mal a ningú.',5.5],['Ràdio · Marta','Tallat?','Qui voldria deixar la mina a les fosques?',4]]},
-  {id:'campament',x:3.7,z:-69.2,titol:'Un termo tebi',diari:'Una manta plegada i un termo encara tebi, amagats a les trinxeres.',
+  {id:'campament',x:31.6,z:-78.6,titol:'Un termo tebi',diari:'Una manta plegada i un termo encara tebi, amagats a les trinxeres.',
    diu:[['En Bernat','Algú dorm aquí','Una manta ben plegada. I el termo encara és tebi.',5]]},
   {id:'ratlles',x:-4.0,z:-117.4,titol:'Ratlles de guix',diari:'Dates i ratlles a la paret. Cada setmana, l\'aigua un pam més amunt.',
    diu:[['En Bernat','Ratlles de guix','Hi ha dates. Cada setmana, l\'aigua un pam més amunt.',5],['Ràdio · Marta','La lletra','Bernat… com és, la lletra?',3.5],['En Bernat','Les as','Inclinada. Les as semblen oques.',3.5],['Ràdio · Marta','…','Continua baixant.',3]]},
-  {id:'carta',x:3.8,z:-161.2,titol:'Una carta per a la Marta',diari:'«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',
+  {id:'carta',x:46.2,z:-138.4,titol:'Una carta per a la Marta',diari:'«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',
    diu:[['En Bernat','Hi ha el teu nom','Marta, hi ha un sobre. Hi diu el teu nom.',4],['Ràdio · Marta','Llegeix-lo','Llegeix-me\'l. Si us plau.',3.5],['En Bernat','La carta','«Si les màquines callen, la paret aguanta. Ho he dit a tothom. Perdona\'m els cables.»',6.5],['Ràdio · Marta','La padrina','A mi també m\'ho va dir. I li vaig contestar que descansés.',5]]},
   {id:'paret',x:3.6,z:-191.6,titol:'La paret de l\'est',diari:'Esquerdada de dalt a baix. Algú hi ha clavat falques de fusta, una per una.',
    diu:[['En Bernat','Tenia raó','La paret està esquerdada de dalt a baix. Hi ha falques clavades, una per una. Això són setmanes de feina.',6.5],['Ràdio · Marta','L\'Ermínia','La meva padrina té setanta-vuit anys, Bernat.',4.5],
@@ -10041,8 +10315,8 @@ story=(function(_s){ return function(who,title,text,dur){ if(storyQ.length>7)sto
     carta:function(g){ peca(g,B(0.7,1.0,0.7),fusta,0.2,0.5,0); peca(g,B(0.42,0.03,0.3),paper,0.15,1.03,0,[0,0.3,0]); },
     paret:function(g){ var p=[[0,0.1],[0.35,0.9],[0.05,1.6],[0.5,2.4],[0.15,3.2],[0.55,4.1]]; for(var i=0;i<5;i++){ var a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]); peca(g,B(0.12,L+0.1,0.13),negre,0.85,(a[1]+b[1])/2,(a[0]+b[0])/2-0.2,[Math.atan2(b[0]-a[0],b[1]-a[1]),0,0]); peca(g,B(0.7,0.13,0.2),fusta,0.7,(a[1]+b[1])/2,(a[0]+b[0])/2-0.2,[0,0,0.14]); } peca(g,B(0.05,3.8,0.05),new THREE.MeshBasicMaterial({color:0x7fe4ff}),0.8,1.9,-0.1); }
   };
-  RASTRES.forEach(function(r){ var g=new THREE.Group(); g.position.set(r.x,(r.z>6?0:FY(r.z))+(r.y||0),r.z); g.userData.mobil=true; FES[r.id](g); scene.add(g); r.g=g; r.fet=false;
-    if(r.z<6)zonesLlum.push({x:r.x*0.9,y:FY(r.z)+1.9,z:r.z,color:0xffe0b0,i:4,d:6}); });
+  RASTRES.forEach(function(r){ var g=new THREE.Group(); g.position.set(r.x,(r.z>6?0:solY(r.x,r.z))+(r.y||0),r.z); g.userData.mobil=true; FES[r.id](g); scene.add(g); r.g=g; r.fet=false;
+    if(r.z<6)zonesLlum.push({x:r.x*0.97,y:solY(r.x,r.z)+1.9,z:r.z,color:0xffe0b0,i:4,d:6}); });
 })();
 function troba(r,callat){
   if(r.fet)return; r.fet=true;
@@ -10075,13 +10349,7 @@ var aiguaFinal=null, finalT=0;
   aiguaFinal=new THREE.Mesh(new THREE.PlaneGeometry(10.4,46,4,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2e9bc0,transparent:true,opacity:0.72,depthWrite:false}));
   aiguaFinal.position.set(0,-12.4,-186); aiguaFinal.visible=false; aiguaFinal.userData.mobil=true; scene.add(aiguaFinal);
   /* La Marta i l'Ermínia a la barca */
-  function persona(x,z,alt,roba,cabell,mocador){
-    var g=new THREE.Group(); g.position.set(x,0.6,z); boatGroup.add(g); function L(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true});}
-    function m(geo,c,px,py,pz,o){ var q=new THREE.Mesh(geo,L(c)); q.position.set(px,py,pz); if(o)q.rotation.set(o[0],o[1],o[2]); g.add(q); return q; }
-    m(new THREE.CapsuleGeometry(0.25,0.55*alt,4,8),roba,0,0.55*alt,0); m(new THREE.SphereGeometry(0.21,10,8),0xe0a987,0,1.18*alt,0); m(new THREE.SphereGeometry(0.235,10,8,0,6.3,0,1.75),cabell,0,1.22*alt,-0.03);
-    if(mocador)m(new THREE.TorusGeometry(0.2,0.06,6,12),mocador,0,0.95*alt,0,[1.57,0,0]);
-    g.bras=new THREE.Group(); g.bras.position.set(0.27,0.85*alt,0); g.add(g.bras); var b=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.5,4,6),L(roba)); b.position.y=0.28; g.bras.add(b); m(new THREE.CapsuleGeometry(0.075,0.42,4,6),roba,-0.29,0.6*alt,0.05,[-0.4,0,0.15]); return g; }
-  boatGroup.marta=persona(0.1,0.9,1.05,0xd9573a,0x3a2418,0xffd23f); boatGroup.erminia=persona(-0.05,-0.8,0.86,0x3f5f7a,0xe8ecef,0x9c4338);
+  boatGroup.marta=fesPersona('marta',boatGroup,0.1,0.9); boatGroup.erminia=fesPersona('erminia',boatGroup,-0.05,-0.8);
 })();
 doInteract=(function(_d){ return function(it){
   var abans=G.finaleStage; _d(it);
@@ -10123,6 +10391,48 @@ var barcaT=0;
     var a=0.5+t*0.07, d=camera.aspect<1?7.4:5.6; camera.position.set(b.position.x+Math.cos(a)*d,2.5,b.position.z+Math.sin(a)*d*0.95-0.6); camera.lookAt(b.position.x,1.2,b.position.z);
     if(t>7.5){ b.piu=false; document.body.classList.remove('escena'); endGame(true); } };
 })();
+
+/* ===== 98_historia_troballes.js ===== */
+/* ================= COSES A TROBAR PELS CIRCUITS (v12) =================
+   Cada sala nova es presenta un cop. A dotze hi ha una fitxa de llauna d'un
+   miner: el número del llum que li tocava. Cada quatre, una cuca de llum més.
+   També hi ha aigua, conserves i criatures que hi viuen. */
+var FITXES=[
+  {s:'quadra',n:'14',qui:'Tomàs, muler',t:'Coneixia les mules pel nom. Elles a ell, pel xiulet.'},{s:'menjador',n:'31',qui:'Pilar, cuina',t:'Feia sopa per a seixanta. Mai no en va sobrar.'},
+  {s:'bastides',n:'8',qui:'Jan, fuster',t:'Deia que una bastida s\'ha de fer com si hi hagués de pujar la mare.'},{s:'polvori',n:'52',qui:'Quim, barrinador',t:'Comptava fins a deu en veu alta. Sempre fins a deu.'},
+  {s:'geoda',n:'19',qui:'Nora, peonatge',t:'Va trobar la geoda i no ho va dir a ningú. Només hi portava qui li queia bé.'},{s:'pintures',n:'40',qui:'Biel, aprenent',t:'Tretze anys. Va posar la mà a sobre de la mà pintada: feien el mateix.'},
+  {s:'gerres',n:'3',qui:'Manel, llumeria',t:'Omplia els llums d\'oli. Olorava el perill abans que els canaris.'},{s:'canal',n:'66',qui:'Rosa, bombes',t:'Sabia l\'alçada de l\'aigua pel soroll que feia.'},
+  {s:'arrels',n:'25',qui:'Pere, picador',t:'Va demanar que no tallessin les arrels. «Aguanten més que nosaltres.»'},{s:'taller',n:'11',qui:'Lola, ferrera',t:'Va pintar la silueta de cada eina. Encara hi són totes.'},
+  {s:'arxiu',n:'48',qui:'Andreu, escrivent',t:'Apuntava qui entrava i qui sortia. Els dos números sempre havien de fer igual.'},{s:'campana',n:'27',qui:'Ermínia, torn de nit',t:'La fitxa que faltava al tauler. La va deixar aquí, sota la campana.'}
+];
+JCATS.splice(1,0,{id:'fitxa',nom:'🏷 Fitxes de miner',total:FITXES.length});
+(function posaFitxes(){
+  var llauna=new THREE.MeshLambertMaterial({color:0xe8b84a,emissive:0x6a4410}), fosc=new THREE.MeshBasicMaterial({color:0x4a2e10}), halo=new THREE.MeshBasicMaterial({color:0xffd873,transparent:true,opacity:0.28,depthWrite:false});
+  FITXES.forEach(function(f){ var s=sala(f.s), C=CIRCUITS[s.ci], best=-9;
+    for(var d=s.r-1.15;d>s.r*0.45;d-=0.5)for(var k=0;k<60;k++){ var a=k*0.1047, x=s.x+Math.cos(a)*d, z=s.z+Math.sin(a)*d; if(!inWalk(x,z)||Math.abs(x)<6)continue; var m=9; C.S.forEach(function(q){m=Math.min(m,Math.hypot(q.x-x,q.z-z));}); cablePoints.concat(RASTRES).forEach(function(q){m=Math.min(m,Math.hypot(q.x-x,q.z-z)*0.9);}); if(m>best+0.05){best=m;f.x=x;f.z=z;} }
+    f.y=solY(f.x,f.z); var g=new THREE.Group(); g.position.set(f.x,f.y+0.85,f.z); g.userData.mobil=true; var d2=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.04,18),llauna); d2.rotation.x=Math.PI/2; g.add(d2); var o=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.014,6,18),fosc); o.position.z=0.022; g.add(o); var o2=o.clone(); o2.position.z=-0.022; g.add(o2); [-0.045,0.045].forEach(function(x){ [-1,1].forEach(function(e){ var b=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.12,0.01),fosc); b.position.set(x,-0.01,e*0.024); g.add(b); }); }); var h=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,9),halo); g.add(h); scene.add(g); f.g=g; f.fet=false; });
+  /* provisions: una volta demana aigua i menjar */
+  [['water','llumeria'],['can','menjador'],['water','bastides'],['can','refugi'],['water','vagonetes'],['water','arcs'],['can','bosc'],['water','gerres'],['dynamite','polvori'],['can','sifo'],['water','arrels'],['can','taller'],['water','comandament'],['can','arxiu'],['water','canal']].forEach(function(p,i){ var s=sala(p[1]); for(var k=0;k<40;k++){ var a=i*1.7+k*0.4, d=s.r*0.62, x=s.x+Math.cos(a)*d, z=s.z+Math.sin(a)*d; if(inWalk(x,z)&&!FITXES.some(function(f){return Math.hypot(f.x-x,f.z-z)<1.6;})){ addPickup(p[0],x,z); return; } } });
+})();
+function agafaFitxa(f){
+  f.fet=true; f.g.visible=false; sPickup(); addScore(150); addJournal('fitxa',f.n,'Número '+f.n+' · '+f.qui,f.t); burst(f.x,f.y+1,f.z,0xffd873,14,2.4,0.7,3);
+  story('En Bernat','Número '+f.n,f.qui+'. '+f.t,5); var n=FITXES.filter(function(q){return q.fet;}).length;
+  if(n%4===0){ G.llumMax++; G.llum=G.llumMax; toast('🏷 <b>'+n+' fitxes de '+FITXES.length+'</b> · portes una cuca de llum més',4,1); } else toast('🏷 <b>Fitxa '+n+' de '+FITXES.length+'</b>',2.4,1);
+}
+var QUI_HI_VIU={bastides:['spider'],tall:['bat','bat'],polvori:['spider'],vagonetes:['beetle'],arcs:['bat'],bosc:['lizard','bat'],forn:['beetle'],gerres:['spider'],mirall:['lizard'],canal:['lizard'],llac:['bat','bat'],sifo:['spider'],jardi:['beetle','lizard'],bombes:['bat'],taller:['spider'],arxiu:['spider'],pou:['bat','bat'],campana:['beetle']};
+var salaOn=null;
+function entraSala(s){
+  if(!s.vista){ s.vista=true; addScore(50); toast('📍 <b>'+s.nom+'</b>',2.6,1); story('En Bernat',s.nom,s.diu,4.2); }
+  for(var i=enemies.length-1;i>=0;i--){ var e=enemies[i]; if(enemies.length>4&&Math.hypot(e.x-G.px,e.z-G.pz)>48){ dyn.remove(e.g); enemies.splice(i,1); } }
+  if(!s.viu){ s.viu=true; (QUI_HI_VIU[s.id]||[]).forEach(function(k,i){ if(enemies.length>6)return; for(var t=0;t<30;t++){ var a=Math.random()*6.28, d=s.r*(0.3+Math.random()*0.5), x=s.x+Math.cos(a)*d, z=s.z+Math.sin(a)*d; if(inWalk(x,z)&&Math.hypot(x-G.px,z-G.pz)>4){ (k==='bat'?makeBat:k==='spider'?makeSpider:k==='beetle'?makeBeetle:makeLizard)(x,z); break; } } }); }
+}
+updateWorld=(function(_u){ return function(dt){ _u(dt); if(G.mode!=='playing')return;
+  FITXES.forEach(function(f){ if(f.fet)return; f.g.rotation.y=elapsed*1.6; f.g.position.y=f.y+0.85+Math.sin(elapsed*2.2+f.x)*0.07; if(Math.hypot(G.px-f.x,G.pz-f.z)<1.25&&!G.anim)agafaFitxa(f); });
+  var ara=null; if(G.pz<6&&G.px<60)SALES.forEach(function(s){ if(Math.hypot(G.px-s.x,G.pz-s.z)<s.r*0.95)ara=s; }); if(ara&&ara!==salaOn)entraSala(ara); salaOn=ara;
+}; })(updateWorld);
+currentInteract=(function(_c){ return function(){ var b=_c(); if(b)return b; if(Math.hypot(G.px-CAMPANA.x,G.pz-CAMPANA.z)<2.6)return {x:CAMPANA.x,z:CAMPANA.z,btn:'TOCA',dur:0.4,label:'Toca la campana',act:'campana'}; return null; }; })(currentInteract);
+doInteract=(function(_d){ return function(it){ if(it.act!=='campana'){ _d(it); return; } [0,0.7,1.4].forEach(function(t){ beep(523,519,1.6,'sine',0.13,t); beep(1318,1310,0.9,'sine',0.05,t); beep(1975,1960,0.5,'triangle',0.03,t); }); if(!G.campana){ G.campana=true; addScore(100); story('En Bernat','Tres tocs','Tres tocs. Tot bé.',3.5); story('Ràdio · Marta','S\'ha sentit','Bernat… s\'ha sentit des del poble.',4); } }; })(doInteract);
+resetGame=(function(_r){ return function(){ _r(); FITXES.forEach(function(f){f.fet=false;f.g.visible=true;}); SALES.forEach(function(s){s.vista=s.viu=false;}); salaOn=null; G.campana=false; }; })(resetGame);
 
 /* ===== 98_musica_mobil.js ===== */
 
@@ -10467,9 +10777,12 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
         var c=m===MAT.rock?new THREE.Color(0x7d8790):m===MAT.floor?new THREE.Color(0x857a68):m.color.clone();
         if(m.metalness>0.5)c.multiplyScalar(0.85);
         var g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+        /* el que ve de fora (bancals, pics) no s'ha de barrejar amb les voltes, que hi passen per sota */
+        if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); var bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), mig=(bb.min.x+bb.max.x)/2;
+        fornOn=mig<58&&bb.max.z>2&&bb.max.z-bb.min.z<200&&(bb.max.x-bb.min.x>8||Math.abs(mig)>14)?'vall':null;
         if(o.isInstancedMesh)for(var i=0;i<o.count;i++){ o.getMatrixAt(i,tmp); tmp.premultiply(o.matrixWorld); cou(g,tmp,c,false,0.22); }
         else cou(g,o.matrixWorld,c,false,m===MAT.rock||m===MAT.floor?0.25:0.1);
-        gast.push(o);
+        fornOn=null; gast.push(o);
       }
     }
     o.children.slice().forEach(passa);
@@ -10539,7 +10852,8 @@ function colorBarreja(c,A,B,k,out){ out.setHex(A[c]); return out.lerp(_col.setHe
     var tt=t.clone(); tt.needsUpdate=true; tt.repeat.set(w/6,l/6); m.material=new THREE.MeshBasicMaterial({map:tt,transparent:true,opacity:op,depthWrite:false}); return tt; }
   var t1=fulla(water4,10.4,34,0.62), t2=fulla(pool5,10.4,21,0.7);
   water4.position.y=-9+0.16;
-  window.__aigua=function(){ t1.offset.set(Math.sin(elapsed*0.2)*0.12,elapsed*0.035); t2.offset.set(elapsed*0.02,Math.sin(elapsed*0.3)*0.1);
+  AIGUES.forEach(function(m){ if(m.userData.cau===undefined){ var tt=t.clone(); tt.needsUpdate=true; tt.repeat.set(1.6,1.6); m.material.map=tt; m.material.color.multiplyScalar(1.5); m.material.needsUpdate=true; } });
+  window.__aigua=function(){ AIGUES.forEach(function(m){ if(m.userData.cau!==undefined){ m.material.opacity=0.32+0.25*Math.abs(Math.sin(elapsed*5+m.userData.cau*1.7)); m.scale.x=0.8+0.3*Math.sin(elapsed*7+m.userData.cau); } }); t1.offset.set(Math.sin(elapsed*0.2)*0.12,elapsed*0.035); t2.offset.set(elapsed*0.02,Math.sin(elapsed*0.3)*0.1);
     var b=0.8+0.2*Math.sin(elapsed*0.9); water4.material.color.setRGB(b*0.75,b,b); pool5.material.color.setRGB(b,b*0.9,b*0.8); };
 })();
 
@@ -10562,10 +10876,20 @@ function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
   llunyans.forEach(function(m){ m.visible=lluny; });
   muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
-  trossos.forEach(function(t){ t.m.visible=!lluny&&Math.abs(t.z-z)<(z>0?85:58); });
-  dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&Math.abs(o.position.z-z)<46); });
+  /* On és en Bernat: a la galeria principal o dins d'un circuit. Des d'un lloc només
+     es dibuixa l'altre si és a prop d'una boca: la roca tapa la resta. */
+  var x=G.px, cb=lluny?-1:cirDe(x,z);
+  function esVeu(ox,oz,ci,abast){
+    var d=Math.hypot(ox-x,oz-z);
+    if(ci===cb)return d<abast;
+    if(ci>=0&&cb>=0)return Math.abs(x)<16&&d<22;
+    if(cb>=0)return Math.abs(x)<24&&d<44;
+    return d<34&&CIRCUITS[ci].boques.some(function(q){return Math.abs(q.z-z)<24&&Math.abs(q.z-oz)<16;});
+  }
+  trossos.forEach(function(t){ t.m.visible=!lluny&&esVeu(t.x,t.z,t.ci,z>0?85:58); });
+  dyn.children.forEach(function(o){ if(o.userData.zVis===undefined&&o.isGroup)o.traverse(function(q){q.frustumCulled=false;}); o.userData.zVis=1; capes(o,!lluny&&esVeu(o.position.x,o.position.z,cirDe(o.position.x,o.position.z),46)); });
   arrelsVis.forEach(function(o){ if(o.userData.sempre)return; var p=o.position; if(p.x===0&&p.z===0)return;
-    capes(o,p.x>CORBA_XMAX?lluny:(!lluny&&Math.abs(p.z-z)<(z>0?95:52))); });
+    capes(o,p.x>CORBA_XMAX?lluny:(!lluny&&esVeu(p.x,p.z,cirDe(p.x,p.z),z>0?95:52))); });
 }
 function capes(o,v){ if(o.userData.capa===v)return; o.userData.capa=v; o.traverse(function(q){ if(v)q.layers.enable(0); else q.layers.disable(0); }); }
 
@@ -10596,7 +10920,7 @@ if(/[?&]proves/.test(location.search)){
     tryShoot:tryShoot, inPool:inPool, FY:function(z){return FY(z);}, updateWorld:function(dt){updateWorld(dt);},
     tapPoint:tapPoint, keys:keys, touch:touch, barricades:barricades, boomCrystals:boomCrystals,
     setPos:function(x,z,y){ G.px=x; G.pz=z; G.py=(y===undefined?groundY(x,z):y); G.vy=0; G.anim=null; },
-    ext:{ get flyLights(){return flyLights;}, AIR_POCKETS:AIR_POCKETS, zip2:zip2, headLamp:headLamp, TUNING:TUNING, throwLight:throwLight, sonicPulse:sonicPulse, toggleJournal:toggleJournal, makeSpider:function(x,z){return makeSpider(x,z);}, makeBat:function(x,z){return makeBat(x,z);}, makeBeetle:function(x,z){return makeBeetle(x,z);}, makeLizard:function(x,z){return makeLizard(x,z);}, practiceTargets:practiceTargets, camera:camera }
+    ext:{ get flyLights(){return flyLights;}, AIR_POCKETS:AIR_POCKETS, CIRCUITS:CIRCUITS, SALES:SALES, FITXES:FITXES, RASTRES:RASTRES, ESFONDRES:ESFONDRES, rutaCap:function(x,z){return rutaCap(x,z);}, lliure:function(x,z){return inWalk(x,z)&&!blockedAt(x,z);}, zip2:zip2, headLamp:headLamp, TUNING:TUNING, throwLight:throwLight, sonicPulse:sonicPulse, toggleJournal:toggleJournal, makeSpider:function(x,z){return makeSpider(x,z);}, makeBat:function(x,z){return makeBat(x,z);}, makeBeetle:function(x,z){return makeBeetle(x,z);}, makeLizard:function(x,z){return makeLizard(x,z);}, practiceTargets:practiceTargets, camera:camera }
   };
 }
 if(/[?&]proves/.test(location.search)){

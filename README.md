@@ -14,7 +14,7 @@ També es pot jugar en línia amb GitHub Pages: `index.html` a l'arrel del repos
 ## Compilació
 `node tools/build.js` ajunta `src/` en un sol fitxer a `dist/mina.html`. Després de compilar, copia'l a `index.html` (arrel) perquè la versió en línia quedi al dia.
 
-El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a dalt a la dreta (toca'l per veure tota la ruta, amb l'objectiu, la distància i una fletxa que hi apunta).
+El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a dalt a la dreta (toca'l per veure tota la ruta, amb el camí a peu fins a l'objectiu i una fletxa que hi guia).
 
 ## Controls
 | Acció | Teclat | Pantalla tàctil |
