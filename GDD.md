@@ -1,35 +1,51 @@
-# GDD · Les Mines de Buferrera
+# GDD · La Mina
 
 ## Concepte
-Acció, punteria i exploració 3D en tercera persona a la mina real de Buferrera, entre els llacs Enol i Ercina. El transformador s'ha inundat; en Bernat baixa 5 pisos reparant cables per tornar la llum, troba el tap del pis 5 i surt per sota l'aigua cap al llac, on el rescata una barca. Epíleg: dic de contenció. Font: `Dossier del projecte — Joc d'acció i exploració a la mina de Buferrera.txt`.
+Aventura d'exploració en tercera persona en una mina de muntanya entre dos llacs, per a mòbil en vertical. La mina s'ha quedat sense llum. En Bernat baixa cinc nivells reparant quadres i va trobant senyals que els cables no s'han cremat: algú els ha tallat.
+
+## Història
+- **En Bernat**, miner vell, baixa sol. **La Marta** el guia per ràdio.
+- **L'Ermínia**, 78 anys, antiga minera i padrina de la Marta, ha tallat els cables: les màquines feien tremolar la paret que aguanta el llac i ningú no se l'escoltava. Ho ha fet sense fer mal a ningú.
+- El jugador ho dedueix amb set rastres (foto, gàbia, tall net, termo, ratlles de guix, carta, paret). Mai no s'explica de cop.
+- **L'Espurna**, un canari, acompanya en Bernat des del nivell 1 i torna a la mà de l'Ermínia al final.
+- Final: obrir el tap, encendre l'últim quadre, sortir pel llac i pujar a la barca.
 
 ## Jugador i objectiu
-En Bernat, miner. Objectiu: reparar els 9 cables dels 5 pisos, girar el tap i sortir al llac.
+Reparar els 9 quadres dels cinc nivells, girar el tap i sortir al llac.
 
 ## Mecàniques
 - Regla central: **mai no es dispara contra persones**. El tret trenca barricades, desvia roques i detona cristalls.
 - Criatures (a partir del pis 2): el tret les atordeix; el **tret sònic** les espanta i fugen. No moren mai.
+- **Quadres elèctrics**: tres trencaclosques (fils, circuit, encesa) que creixen de mida. No es perd mai per fallar.
+- **Vagoneta**: dos trams en vista lateral; saltar roques i forats, ajupir-se sota les bigues. Es poden passar.
 - **Cuques de llum llançables**: 3 càrregues (5 en alliberar el pot del pis 2), es recarreguen soles.
 - Supervivència: set, gana, aire. Aigua i llaunes fora de la ruta principal.
 - **Aire**: avisos sonors i visuals al 50/30/15 %, bosses d'aire i flors subaquàtiques que marquen el camí.
 - **Millores d'equip**: pis 1 bateria del focus, pis 2 ganxo de tirolina (×2 de velocitat; tirolina nova al pis 4), pis 3 visor subaquàtic.
-- **Quadern visual**: minerals (dades de Buferrera 1879-1979), flors (pistes de l'aigua), nius, mapes, punts de llum i equip.
+- **Quadern visual**: minerals (dades històriques, 1879-1979, sense noms de lloc), flors (pistes de l'aigua), nius, mapes, punts de llum i equip.
 - Taulons sobre tots els forats, portes informatives, dinamita, vagoneta, tirolines, escalada, riuada al pis 4.
 
 ## Controls
 Vegeu README.md.
 
 ## Càmera
-Tercera persona, darrere i per sobre d'en Bernat, seguiment suau.
+Tercera persona, darrere d'en Bernat, seguiment suau. Lateral a la vagoneta.
 
 ## Progressió i dificultat
 Entrada i pis 1 segurs (sense criatures ni despreniments a l'inici). Les criatures apareixen al pis 2. Valors a `src/game/01_tuning.js`.
 
 ## Estil visual i so
-Formes simples (low-poly de blocs), llum càlida de mina, so sintetitzat. Per definir amb més detall.
+Low-poly de cares planes. Cada nivell té color propi: 1 ocre i gris, 2 violeta, 3 blau fosc, 4 verd aigua, 5 vermell. So sintetitzat.
 
 ## Decisions aprovades
 - 2026-12-09 · Dossier del projecte (usuari): estructura de 5 pisos, regla no letal, final al llac, ajustos de dificultat del prototip.
 - 2026-12-10 · Usuari: la mira ha de moure's amunt i avall; les portes han d'explicar què falta; tutorial de tecles al pis 1; personatges més treballats (l'art definitiu, amb Pollo).
 - 2026-12-10 · Usuari: joc per a mòbil en vertical, amb algun nivell en horitzontal (per concretar).
 - 2026-12-09 · Les 5 millores del dossier implementades tal com les descriu el dossier (pendents de validació de l'usuari).
+- 2026-12-16 · Usuari: sense corbes de nivell.
+
+## Propostes aplicades, pendents de validar (2026-12-24, v11)
+- L'Ermínia, l'Espurna i el motiu dels cables tallats.
+- Els dos trams de vagoneta com a nivells horitzontals.
+- Trencaclosques als quadres i partida guardada.
+- Els noms curts dels nivells: La boca, Les trinxeres, Els túnels vells, La galeria negada, El fons.

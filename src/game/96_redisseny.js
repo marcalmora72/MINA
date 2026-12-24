@@ -34,7 +34,7 @@
     +'transform:translateX(-50%);z-index:8;display:none;padding:6px 14px;font-size:12.5px;font-weight:800;'
     +'color:rgba(28,20,8,.92);background:rgba(255,210,90,.8);border:1px solid rgba(255,242,176,.8);border-radius:999px;'
     +'box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;max-width:92vw';
-  avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
+  avis.textContent='⚡ QUADRE ELÈCTRIC · prem REPARA';
   document.body.appendChild(avis);
 
   /* 3. Esvorancs redissenyats: vora clara ratllada, interior més clar, ⚠ */
@@ -128,12 +128,13 @@
   var _start96=startGame;
   startGame=function(){
     _start96(); checkpoint={x:G.px,z:G.pz,yaw:G.yaw}; tutoDone=false;
+    if(window.__senseTutorial)return;
     setTimeout(function(){ if(G.mode==='playing')
       toast('🎓 Tutorial · 1/3 · Mou-te amb el joystick circular',4,1); },600);
     setTimeout(function(){ if(G.mode==='playing')
       toast('🎓 Tutorial · 2/3 · Segueix el ⚡ del GPS fins al quadre elèctric',4.5,1); },5200);
     setTimeout(function(){ if(G.mode==='playing')
-      toast('🎓 Tutorial · 3/3 · Acosta-t\'hi i mantén premut REPARA fins al final',4.5,1); },10200);
+      toast('🎓 Tutorial · 3/3 · Acosta-t\'hi, prem REPARA i arregla els fils',4.5,1); },10200);
   };
   var _updateWorld96=updateWorld;
   updateWorld=function(dt){
@@ -187,7 +188,7 @@
       });
     }
     if(nearPanel&&G.mode==='playing'){
-      avis.textContent='⚡ QUADRE ELÈCTRIC · mantén premut REPARA';
+      avis.textContent='⚡ QUADRE ELÈCTRIC · prem REPARA';
       avis.style.display='block';
     }else if(nearFood&&G.mode==='playing'){
       avis.textContent='💧🥫 MENJAR I BEURE · passa-hi a sobre';
@@ -261,7 +262,8 @@
       /* Nom i estat */
       g.textAlign='left'; g.fillStyle=visitat?'#ffe9b0':'rgba(200,210,220,.45)';
       g.font='bold '+Math.max(24,rowH*0.3)+'px sans-serif';
-      g.fillText(p.icon+' '+p.nom+(esActual?'  ← ETS AQUÍ':(visitat?'':'  · encara no')),x0,y+rowH*0.28);
+      g.font='bold '+Math.round(Math.min(rowH*0.26,W*0.045))+'px sans-serif';
+      g.fillText(p.icon+' '+p.nom,x0,y+rowH*0.2);
       function ZX(z){ return x0+(p.z0-z)/(p.z0-p.z1)*(x1-x0); }
       {
         /* Interruptors de la galeria, sempre indicats: vermell pendent, verd fet */
@@ -295,8 +297,6 @@
         var ex=ZX(elevator.z);
         g.font='bold '+Math.max(22,rowH*0.3)+'px sans-serif'; g.textAlign='center';
         g.fillText('🛗',ex,gy-8);
-        g.fillStyle='#ffe9b0'; g.font='bold '+Math.max(15,rowH*0.17)+'px sans-serif';
-        g.fillText(elevator.repaired?'Ascensor ✓':'Ascensor',ex,gy+gh+22);
       }
       /* En Bernat */
       if(esActual){
@@ -310,7 +310,7 @@
     /* Progrés global */
     var fets=cablePoints.filter(function(c){return c.done;}).length;
     g.fillStyle='#ffe9b0'; g.textAlign='center';
-    g.font='bold '+Math.max(24,H*0.03)+'px sans-serif';
-    g.fillText('🔴 interruptor pendent · 🟢 reparat · 🛗 ascensor · Cables '+fets+'/'+cablePoints.length,W/2,H-18);
+    g.font='bold '+Math.round(W*0.042)+'px sans-serif';
+    g.fillText('Quadres '+fets+' de '+cablePoints.length+' · 🛗 ascensor',W/2,H-18);
   };
 })();

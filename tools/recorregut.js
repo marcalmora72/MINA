@@ -1,15 +1,15 @@
 // Prova automàtica del recorregut sencer: entrada → 5 pisos → tap → llac → barca.
 // Comprova també les 5 millores. Ús: node tools/recorregut.js
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const ROOT = require('path').resolve(__dirname, '..');
 const results = []; const ok = (name, cond, info) => { results.push({ name, pass: !!cond, info }); };
 (async () => {
-  const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: process.env.GPU ? ['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist'] : ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + ROOT + '/dist/mina.html?proves');
+  await p.goto('file:///' + ROOT.replace(/\\/g, '/').replace(/^\//, '') + '/dist/mina.html?proves');
   await p.waitForTimeout(2000);
   await p.click('#btnStart'); await p.waitForTimeout(500);
   const E = (fn, arg) => p.evaluate(fn, arg);
@@ -20,7 +20,8 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   console.log('FPS headless aprox.:', fps);
 
   // 1. Entrada: caminar des de l'aparcament fins a la boca sense bloquejos
-  await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 300000); // headless va a ~5 FPS: el camí sencer pot trigar uns 3 minuts await p.keyboard.up('KeyW');
+  await p.keyboard.down('KeyW'); const arribat = await until(() => __mina.G.pz < 6, 300000); // headless va a ~5 FPS: el camí sencer pot trigar uns 3 minuts
+  await p.keyboard.up('KeyW');
   let s = await E(() => ({ pz: __mina.G.pz, h: __mina.G.health }));
   ok('Entrada fluida: de l\'aparcament (z=108) a la boca de la mina, caminant recte', arribat && s.h === 100, s);
 
@@ -50,16 +51,28 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('Cuca de llum llançada i aterrada lluny', s.despres === s.abans - 1 && s2 && s2.landed && s2.z > -38 && s2.z < -30, { s, s2 });
 
   // Reparar cables pis a pis i comprovar portes + millores
-  const repairFloor = async (n) => E((n) => {
-    const out = [];
-    __mina.cablePoints.filter(c => c.floor === n).forEach(c => {
-      __mina.setPos(c.x > 0 ? Math.min(c.x - 0.6, 4.4) : Math.max(c.x + 0.6, -4.4), c.z);
-      if (Math.abs(c.x) > 6) __mina.setPos(c.x - 0.8, c.z);
-      const it = __mina.currentInteract(); out.push(it && it.act);
-      if (it && it.act === 'cable') __mina.doInteract(it);
+  // Obre un quadre, el resol amb l'ajuda de proves i espera que es tanqui
+  const fixCable = async (i) => {
+    const act = await E(i => {
+      const c = __mina.cablePoints[i];
+      __mina.setPos(Math.abs(c.x) > 6 ? c.x - 0.8 : c.x > 0 ? Math.min(c.x - 0.6, 4.4) : Math.max(c.x + 0.6, -4.4), c.z);
+      const it = __mina.currentInteract(); if (it && it.act === 'cable') __mina.doInteract(it); return it && it.act;
+    }, i);
+    await until(() => __mina.G.mode === 'quadre', 3000);
+    await E(() => {
+      const q = document.querySelector('#quadre .fils');
+      if (!q) { if (window.__quadreSol) __quadreSol(); return; }
+      const [esq, dre] = q.children; // fils: uneix cada born amb el seu igual
+      [...esq.children].forEach(a => { a.click(); [...dre.children].find(d => d.textContent === a.textContent).click(); });
     });
-    return { acts: out, gate: __mina.gates[n - 1] ? __mina.gates[n - 1].open : null, upg: Object.assign({}, __mina.G.upg) };
-  }, n);
+    await until(() => __mina.G.mode === 'playing', 5000);
+    return act;
+  };
+  const repairFloor = async (n) => {
+    const acts = [];
+    for (const i of await E(n => __mina.cablePoints.map((c, i) => c.floor === n ? i : -1).filter(i => i >= 0), n)) acts.push(await fixCable(i));
+    return E(({ n, acts }) => ({ acts, gate: __mina.gates[n - 1] ? __mina.gates[n - 1].open : null, upg: Object.assign({}, __mina.G.upg) }), { n, acts });
+  };
   s = await repairFloor(1); await wait(300);
   ok('Pis 1: cables reparats i porta oberta', s.gate === true, s);
   s = await E(() => ({ upg: __mina.G.upg.lamp, dist: __mina.ext.headLamp.distance }));
@@ -114,7 +127,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   await wait(400);
   await p.keyboard.press('KeyN'); await wait(300);
   s = await E(() => ({ mode: __mina.G.mode, vis: document.getElementById('journal').style.display, n: __mina.G.journal.length, txt: document.getElementById('journal').innerText.slice(0, 400) }));
-  await p.screenshot({ path: ROOT + '/shot_quadern.png' });
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_quadern.png') });
   ok('Quadern: s\'obre, pausa el joc i té entrades', s.mode === 'quadern' && s.vis === 'flex' && s.n >= 6, { mode: s.mode, n: s.n });
   await p.keyboard.press('KeyN'); await wait(200);
   s = await E(() => __mina.G.mode); ok('Quadern: es tanca i torna al joc', s === 'playing', s);
@@ -125,18 +138,19 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('Pis 5: el cable no es pot reparar abans del tap', s.done === false, s);
   s = await E(() => { __mina.setPos(-3.0, -196); const it = __mina.currentInteract(); if (it && it.act === 'tap') __mina.doInteract(it); return { act: it && it.act, tap: __mina.G.tapDone }; });
   ok('Pis 5: girar el tap', s.tap, s);
-  s = await E(() => { __mina.setPos(4.0, -188); const it = __mina.currentInteract(); __mina.doInteract(it); return { fin: __mina.G.finaleStage }; });
+  await fixCable(await E(() => __mina.cablePoints.findIndex(c => c.floor === 5)));
+  await until(() => __mina.G.finaleStage === 1, 5000); s = await E(() => ({ fin: __mina.G.finaleStage }));
   ok('Pis 5: últim cable → comença el final', s.fin === 1, s);
   await E(() => { __mina.setPos(3.4, -201); const it = __mina.currentInteract(); __mina.doInteract(it); });
   await wait(1500);
   s = await E(() => ({ fin: __mina.G.finaleStage, px: __mina.G.px }));
-  await p.screenshot({ path: ROOT + '/shot_llac.png' });
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_llac.png') });
   ok('Sortida subaquàtica al llac', s.fin === 2 && s.px > 100, s);
   await E(() => { __mina.setPos(124, -186.5); const it = __mina.currentInteract(); __mina.doInteract(it); });
-  await wait(500);
-  s = await E(() => ({ mode: __mina.G.mode, title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent.includes('dic de contenció') }));
-  await p.screenshot({ path: ROOT + '/shot_final.png' });
-  ok('Rescat en barca, victòria i epíleg del dic', s.mode === 'won' && s.text, s);
+  await until(() => __mina.G.mode === 'won', 40000);
+  s = await E(() => ({ mode: __mina.G.mode, title: document.getElementById('endTitle').textContent, text: document.getElementById('endText').textContent.includes('Espurna') }));
+  await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'shot_final.png') });
+  ok('Rescat en barca, victòria i epíleg', s.mode === 'won' && s.text, s);
 
   // Reinici
   await p.click('#btnAgain'); await wait(500);

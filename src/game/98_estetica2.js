@@ -12,11 +12,12 @@
   var geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   var pols=new THREE.Points(geo,new THREE.PointsMaterial({
-    color:0xffd9a0,size:0.045,transparent:true,opacity:0.55,depthWrite:false}));
+    color:0xffd9a0,size:0.028,transparent:true,opacity:0.55,depthWrite:false}));
   scene.add(pols);
   var t0=Date.now();
   setInterval(function(){
-    if(typeof G==='undefined'||!G.started)return;
+    if(typeof G==='undefined'||G.mode!=='playing'){ return; }
+    pols.visible=G.pz<6&&G.px<60; if(!pols.visible)return;
     var t=(Date.now()-t0)/1000;
     pols.position.set(G.px,FY(G.pz)+0.4+Math.sin(t*0.4)*0.15,G.pz);
     pols.rotation.y=t*0.03;

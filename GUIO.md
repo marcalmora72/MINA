@@ -17,7 +17,7 @@ Només hi ha **dues veus**. Res més.
 | Troba clau, dinamita, mineral o flor | Ho comenta en descobrir-ho |
 | Criatures a prop | Fugen i s'amagen, sense fer-los mal |
 | Pedra contra roca dura | Explica que cal dinamita |
-| Galeria i 5 | Galeria negada, transformador, el tap |
+| Nivells 4 i 5 | Galeria negada, transformador, el tap |
 | Final | Surt pel llac i la llum torna |
 
 ## 2. La Marta per ràdio (veu de dona)
@@ -28,11 +28,25 @@ Només hi ha **dues veus**. Res més.
 |---|---|
 | Inici | Et guia cap a la boca de la mina |
 | Quan baixen set i gana | Com menjar i beure (ampolles 💧 i llaunes 🥫) |
-| En arribar a cada galeria | Et presenta el galeria |
+| En arribar a cada galeria | Et presenta la galeria |
 | Perill | Riuada, fauna, subministraments en camí |
 
 Subtítols desactivats per defecte (botó 💬). El botó 🔊 silencia veu i sons de gruta.
 Si una explicació no t'agrada, digues quina fila és i la reescrivim.
+
+## 3. La història dels rastres (v11, pendent de validar)
+
+Set rastres, amb els diàlegs a `src/game/98_historia.js` (`RASTRES`):
+
+| Rastre | On | Què insinua |
+|---|---|---|
+| Foto | Botiga del centre | Ermínia i Espurna, torn de nit |
+| Gàbia | Nivell 1 | Algú cuida un canari aquí baix |
+| Tall net | Nivell 1 | Els cables no s'han cremat |
+| Termo tebi | Nivell 2 | Algú hi dorm |
+| Ratlles de guix | Nivell 3 | L'aigua puja cada setmana |
+| Carta | Nivell 4 | És per a la Marta |
+| Paret de l'est | Nivell 5 | Tenia raó |
 
 ---
 
@@ -57,7 +71,7 @@ Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèric
 - **Marta (inici):** «Bernat, et segueixo per ràdio. El transformador s'ha
   negat i tota la mina és a les fosques.» / «Seguint el camí —el centre d'interpretació, el
   mirador de la vall i el túnel de les vies— trobaràs la boca de la mina.
-  Al primer galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!»
+  A la primera galeria tens 2 cables per reparar. I agafa aigua i llaunes pel camí!»
 - **Bernat (missió):** «Cinc galeries cap avall. A cada galeria, arreglar els cables;
   al fons, investigar què ha pogut passar.»
 - **Rètols:** la veu llegeix cada rètol en acostar-s'hi (noms genèrics).
@@ -69,7 +83,7 @@ Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèric
   visor subaquàtic.
 - **Galeria:** galeria negada, ascensor i nius. **Galeria:** transformador,
   «Gira… i fora!», i la llum torna amb la Marta per ràdio.
-- **Sistema:** cable reparat amb concordança, galeria il·luminat, porta elèctrica
+- **Sistema:** cable reparat amb concordança, galeria il·luminada, porta elèctrica
   sense corrent, set/gana/aire curts, «Vida a zero: la foscor ha guanyat…»,
   nova entrada al quadern, pista dels dos llacs, victòria al llac amb barca i
   dic, derrota amb consells.

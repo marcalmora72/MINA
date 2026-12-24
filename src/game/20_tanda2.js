@@ -114,7 +114,7 @@ function gateSignDraw(gs){
   g.fillStyle='#ffd23f'; g.font='bold 46px Trebuchet MS, sans-serif';
   g.fillText('PORTA TANCADA',256,50);
   g.fillStyle='#f3e9d2'; g.font='bold 32px Trebuchet MS, sans-serif';
-  g.fillText(left>0?('Repara '+left+(left===1?' cable':' cables')+' de la galeria '+fi.n+' per obrir-la'):'Oberta',256,110);
+  g.fillText(left>0?((left===1?'Falta 1 quadre':'Falten '+left+' quadres')):'Oberta',256,110);
   gs.tex.needsUpdate=true;
 }
 var gateSigns=gates.map(function(gate){
@@ -142,7 +142,7 @@ gateBlock=function(fz,tz,tx){
   if(blocked&&G.mode==='playing'&&G.gateToastT<=0){
     G.gateToastT=3.5;
     var fi=floorAt(G.pz), left=floorCables(fi.n).filter(function(c){return !c.done;}).length;
-    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten al galeria '+fi.n+
+    toast('🔒 <b>Porta tancada.</b> S\'obre sola quan reparis els '+left+' cable'+(left===1?'':'s')+' que falten a la galeria '+fi.n+
       ' (quadres amb bombeta vermella, mantén <b>E</b> o REPARA).'+nearestCableHint(fi.n),4.5,1);
     if(G.gateStoryT<=0){ G.gateStoryT=25;
       story('En Bernat','Aquesta porta no es mou','Porta elèctrica sense corrent. Cal posar en verd tots els quadres de la galeria per obrir-la.',5); }

@@ -10,47 +10,6 @@
   function rand(a,b){ return a+Math.random()*(b-a); }
   function floorY(z){ return FY(Math.max(-208,Math.min(6,z))); }
 
-  /* Bulbs de roca que trenquen les parets planes del passadís */
-  var rockGeoO=new THREE.DodecahedronGeometry(1,0);
-  var nRocks=850, rocks=new THREE.InstancedMesh(rockGeoO,MAT.rock,nRocks);
-  for(var i=0;i<nRocks;i++){
-    var z=rand(-208,6), side= /* només sota terra: a la superfície semblaven roques flotants */Math.random()<0.5?-1:1;
-    var tunnel=(z>24&&z<46);
-    var x=side*(tunnel?rand(2.7,3.2):rand(4.35,5.15));
-    dummy.position.set(x,floorY(z)+rand(0.1,5.2),z);
-    dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-    var s=rand(0.35,1.15);
-    dummy.scale.set(s*rand(0.55,0.9),s*rand(0.7,1.3),s*rand(0.8,1.5));
-    dummy.updateMatrix(); rocks.setMatrixAt(i,dummy.matrix);
-  }
-  rocks.receiveShadow=true; scene.add(rocks);
-
-  /* Estalactites i estalagmites */
-  var coneGeo=new THREE.ConeGeometry(0.32,1.6,7);
-  var nStal=420, stal=new THREE.InstancedMesh(coneGeo,MAT.rock,nStal);
-  for(var j=0;j<nStal;j++){
-    var z2=rand(-206,6), up=j%4===0;
-    var sx=(Math.random()<0.5?-1:1)*rand(2.2,4.4); /* mai sobre les vies */
-    dummy.position.set(sx,floorY(z2)+(up?0.55:5.25),z2);
-    dummy.rotation.set(up?rand(-0.12,0.12):Math.PI+rand(-0.15,0.15),rand(0,3),rand(-0.12,0.12));
-    var s2=rand(0.5,1.5);
-    dummy.scale.set(s2*rand(0.7,1.2),s2,s2*rand(0.7,1.2));
-    dummy.updateMatrix(); stal.setMatrixAt(j,dummy.matrix);
-  }
-  stal.receiveShadow=true; scene.add(stal);
-
-  /* Còdols i pedres petites a les vores del terra */
-  var nPeb=650, peb=new THREE.InstancedMesh(rockGeoO,MAT.floor,nPeb);
-  for(var k=0;k<nPeb;k++){
-    var z3=rand(-208,6), side3=Math.random()<0.5?-1:1;
-    dummy.position.set(side3*rand(1.9,4.45),floorY(z3)+rand(0.02,0.12),z3);
-    dummy.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-    var s3=rand(0.09,0.34);
-    dummy.scale.set(s3,s3*0.65,s3*rand(0.8,1.4));
-    dummy.updateMatrix(); peb.setMatrixAt(k,dummy.matrix);
-  }
-  peb.receiveShadow=true; scene.add(peb);
-
   /* Pins i arbustos a l'entrada real (superfície) */
   var trunkM=new THREE.MeshStandardMaterial({color:0x5a3d22,roughness:0.95,flatShading:true});
   var leafM=new THREE.MeshStandardMaterial({color:0x2e6b34,roughness:0.9,flatShading:true});

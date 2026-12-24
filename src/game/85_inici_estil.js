@@ -49,7 +49,9 @@
     +'<div class="foldBody"><ul>'
     +'<li><b>◯ Joystick circular:</b> arrossega per caminar i girar.</li>'
     +'<li><b>🪨 FONA, dues premudes:</b> primera surt el punt de mira i l\'arc; apunta arrossegant; segona, tires la pedra.</li>'
-    +'<li><b>REPARA:</b> acosta\'t al cable i mantén premut fins que la barra s\'ompli.</li>'
+    +'<li><b>REPARA:</b> acosta\'t al quadre, prem i resol-lo: fils, circuit o encesa.</li>'
+    +'<li><b>MIRA:</b> hi ha rastres pertot. Queden al quadern, dins el mòbil.</li>'
+    +'<li><b>Vagoneta:</b> SALTA les roques i els forats, AJUP-TE sota les bigues.</li>'
     +'<li><b>GPS:</b> toca\'l per veure el mapa gran i posar marques 📌.</li>'
     +'<li>Per <b>beure</b>, passa per sobre de les ampolles blaves 💧; per <b>menjar</b>, per sobre de les llaunes 🥫. Sense botons, només camina-hi a sobre.</li>'
     +'<li>Les criatures <b>fugen i s\'amagen</b>: espanta-les amb el sònic, sense fer-los mal.</li>'
@@ -161,19 +163,9 @@
     top.position.set(Math.cos(ang)*3.1,4.4+Math.sin(ang)*1.1,46);
     top.rotation.set(a,a*2,0); top.castShadow=true; scene.add(top);
   }
-  /* Cristalls vermells com els del kit, als galeries */
-  var redM=new THREE.MeshStandardMaterial({color:0xe4572e,emissive:0xb83a12,emissiveIntensity:1.15,flatShading:true,roughness:0.35});
-  [[4.3,-30],[-4.3,-58],[4.3,-92],[-4.3,-140],[4.3,-178]].forEach(function(p){
-    var y=FY(p[1]);
-    for(var i=0;i<4;i++){
-      var cr=new THREE.Mesh(new THREE.ConeGeometry(0.16-i*0.02,0.75-i*0.11,5),redM);
-      cr.position.set(p[0]+(i%2?0.22:-0.15),y+0.32,p[1]+(i-1.5)*0.3);
-      cr.rotation.z=(i-1.5)*0.22; scene.add(cr);
-    }
-  });
   /* Flors cian en espiral a les parets, com les de la portada */
   var flowerM=new THREE.MeshStandardMaterial({color:0x35e0d0,emissive:0x12b8a8,emissiveIntensity:1.5,flatShading:true});
-  [[-4.85,58],[4.85,52],[-4.85,-16],[4.85,-44],[-4.85,-104],[4.85,-150]].forEach(function(p){
+  [[-4.85,58],[4.85,52]].forEach(function(p){
     var y=(p[1]>6?0:FY(p[1]))+1.7, side=p[0]<0?1:-1;
     for(var i=0;i<5;i++){
       var petal=new THREE.Mesh(new THREE.SphereGeometry(0.17,7,5),flowerM);

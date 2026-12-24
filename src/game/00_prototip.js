@@ -96,79 +96,15 @@ function FY(z){
 function floorAt(z){ for(var i=0;i<FLOOR_INFO.length;i++){ if(z<=FLOOR_INFO[i].z0&&z>=FLOOR_INFO[i].z1)return FLOOR_INFO[i]; } 
   if(z>-46)return FLOOR_INFO[0]; if(z>-88)return FLOOR_INFO[1]; if(z>-130)return FLOOR_INFO[2]; if(z>-172)return FLOOR_INFO[3]; return FLOOR_INFO[4]; }
 
-/* Build tunnel per segment */
-SEG.forEach(function(s){
-  var len=Math.abs(s.z0-s.z1), mid=(s.z0+s.z1)/2;
-  if(s.flat){
-    box(11,0.4,len,MAT.floor,0,s.y-0.2,mid).castShadow=false;
-    box(11,0.4,len,MAT.rock,0,s.y+5.8,mid).castShadow=false;
-    // walls (floor 3 has chamber gaps)
-    if(s.floor===1){
-      wallSeg( 5.3,s.y,6,2); wallSeg( 5.3,s.y,-4,-38);
-      wallSeg(-5.3,s.y,6,-8); wallSeg(-5.3,s.y,-14,-38);
-    } else if(s.floor===3){
-      wallSeg( 5.3,s.y,-88,-97); wallSeg( 5.3,s.y,-109,-122);
-      wallSeg(-5.3,s.y,-88,-105); wallSeg(-5.3,s.y,-117,-122);
-    } else { wallSeg(5.3,s.y,s.z0,s.z1); wallSeg(-5.3,s.y,s.z0,s.z1); }
-    // rails
-    box(0.12,0.08,len,MAT.metal,-0.8,s.y+0.05,mid).castShadow=false;
-    box(0.12,0.08,len,MAT.metal, 0.8,s.y+0.05,mid).castShadow=false;
-    for(var sz=s.z0-1; sz>s.z1; sz-=2.4) box(2.2,0.05,0.5,MAT.woodDark,0,s.y+0.02,sz).castShadow=false;
-    // cable run along east wall
-    box(0.09,0.09,len,new THREE.MeshStandardMaterial({color:0x1c1c20,roughness:0.6}),4.95,s.y+3.1,mid).castShadow=false;
-  } else {
-    var drop=s.y0-s.y1, rl=Math.sqrt(len*len+drop*drop)+0.8, ang=-Math.atan2(drop,len), my=(s.y0+s.y1)/2;
-    var f=box(11,0.4,rl,MAT.floor,0,my-0.2,mid); f.rotation.x=ang; f.castShadow=false;
-    var c=box(11,0.4,rl,MAT.rock,0,my+5.8,mid); c.rotation.x=ang; c.castShadow=false;
-    [5.3,-5.3].forEach(function(x){ var w=box(1.2,5.8,rl,MAT.rock,x,my+2.9,mid); w.rotation.x=ang; w.castShadow=false; });
-  }
-});
+/* La roca de les galeries (parets, sostre, terra, vies) és a 36_galeries.js */
 function wallSeg(x,y,z0,z1){ var len=Math.abs(z1-z0); if(len<=0.1)return; var w=box(1.2,5.8,len,MAT.rock,x,y+2.9,(z0+z1)/2); w.castShadow=false; }
-/* Chambers on floor 3 (y=-6) */
-(function chambers(){
-  var y=-6;
-  // A east: x 5.3..14.3, z -97..-109
-  box(9.6,0.4,13.2,MAT.floor,9.8,y-0.2,-103).castShadow=false;
-  box(9.6,0.4,13.2,MAT.rock,9.8,y+5.8,-103).castShadow=false;
-  box(1.2,5.8,13.2,MAT.rock,14.6,y+2.9,-103).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,9.8,y+2.9,-109.4).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,9.8,y+2.9,-96.6).castShadow=false;
-  // B west: x -14.3..-5.3, z -105..-117
-  box(9.6,0.4,13.2,MAT.floor,-9.8,y-0.2,-111).castShadow=false;
-  box(9.6,0.4,13.2,MAT.rock,-9.8,y+5.8,-111).castShadow=false;
-  box(1.2,5.8,13.2,MAT.rock,-14.6,y+2.9,-111).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,-9.8,y+2.9,-117.4).castShadow=false;
-  box(9.6,5.8,1.2,MAT.rock,-9.8,y+2.9,-104.6).castShadow=false;
-})();
-/* Support frames */
-for(var fz=2; fz>-206; fz-=9){ var fy=FY(fz);
-  box(0.35,5.4,0.35,MAT.wood,-4.7,fy+2.7,fz); box(0.35,5.4,0.35,MAT.wood,4.7,fy+2.7,fz);
-  box(9.8,0.35,0.35,MAT.wood,0,fy+5.25,fz);
-}
 /* Scattered rocks + decorative crystals */
 var rockGeo=new THREE.DodecahedronGeometry(1,0);
-for(var ri=0;ri<80;ri++){ var rz=4-Math.random()*206, rr=new THREE.Mesh(rockGeo,MAT.rock);
-  var rside=Math.random()<0.5?-1:1; rr.position.set(rside*(3.6+Math.random()*1.1),FY(rz)+0.15,rz);
-  var rs=0.25+Math.random()*0.7; rr.scale.set(rs,rs*0.7,rs); rr.rotation.set(Math.random()*3,Math.random()*3,0);
-  rr.castShadow=true; rr.receiveShadow=true; scene.add(rr); }
 var crysGeo=new THREE.OctahedronGeometry(0.32);
 var crysMat=new THREE.MeshStandardMaterial({color:0x66d9ff,roughness:0.15,emissive:0x1a5a80,emissiveIntensity:0.8,transparent:true,opacity:0.9});
-for(var ci=0;ci<30;ci++){ var cz=2-Math.random()*204, cm=new THREE.Mesh(crysGeo,crysMat), cs2=Math.random()<0.5?-1:1;
-  cm.position.set(cs2*4.95,FY(cz)+0.5+Math.random()*2.6,cz); cm.scale.y=1.8; cm.rotation.z=cs2*0.5; scene.add(cm); }
-
 /* Flooded gallery (floor 4) water sheet + floor 5 pool */
 var water4=box(10.6,0.06,33,MAT.water,0,-9+0.14,-147); water4.castShadow=false;
 var pool5=box(10.6,0.06,20,MAT.water.clone(),0,-12+0.14,-192); pool5.castShadow=false;
-
-/* Flooded electrical panel on floor 1 (the discovery) */
-(function panel(){
-  var g=new THREE.Group(); g.position.set(4.85,1.5,-18); g.rotation.y=-Math.PI/2; scene.add(g);
-  box(1.6,2.2,0.25,MAT.darkMetal,0,0,0,g);
-  var lampM=new THREE.MeshStandardMaterial({color:0xff4444,emissive:0xff2222,emissiveIntensity:1.4});
-  var l=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,8),lampM); l.position.set(-0.5,0.8,0.18); g.add(l);
-  var l2=l.clone(); l2.position.x=0.5; g.add(l2);
-  box(1.2,0.5,0.1,new THREE.MeshStandardMaterial({color:0xd8d2c2,roughness:0.8}),0,-0.5,0.16,g);
-})();
 
 /* Transformer + the TAP on floor 5 */
 var transformer=new THREE.Group(); transformer.position.set(0,-12,-203); scene.add(transformer);
@@ -193,8 +129,10 @@ box(0.5,1.1,0.5,MAT.darkMetal,0.35,0.55,0,tapGroup);
 /* Walkable areas */
 var WALK=[
   {x0:-4.6,x1:4.6,z0:6,z1:-208},
-  {x0:4.6,x1:14.0,z0:-97.5,z1:-108.5},
-  {x0:-14.0,x1:-4.6,z0:-105.5,z1:-116.5}
+  {x0:4.6,x1:6.2,z0:-101.2,z1:-104.8},   /* coll de la cambra est: el tanquen els taulons */
+  {x0:6.2,x1:14.0,z0:-97.5,z1:-108.5},
+  {x0:-6.2,x1:-4.6,z0:-109.2,z1:-112.8}, /* coll de la cambra oest */
+  {x0:-14.0,x1:-6.2,z0:-105.5,z1:-116.5}
 ];
 function inWalk(x,z){ for(var i=0;i<WALK.length;i++){var w=WALK[i]; if(x>=w.x0&&x<=w.x1&&z<=w.z0&&z>=w.z1)return true;} return false; }
 
@@ -210,20 +148,8 @@ function makeGate(z){
 makeGate(-38); makeGate(-80); makeGate(-122); makeGate(-164);
 function gateAt(pz){ for(var i=0;i<gates.length;i++){ var g=gates[i]; if(!g.open&&Math.abs(pz-g.z)<0.8)return g; } return null; }
 
-/* Lanterns (light up as cables near them are repaired) */
+/* Fanals: s'encenen d'un en un quan es repara un quadre (model i llum: 36_galeries.js) */
 var zoneLights=[];
-function makeLantern(x,z){
-  var y=FY(z), g=new THREE.Group(); g.position.set(x,y+3.4,z); scene.add(g);
-  var lampMat=new THREE.MeshStandardMaterial({color:0xffca66,emissive:0xffa726,emissiveIntensity:0.5,roughness:0.4});
-  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,10),lampMat); g.add(lamp);
-  zoneLights.push({mat:lampMat,z:z,x:x,y:y,on:false});
-}
-for(var lz=-2; lz>-206; lz-=8) makeLantern(lz%16===0?-4.95:4.95,lz);
-makeLantern(13.9,-103); makeLantern(-13.9,-111); makeLantern(0,-200);
-/* Shared pool of real lights assigned to the nearest lit lanterns */
-var zonePool=[];
-for(var zpi=0;zpi<5;zpi++){ var zpl=new THREE.PointLight(0xffb45e,0,19,1.8); scene.add(zpl); zonePool.push(zpl); }
-
 /* ================= CABLE REPAIR POINTS ================= */
 var cablePoints=[];
 function makeCable(floor,x,z,label){
@@ -426,9 +352,9 @@ var barricades=[];
 function makeBarricade(x,z,alongX){
   var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
   var w=alongX?3.2:0.25, d=alongX?0.25:3.2;
-  for(var i=0;i<3;i++){ var p=box(w,0.5,d,MAT.wood,0,0.35+i*0.55,0,g); p.rotation.z=(i-1)*0.04; }
-  box(alongX?0.3:0.25,2.0,alongX?0.25:0.3,MAT.woodDark,alongX?-1.4:0,1.0,alongX?0:-1.4,g);
-  box(alongX?0.3:0.25,2.0,alongX?0.25:0.3,MAT.woodDark,alongX?1.4:0,1.0,alongX?0:1.4,g);
+  for(var i=0;i<5;i++){ var p=box(w,0.5,d,MAT.wood,0,0.35+i*0.58,0,g); if(alongX)p.rotation.z=(i-2)*0.03; else p.rotation.x=(i-2)*0.03; }
+  box(alongX?0.3:0.25,3.1,alongX?0.25:0.3,MAT.woodDark,alongX?-1.4:0,1.55,alongX?0:-1.4,g);
+  box(alongX?0.3:0.25,3.1,alongX?0.25:0.3,MAT.woodDark,alongX?1.4:0,1.55,alongX?0:1.4,g);
   var b={kind:'plank',g:g,x:x,z:z,hp:2,dead:false,
     rect: alongX? {x0:x-1.7,x1:x+1.7,z0:z+0.45,z1:z-0.45} : {x0:x+0.45,x1:x-0.45,z0:z-1.7,z1:z+1.7}};
   if(b.rect.x0>b.rect.x1){var tx=b.rect.x0;b.rect.x0=b.rect.x1;b.rect.x1=tx;}
@@ -440,29 +366,7 @@ makeBarricade(-4.55,-111,false);  // hidden tunnel B entrance
 makeBarricade(-2.6,-64,true);     // trench floor barricade (walk around or shoot)
 
 /* ================= TRAPS: pits/trenches, spikes ================= */
-var pits=[
-  {x0:-4.6,x1:-0.4,z0:-24,z1:-26.6,label:'forat',plank:{x0:-4.55,x1:-3.35}},
-  {x0:-4.6,x1:1.6,z0:-57,z1:-60.4,label:'trinxera',plank:{x0:0.45,x1:1.65}},
-  {x0:-1.6,x1:4.6,z0:-67,z1:-70.4,label:'trinxera',plank:{x0:-1.65,x1:-0.45}},
-  {x0:-14.0,x1:-11.4,z0:-109,z1:-111.6,label:'forat',plank:{x0:-12.55,x1:-11.35}},
-  {x0:-0.6,x1:4.6,z0:-145,z1:-147.6,label:'forat sota l\'aigua',plank:{x0:-0.65,x1:0.55}},
-  {x0:-4.6,x1:0.2,z0:-180,z1:-182.6,label:'forat',plank:{x0:-0.85,x1:0.25}}
-];
-pits.forEach(function(p){
-  var y=FY((p.z0+p.z1)/2);
-  var hole=box(p.x1-p.x0,0.06,p.z0-p.z1,new THREE.MeshBasicMaterial({color:0x020202}),(p.x0+p.x1)/2,y+0.03,(p.z0+p.z1)/2);
-  hole.castShadow=false; hole.receiveShadow=false;
-  // wooden plank crossing: a safe walkway over every pit/trench
-  if(p.plank){ var pw=p.plank.x1-p.plank.x0, pz2=(p.z0+p.z1)/2;
-    var pl=box(pw,0.09,(p.z0-p.z1)+0.7,MAT.wood,(p.plank.x0+p.plank.x1)/2,y+0.07,pz2);
-    pl.castShadow=false;
-    box(pw*0.92,0.05,0.28,MAT.woodDark,(p.plank.x0+p.plank.x1)/2,y+0.13,p.z0-0.1).castShadow=false;
-    box(pw*0.92,0.05,0.28,MAT.woodDark,(p.plank.x0+p.plank.x1)/2,y+0.13,p.z1+0.1).castShadow=false; }
-  // jagged rim rocks
-  for(var i=0;i<5;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
-    rk.position.set(p.x0+Math.random()*(p.x1-p.x0),y+0.08,Math.random()<0.5?p.z0+0.15:p.z1-0.15);
-    rk.scale.setScalar(0.16+Math.random()*0.15); rk.castShadow=true; scene.add(rk); }
-});
+var pits=[]; /* sense esvorancs, a petició de Marçal */
 var spikes=[];
 function makeSpike(x,z){
   var y=FY(z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
@@ -523,6 +427,8 @@ function updateStory(dt){
   if(storyTimer>0){ storyTimer-=dt; if(storyTimer<=0)storyEl.style.display='none'; return; }
   if(storyQ.length){
     var s=storyQ.shift();
+    if(s.t!==undefined&&elapsed-s.t>26)return;   /* ja no ve a tomb */
+    if(window.bernatParla)window.bernatParla(s.who,s.text);
     document.getElementById('storyWho').textContent=s.who;
     document.getElementById('storyTitle').textContent=s.title;
     document.getElementById('storyText').textContent=s.text;
@@ -531,22 +437,21 @@ function updateStory(dt){
 }
 var BEATS={discover:false,f2:false,f3:false,f4:false,f5:false,tapHint:false};
 function checkBeats(){
-  if(!BEATS.discover&&G.pz<-15){ BEATS.discover=true;
-    story('En Bernat','El quadre elèctric, negat','El quadre fumeja dins un bassal. L\'aigua puja de baix… hauré de baixar els les galeries fins al tap.',6); }
+  if(!BEATS.discover&&G.pz<-9){ BEATS.discover=true;
+    story('En Bernat','El primer quadre','Llum vermella. A veure què li passa, a aquest quadre.',4); }
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
-    story('Ràdio · Marta','Les trinxeres','Bernat, entres a les trinxeres antigues. Són fondes: busca els taulons o enganxa\'t a la tirolina.',5.5);
-    story('Ràdio · Marta','Fauna subterrània','Alerta amb les aranyes i els ratpenats: amb el tret sònic els espantaràs sense fer-los mal. Fugen i s\'amagen.',5.5); }
+    story('Ràdio · Marta','Les trinxeres','Et sento bé, Bernat. Si surten ratpenats, un cop de sònic i se\'n van. No els facis mal.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Túnels amagats','Els plànols antics marquen túnels amagats darrere els taulons vells. Obre pas amb pedres o amb dinamita.',5.5); }
-  if(!BEATS.f4&&G.pz<-130){ BEATS.f4=true;
-    story('En Bernat','La galeria negada','Aigua fins als turmells i passos de tuneladora estrets. Sort de les cuques de llum.',5.5); }
+    story('Ràdio · Marta','Els túnels dels antics','Darrere els taulons vells hi ha túnels. Amb una pedra cauen. Si la roca és dura, dinamita, i lluny.',5.5); }
+  if(!BEATS.f4&&G.pz<-131){ BEATS.f4=true;
+    story('En Bernat','Aigua','L\'aigua ja em toca els turmells. I és freda com la del llac.',4.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
-    story('En Bernat','La cambra del transformador','El transformador escup espurnes dins l\'aigua. I allà a la paret: la vàlvula vermella. El tap!',6); }
+    story('En Bernat','El fons','Se sent com si la paret respirés.',4); }
   /* Closed-gate hint: say why the door will not open and what is missing */
   gates.forEach(function(g){ if(g.open)return; var gk='gate'+g.z;
     if(!BEATS[gk]&&Math.abs(G.pz-g.z)<3.4&&Math.abs(G.px)<4.7){ BEATS[gk]=true;
       var fi=floorAt(g.z+2), fc=floorCables(fi.n), left=fc.filter(function(c){return !c.done;}).length;
-      if(left>0)story('En Bernat','La porta de la galeria '+(fi.n+1)+' no s\'obre','Sense llum, la porta no es mou. Em falten '+left+(left===1?' cable':' cables')+' per reparar en aquesta galeria: els quadres són als pals de les parets, amb la bombeta vermella encesa.',6.5); } });
+      if(left>0)story('En Bernat','La porta de la galeria '+(fi.n+1)+' no s\'obre','Sense corrent no es mou. Em '+(left===1?'falta 1 quadre':'falten '+left+' quadres')+', amb la bombeta vermella.',4.5); } });
 }
 
 /* ================= HUD ================= */
@@ -563,7 +468,7 @@ function updateHUD(){
   elTreas.textContent=G.treasures+'/8';
   elHealth.style.width=Math.max(0,G.health)+'%';
   var fi=floorAt(G.pz); G.curFloor=fi.n;
-  elLevel.textContent=fi.name;
+  elLevel.textContent=G.px>60?'El llac':G.pz>6?'La vall':['','1 · La boca','2 · Les trinxeres','3 · Els túnels vells','4 · La galeria negada','5 · El fons'][fi.n];
   elDepth.textContent='Profunditat · '+fi.n+' de 5 · '+(Math.round(-G.py*1))+' m sota la boca';
   var fc=floorCables(fi.n), done=fc.filter(function(c){return c.done;}).length;
   var pips=''; fc.forEach(function(c){ pips+='<span class="'+(c.done?'pipOn':'pipOff')+'">●</span>'; });
@@ -699,15 +604,6 @@ function inPool(x,z){ return x>=POOL.x0&&x<=POOL.x1&&z<=POOL.z0&&z>=POOL.z1; }
 WALK.push({x0:4.6,x1:11.0,z0:-155.5,z1:-150.5}); // secret dive cave (air pocket)
 (function cave(){
   var y=-9;
-  box(7.2,0.4,6.2,MAT.floor,7.8,y-0.2,-153).castShadow=false;
-  box(7.2,0.4,6.2,MAT.rock,7.8,y+5.8,-153).castShadow=false;
-  box(1.2,5.8,6.2,MAT.rock,11.2,y+2.9,-153).castShadow=false;
-  box(7.2,5.8,1.2,MAT.rock,7.8,y+2.9,-156.4).castShadow=false;
-  box(7.2,5.8,1.2,MAT.rock,7.8,y+2.9,-149.6).castShadow=false;
-  // dark arch at the underwater entrance
-  var am=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
-  box(0.5,3.0,0.5,am,4.75,y+1.5,-150.6); box(0.5,3.0,0.5,am,4.75,y+1.5,-155.4);
-  box(0.5,0.5,5.3,am,4.75,y+3.1,-153);
   // deep pool floor visual
   var deep=box(9.2,0.1,6,new THREE.MeshStandardMaterial({color:0x0a2e44,roughness:0.4}),0,y-1.55,-153.5);
   deep.castShadow=false;
@@ -735,9 +631,9 @@ var staticBlockers=[
 ];
 (function narrow(){
   var y=FY(-98.7);
-  var a=new THREE.Mesh(rockGeo,MAT.rock); a.scale.set(3.4,2.6,3.4); a.position.set(-3.1,y+0.8,-98.7); a.castShadow=true; scene.add(a);
-  var b=new THREE.Mesh(rockGeo,MAT.rock); b.scale.set(3.4,2.9,3.4); b.position.set(3.1,y+0.9,-98.7); b.castShadow=true; scene.add(b);
-  var c=new THREE.Mesh(rockGeo,MAT.rock); c.scale.set(2.2,1.6,2.4); c.position.set(-3.4,y+0.4,-96.2); c.castShadow=true; scene.add(c);
+  var a=new THREE.Mesh(rockGeo,MAT.rock); a.scale.set(3.4,2.6,3.4); a.position.set(-4.9,y+0.8,-98.7); a.castShadow=true; scene.add(a);
+  var b=new THREE.Mesh(rockGeo,MAT.rock); b.scale.set(3.4,2.9,3.4); b.position.set(4.9,y+0.9,-98.7); b.castShadow=true; scene.add(b);
+  var c=new THREE.Mesh(rockGeo,MAT.rock); c.scale.set(2.2,1.6,2.4); c.position.set(-4.9,y+0.4,-96.2); c.castShadow=true; scene.add(c);
 })();
 /* Cracked rock wall (dynamite only) on floor 3 */
 var rockWall={alive:true,g:new THREE.Group(),rect:{x0:-4.6,x1:0.6,z0:-118.3,z1:-119.7}};
@@ -906,20 +802,7 @@ function groundY2(x,z){
 }
 groundY=groundY2;
 
-/* ================= SECOND UNDERWATER CAVE ================= */
-WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5});
-(function cave2(){
-  var y=-9;
-  box(7.0,0.4,6.2,MAT.floor,-7.8,y-0.2,-153).castShadow=false;
-  box(7.0,0.4,6.2,MAT.rock,-7.8,y+5.8,-153).castShadow=false;
-  box(1.2,5.8,6.2,MAT.rock,-11.2,y+2.9,-153).castShadow=false;
-  box(7.0,5.8,1.2,MAT.rock,-7.8,y+2.9,-156.4).castShadow=false;
-  box(7.0,5.8,1.2,MAT.rock,-7.8,y+2.9,-149.6).castShadow=false;
-  var am=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
-  box(0.5,3.0,0.5,am,-4.75,y+1.5,-150.6); box(0.5,3.0,0.5,am,-4.75,y+1.5,-155.4);
-  box(0.5,0.5,5.3,am,-4.75,y+3.1,-153);
-})();
-
+WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5}); /* segona cova sota l'aigua */
 /* ================= LIZARDS + NESTS WITH EGGS ================= */
 function makeLizard(x,z){
   var g=new THREE.Group(); var y=FY(z);
@@ -1006,7 +889,7 @@ var interactProg=0, interactCur=null;
 function currentInteract(){
   var list=[], i, c;
   for(i=0;i<cablePoints.length;i++){ c=cablePoints[i]; if(!c.done)
-    list.push({x:c.x,z:c.z,btn:'REPARA',dur:1.6,label:(c.floor===5&&!G.tapDone)?'El quadre és sota l\'aigua: primer cal girar EL TAP':'⚡ '+c.label+' · mantén premut REPARA fins que la barra s\'ompli',cp:c,act:'cable'}); }
+    list.push({x:c.x,z:c.z,btn:'REPARA',dur:0.35,label:(c.floor===5&&!G.tapDone)?'El quadre és sota l\'aigua: primer cal girar EL TAP':'⚡ '+c.label+' · prem REPARA',cp:c,act:'cable'}); }
   if(!tapPoint.done) list.push({x:tapPoint.x,z:tapPoint.z,btn:'GIRA EL TAP',dur:2.4,label:'Gira EL TAP per buidar l\'aigua del transformador',act:'tap'});
   for(i=0;i<lightPoints.length;i++){ c=lightPoints[i]; if(!c.done)
     list.push({x:c.x,z:c.z,btn:'CONNECTA',dur:1.2,label:'Connecta · '+c.label,lp:c,act:'light'}); }
@@ -1029,18 +912,18 @@ function currentInteract(){
 function doInteract(it){
   if(it.act==='cable'){
     var cp=it.cp;
-    if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre del transformador és dins el bassal. Si hi toco ara, les espurnes em poden fer molt de mal. Primer: EL TAP.',4.5); return; }
+    if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre és dins l\'aigua. Primer, el tap.',4.5); return; }
     cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44); if(cp.panelMat){cp.panelMat.color.setHex(0x1f8a3d); cp.panelMat.emissive.setHex(0x0d5a24);} /* verd: funciona */
     sFixed(); addScore(200); G.cablesTotal++;
     zoneLights.forEach(function(zl){ if(Math.abs(zl.z-cp.z)<14)zl.on=true; });
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
-    if(done<fc.length){ story('En Bernat','Cable reparat','Aquest cable ja té llum. Encara '+((fc.length-done)===1?'falta 1 cable':'falten '+(fc.length-done)+' cables')+' en aquesta galeria.',4); setTimeout(function(){ story('Ràdio · Marta','Entès, Bernat','Entès. Aquí ja ens indica que s\'ha arreglat el primer tram. Continua així.',4.5); },4200); }
+    if(done<fc.length){ story('Ràdio · Marta','Un de menys','Aquí dalt s\'ha encès un pilot. Aquest ja el tens.',4); }
     else {
       if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
-        story('Ràdio · Marta','Galeria il·luminada!','Tota la llum d\'aquesta galeria torna a funcionar i la porta següent s\'ha obert. Baixa amb compte.',5.5);
+        story('Ràdio · Marta','Galeria il·luminada!',''+['Veig llum a la boca! I la porta s\'ha obert.','Les trinxeres fan llum. Ja pots seguir avall.','Els túnels dels antics! Feia cinquanta anys que no es veien.','Queda el fons. Ves amb compte, Bernat.'][cp.floor-1],5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
-        story('La Mina','LA LLUM HA TORNAT','El transformador brunz i tots les galeries s\'encenen! A dalt, la Marta crida per ràdio: «Ho has fet, Bernat! La mina torna a brillar!»',7);
+        
         G.pendingWin=3.2;
       }
     }
@@ -1048,7 +931,7 @@ function doInteract(it){
   }
   else if(it.act==='tap'){
     tapPoint.done=true; G.tapDone=true; sDrain(); addScore(150);
-    story('En Bernat','EL TAP ÉS FORA','Gira… i fora! L\'aigua baixa rugint pel desguàs. El transformador és lliure: ara l\'últim cable!',6);
+    story('En Bernat','El tap és fora','Gira… i fora! Mira com baixa. Ara, l\'últim quadre.',4);
   }
   else if(it.act==='light'){
     it.lp.done=true; it.lp.light.intensity=1.35; it.lp.lampMat.emissiveIntensity=1.8;
@@ -1115,13 +998,13 @@ function collectPickups(){
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
       else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        story('En Bernat','Dinamita','Un cartutx de dinamita. Serveix per obrir parets esquerdades: posa-t\'hi a prop, prem DINAMITA i allunya-t\'en. Sense dinamita, aquelles parets no s\'obren.',6); }
+        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada… i cames ajudeu-me.',4); } }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
-      else if(p.kind==='mineral'){ G.minerals++; document.getElementById('mineralCount').textContent=G.minerals+'/4'; addScore(150);
+      else if(p.kind==='mineral'){ G.minerals++; document.getElementById('mineralCount').textContent=G.minerals; addScore(150);
         if(G.minerals===1)story('En Bernat','Un mineral desconegut','Aquest cristall violeta no surt a cap catàleg de minerals. La mina encara guarda secrets que no són d\'or.',3);
-        if(G.minerals===4)story('En Bernat','Tots els minerals','Has descobert els 4 minerals no catalogats. El museu de geologia no s\'ho creurà.',3); }
+      }
       else if(p.kind==='keyCopper'){ G.keys.keyCopper=true; addScore(75);
         story('En Bernat','La clau de coure','Una clau pesada de coure, amb pols de fa cinquanta anys. Ha d\'obrir algun bagul d\'aquesta mina.',4.5); }
       else if(p.kind==='keySilver'){ G.keys.keySilver=true; addScore(75);
@@ -1292,7 +1175,7 @@ function updateWorld(dt){
   rockTraps.forEach(function(rt){
     if(!rt.done&&G.pz<rt.z){ rt.done=true;
       warnThenRock(G.px,G.pz-1,0.9); warnThenRock(G.px+1.2,G.pz-3,1.35); warnThenRock(G.px-1.2,G.pz-5,1.8);
-      story('En Bernat','El sostre cruix…','Roques a punt de caure! Les marques vermelles diuen on cauran: mou-te i, si pots, trenca\'ls a l\'aire amb una pedra.',4);
+      if(!BEATS.sostre){ BEATS.sostre=true; story('En Bernat','El sostre cruix…','Cau roca! On hi ha la marca vermella, no m\'hi puc quedar.',4); }
     } });
   /* ambient falling rocks */
   ambientRockT-=dt;
@@ -1313,7 +1196,7 @@ function updateWorld(dt){
   /* flood wave on floor 4 */
   if(floorAt(G.pz).n===4){
     if(wave.state==='idle'){ wave.t-=dt;
-      if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop pla galeria! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
+      if(wave.t<5&&wave.t+dt>=5){ story('Ràdio · Marta','Ve una riuada!','Bernat, l\'aigua puja de cop per la galeria! Puja dalt d\'una caixa de fusta fins que passi la riuada!',5); beep(700,700,0.15,'square',0.12); beep(700,700,0.15,'square',0.12,0.25); }
       if(wave.t<=0){ wave.state='run'; wave.z=-166; wave.mesh.visible=true; sDrain(); } }
     else { wave.z+=14*dt; wave.mesh.position.z=wave.z;
       if(Math.random()<dt*20)burst((Math.random()*8-4),-9+1.8,wave.z,0x9fd8ff,2,2,0.4,2);
@@ -1332,15 +1215,6 @@ function updateWorld(dt){
         if(Math.abs(cp.z-G.pz)<9&&Math.random()<0.4)sSpark(); } }
   });
   transfLampMat.emissiveIntensity=G.pendingWin>0?1.4:(1.1+Math.sin(elapsed*6)*0.6);
-  /* zone lights ease on */
-  zoneLights.forEach(function(zl){ zl.mat.emissiveIntensity=zl.on?1.9:0.5; });
-  var onL=zoneLights.filter(function(z){return z.on;});
-  onL.sort(function(a,b){return Math.abs(a.z-G.pz)-Math.abs(b.z-G.pz);});
-  for(var zp=0;zp<zonePool.length;zp++){
-    if(zp<onL.length){ var LL=onL[zp]; zonePool[zp].position.set(LL.x,LL.y+3.2,LL.z);
-      zonePool[zp].intensity+=(1.3-zonePool[zp].intensity)*Math.min(1,dt*2.5); }
-    else zonePool[zp].intensity=0;
-  }
   /* gates slide */
   gates.forEach(function(g){
     var t1=g.open?-4.8:-2.3, t2=g.open?4.8:2.3;
@@ -1372,7 +1246,7 @@ function updateWorld(dt){
     elBtnRepair.style.display='block'; elBtnRepair.textContent=it.btn;
     var holding=keys.KeyE||touch.repair;
     if(holding){ interactProg+=dt/it.dur; elRepWrap.style.display='block'; elRepBar.style.width=Math.min(100,interactProg*100)+'%';
-      elObjText.innerHTML='<b>'+it.label+'</b><br>Mantenint premut… '+Math.min(100,Math.round(interactProg*100))+'%';
+      elObjText.innerHTML='<b>'+it.label+'</b>';
       if(Math.random()<dt*8)sSpark();
       if(interactProg>=1){ interactProg=0; elRepWrap.style.display='none'; doInteract(it); } }
     else { interactProg=Math.max(0,interactProg-dt*3); if(interactProg<=0)elRepWrap.style.display='none'; else elRepBar.style.width=interactProg*100+'%'; }
@@ -1410,38 +1284,9 @@ function updateWorld(dt){
   }
 }
 
-/* ================= CAMERA ================= */
+/* ================= CAMERA (vegeu 80_controls_fona.js) ================= */
 var camPos=new THREE.Vector3(0,3.4,11);
-function updateCamera(dt){
-  player.position.set(G.px,G.py,G.pz);
-  player.rotation.y=G.yaw;
-  if(G.mode==='intro'){
-    var t=elapsed*0.12;
-    camera.position.set(Math.sin(t)*3.4,2.1,9.5+Math.cos(t)*1.2);
-    camera.lookAt(0,1.1,-2);
-    return;
-  }
-  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-  /* La càmera s'acosta si la posició normal cau dins una paret o un edifici */
-  function camOK(x,z){
-    if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-      var lim=(z>24&&z<46)?2.3:4.25;
-      if(Math.abs(x)>lim)return false;
-    }
-    return !blockedAt(x,z)&&!blockedAt(x+0.45,z)&&!blockedAt(x-0.45,z)&&!blockedAt(x,z+0.45)&&!blockedAt(x,z-0.45);
-  }
-  var camDist=2.6, dists=[6.8,5.6,4.4,3.4,2.6];
-  for(var di=0;di<dists.length;di++){ if(camOK(G.px-fx*dists[di],G.pz-fz*dists[di])){ camDist=dists[di]; break; } }
-  var want=new THREE.Vector3(G.px-fx*camDist,G.py+3.1,G.pz-fz*camDist);
-  camPos.lerp(want,1-Math.exp(-dt*5.5));
-  if(Math.abs(G.px)<=4.6&&G.pz<=66&&G.pz>=-208){
-    var camLim=(camPos.z>24&&camPos.z<46)?2.3:4.25;
-    camPos.x=Math.max(-camLim,Math.min(camLim,camPos.x));
-  }
-  camera.position.copy(camPos);
-  if(G.shake>0)camera.position.x+=(Math.random()-0.5)*G.shake*0.5, camera.position.y+=(Math.random()-0.5)*G.shake*0.4;
-  camera.lookAt(G.px+fx*7,G.py+1.3,G.pz+fz*7);
-}
+function updateCamera(dt){ player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw; }
 
 /* ================= START / END / RESET ================= */
 function startGame(){
@@ -1455,7 +1300,7 @@ function startGame(){
   camPos.set(G.px,G.py+3.1,G.pz+7);
   story('Ràdio · Marta','Hola, sóc la Marta','Hola, Bernat, sóc la Marta. Et guiaré a través de la mina per l\'intercomunicador. Has d\'estar a l\'aparcament d\'accés… m\'ho confirmes?',6);
   story('Ràdio · Marta','El transformador, negat','El transformador s\'ha negat i tota la mina és a les fosques. Quan arribis al centre d\'interpretació, entra-hi: hi trobaràs aliments per emportar-te dins la cova.',6.5);
-  story('En Bernat','La missió','Galeria a galeria, cap avall. A cada galeria, arreglar els cables i investigar què ha pogut passar.',5);
+  story('En Bernat','La missió','Galeria a galeria, cap avall. Reparar els cables i esbrinar què ha passat.',4.5);
   updateHUD();
 }
 function endGame(win){
@@ -1486,7 +1331,7 @@ function resetGame(){
   barricades.forEach(function(b){ b.hp=2; if(b.dead){ b.dead=false; dyn.add(b.g); } });
   if(!rockWall.alive){ rockWall.alive=true; dyn.add(rockWall.g); }
   cablePoints.forEach(function(cp){ cp.done=false; cp.sparkT=0; cp.bulbMat.color.setHex(0xff4444); cp.bulbMat.emissive.setHex(0xff2222); if(cp.panelMat){cp.panelMat.color.setHex(0xb03024); cp.panelMat.emissive.setHex(0x661108);} });
-  zoneLights.forEach(function(z){ z.on=false; }); zonePool.forEach(function(p2){ p2.intensity=0; });
+  zoneLights.forEach(function(z){ z.on=false; z.t=0; });
   gates.forEach(function(g){ g.open=false; g.d1.position.x=-2.3; g.d2.position.x=2.3; });
   tapPoint.done=false; pool5.position.y=-12+0.14; pool5.material.opacity=0.6;
   transfLampMat.color.setHex(0xff4444); transfLampMat.emissive.setHex(0xff2222);
@@ -1509,7 +1354,7 @@ function resetGame(){
   interactProg=0; ambientRockT=5;
   document.getElementById('dynCount').textContent='0';
   document.getElementById('flowerCount').textContent='0/5';
-  document.getElementById('mineralCount').textContent='0/4';
+  document.getElementById('mineralCount').textContent='0';
   document.getElementById('lpCount').textContent='0/3';
   updateHUD();
 }
@@ -1521,8 +1366,22 @@ document.getElementById('btnAgain').addEventListener('click',function(){
   document.getElementById('controls').style.display='flex';
   G.mode='playing'; G.endShown=false;
   camPos.set(0,3.1,10);
-  story('Ràdio · Marta','Una altra baixada','Som-hi, Bernat. Els galeries, els cables i el tap, com abans. Aquesta vegada ho aconseguirem.',5);
+  story('Ràdio · Marta','Una altra baixada','Som-hi, Bernat. El camí ja el coneixes.',5);
 });
+
+/* La càmera viu a l'espai recte de la lògica; just abans de dibuixar es corba amb el túnel */
+var _pCam=new THREE.Vector3(), _qCam=new THREE.Quaternion(), _dCam=new THREE.Vector3();
+function dibuixa(dt){
+  if(G.mode==='via'&&via){ dibuixaVia(dt); return; }
+  if(typeof preparaRender==='function')preparaRender(dt);
+  _pCam.copy(camera.position); _qCam.copy(camera.quaternion);
+  camera.getWorldDirection(_dCam);
+  var p=_pCam.clone(), t=p.clone().addScaledVector(_dCam,7);
+  p.x+=corba(p.z,p.x); t.x+=corba(t.z,t.x); camera.position.copy(p); camera.lookAt(t);
+  var gir=corbaGir(G.pz,G.px); player.rotation.y+=gir;
+  renderer.render(scene,camera);
+  player.rotation.y-=gir; camera.position.copy(_pCam); camera.quaternion.copy(_qCam);
+}
 
 /* ================= MAIN LOOP ================= */
 var lastT=performance.now();
@@ -1538,8 +1397,8 @@ function frame(){
       elapsed+=dt; updateParticles(dt); updateStory(dt);
       cablePoints.forEach(function(cp){ cp.bulbMat.emissiveIntensity=1.3+Math.sin(elapsed*7+cp.z)*0.8; });
     }
-    updateCamera(dt);
-    renderer.render(scene,camera);
+    if(G.mode!=='via')updateCamera(dt);
+    dibuixa(dt);
   }catch(err){
     errBox.style.display='block'; errBox.textContent='Error: '+(err&&err.message);
   }finally{
@@ -1607,20 +1466,12 @@ function makeSign(text,x,y,z,big,rotY){
 /* ---- L'entrada real (z 6..66, superfície adaptada) ---- */
 (function entryZone(){
   box(11,0.4,106,MAT.floor,0,-0.2,59).castShadow=false;
-  wallSeg(5.3,0,112,6); wallSeg(-5.3,0,112,69.5); wallSeg(-5.3,0,61.5,6); /* obertura del mirador-balco */
-  var skyMat=new THREE.MeshBasicMaterial({color:0x9db9d4});
-  /* Cel just per sobre de les parets (5,8) i més ample que el passadís:
-     abans flotava a 7,6 i es veien falques negres als costats */
-  var sky1=box(12.4,0.15,68,skyMat,0,5.95,78); sky1.castShadow=false;
-  var sky2=box(12.4,0.15,15,skyMat,0,5.95,18.5); sky2.castShadow=false;
+  /* Vessants i cel: 36_galeries.js */
   var dl=new THREE.PointLight(0xd6e6ff,1.55,80,1.2); dl.position.set(0,5,82); scene.add(dl);
   // Llum dins el túnel d'entrada i a la boca de la mina: que es vegi bé el camí
   var tl=new THREE.PointLight(0xffd9a0,1.25,42,1.2); tl.position.set(0,4.2,35); scene.add(tl);
   var ml=new THREE.PointLight(0xffd9a0,1.1,38,1.2); ml.position.set(0,4.2,0); scene.add(ml);
   // rails from the parking to the mine mouth
-  box(0.12,0.08,104,MAT.metal,-0.8,0.05,58).castShadow=false;
-  box(0.12,0.08,104,MAT.metal,0.8,0.05,58).castShadow=false;
-  for(var sz=109;sz>7;sz-=2.4) box(2.2,0.05,0.5,MAT.woodDark,0,0.02,sz).castShadow=false;
   // Aparcament: low car-like blocks
   var carM=new THREE.MeshStandardMaterial({color:0x5a6b7a,roughness:0.5,metalness:0.4});
   var carM2=new THREE.MeshStandardMaterial({color:0x7a4a3a,roughness:0.5,metalness:0.4});
@@ -1658,7 +1509,7 @@ function makeSign(text,x,y,z,big,rotY){
   staticBlockers.push({x0:2.4,x1:4.3,z0:20.5,z1:17.5});
   staticBlockers.push({x0:-4.3,x1:-2.4,z0:11.5,z1:8.5});
   makeSign('Pati de vagonetes',4.35,0,22,true);
-  makeSign('Baixada al la galeria de la boca',0,0,6.8,true);
+  makeSign('Mina',0,0,6.8,true);
 })();
 
 /* ---- Els llacs dins la galeria: llac de l\'est, mirador entre llacs, llac de l\'oest ---- */
@@ -1701,21 +1552,6 @@ function makeSign(text,x,y,z,big,rotY){
   makeSign("Mirador entre llacs",-4.35,0,-6,false);
 })();
 
-/* ---- Cada galeria reprodueix la ruta circular de la superfície, sota terra ---- */
-var ROUTE_STOPS=['Entrada de la mina','Centre d\'interpretació','Mirador de la vall',"Túnel d'entrada",'Pati de vagonetes','Llac de l\'est',"Mirador entre llacs",'Llac de l\'oest','Tornada · baixada'];
-(function floorStations(){
-  var lakePanelM=new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:1.1,roughness:0.2});
-  FLOOR_INFO.forEach(function(fi){
-    var len=fi.z0-fi.z1;
-    for(var i=0;i<9;i++){
-      var z=fi.z0-(i+0.5)*(len/9), x=(i%2===0)?-4.45:4.45, y=FY(z);
-      makeSign(ROUTE_STOPS[i],x,y,z,false);
-      if(i===5||i===7) box(0.14,1.15,1.7,lakePanelM,x*1.09,y+1.5,z).castShadow=false;
-      if(i===2||i===6){ box(0.07,0.07,1.8,MAT.woodDark,x*0.92,y+1.0,z); }
-    }
-  });
-})();
-
 /* ---- El llac final: sortida, barca de rescat i dic de contenció ---- */
 var boatGroup=new THREE.Group();
 (function lakeScene(){
@@ -1732,10 +1568,7 @@ var boatGroup=new THREE.Group();
   var water=new THREE.Mesh(new THREE.CircleGeometry(30,26),
     new THREE.MeshStandardMaterial({color:0x2e6b8a,transparent:true,opacity:0.88,roughness:0.15,emissive:0x0d2f42,emissiveIntensity:0.4}));
   water.rotation.x=-Math.PI/2; water.position.set(cx,0.1,cz); scene.add(water);
-  var mountM=new THREE.MeshBasicMaterial({color:0x51606e,fog:false});
-  [[86,-214,26],[150,-216,32],[160,-160,22],[84,-156,20],[120,-224,36]].forEach(function(m){
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.7,m[2],5),mountM);
-    cone.position.set(m[0],m[2]*0.32,m[1]); scene.add(cone); });
+  /* Muntanyes i pins de la riba: 36_galeries.js */
   var sun=new THREE.PointLight(0xffe0b0,0.85,110,1.2); sun.position.set(cx,17,cz); scene.add(sun);
   // Barca de rescat
   boatGroup.position.set(124,0.05,-188); scene.add(boatGroup);
@@ -1749,7 +1582,7 @@ var boatGroup=new THREE.Group();
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.09,8,18),new THREE.MeshStandardMaterial({color:0xff7a2a,roughness:0.5}));
   ring.position.set(0.7,0.85,-1.4); boatGroup.add(ring);
   boatGroup.traverse(function(o){ if(o.isMesh)o.castShadow=true; });
-  makeSign('Barca de rescat',121.5,0,-183.5,false);
+  
   // Dic de contenció (epíleg), a un costat del llac
   var conc=new THREE.MeshStandardMaterial({color:0x9aa0a4,roughness:0.9});
   box(2.6,4.6,26,conc,105.5,2.3,cz);
@@ -1759,8 +1592,8 @@ var boatGroup=new THREE.Group();
   var crane=new THREE.Group(); crane.position.set(108,0,-197); scene.add(crane);
   var cpole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,9.5,8),MAT.metal); cpole.position.y=4.75; crane.add(cpole);
   var carm=box(5.5,0.22,0.22,MAT.metal,2.2,9.3,0,crane);
-  makeSign('Dic de contenció',108.6,0,-178,true);
-  makeSign("Perquè la mina no es torni a inundar",108.6,0,-190.5,false);
+  
+  
   // Conducte de sortida a la galeria (vora el transformador)
   var ductM=new THREE.MeshStandardMaterial({color:0x14100c,roughness:1});
   box(0.4,2.8,0.4,ductM,4.8,-12+1.4,-199.2); box(0.4,2.8,0.4,ductM,4.8,-12+1.4,-202.8);
@@ -1777,7 +1610,7 @@ var _currentInteract2=currentInteract;
 currentInteract=function(){
   var best=_currentInteract2(), cand=[];
   if(G.finaleStage===1)cand.push({x:3.4,z:-201,btn:'AL LLAC',dur:1.4,label:'Busseja pel conducte inundat: desemboca al llac',act:'exitLake'});
-  if(G.finaleStage===2)cand.push({x:124,z:-188,btn:'BARCA',dur:0.8,label:'Puja a la barca de rescat',act:'boat'});
+  if(G.finaleStage===2)cand.push({x:124,z:-188,btn:'BARCA',dur:0.8,label:'Puja a la barca',act:'boat'});
   for(var i=0;i<cand.length;i++){ var d=Math.hypot(G.px-cand[i].x,G.pz-cand[i].z);
     if(d<2.8&&(!best||d<Math.hypot(G.px-best.x,G.pz-best.z)))best=cand[i]; }
   return best;
@@ -1790,16 +1623,14 @@ doInteract=function(it){
       G.px=118; G.pz=-184; G.py=0; G.yaw=0; G.vy=0; G.diving=false;
       camPos.set(118,3.4,-176);
       G.finaleStage=2;
-      story('En Bernat','AIRE! EL LLAC!','He sortit nedant al mig del llac! Allà hi ha la barca de la Marta esperant-me. Nedant cap allà!',7);
       fadeEl.style.opacity='0';
     },750);
     return;
   }
-  if(it.act==='boat'){ endGame(true); return; }
+  if(it.act==='boat'){ fadeEl.style.opacity='0'; endGame(true); return; }
   _doInteract2(it);
   if(it.act==='cable'&&it.cp&&it.cp.floor===5&&it.cp.done){
     G.pendingWin=0; G.finaleStage=1;
-    story('En Bernat','EL GENERADOR FUNCIONA!','El generador ha arrencat i tota la mina s\'ha encès! Però l\'aigua puja: he de sortir nedant pel conducte de la paret est, fins al mig del llac, on m\'espera la barca de la Marta. Segueix el GPS!',9);
   }
 };
 var _updateWorld2=updateWorld;
@@ -1810,21 +1641,6 @@ updateWorld=function(dt){
     boatGroup.position.y=0.05+Math.sin(elapsed*1.4)*0.05;
     boatGroup.rotation.z=Math.sin(elapsed*0.9)*0.02;
   }
-  if(G.mode==='playing'&&G.finaleStage===0&&G.pz<6&&G.pz>-40){
-    if(G.routeFloor!==1){ G.routeFloor=1;
-      story('En Bernat','La ruta, sota terra','Aquest galeria reprodueix la ruta circular de la superfície, galeria a galeria: entrada, centre d\'interpretació, mirador de la vall, túnel, pati de vagonetes, llac de l\'est, mirador entre llacs, llac de l\'oest i tornada. Els cartells de les parets la van marcant.',7); }
-  }
-};
-var _updateCamera2=updateCamera;
-updateCamera=function(dt){
-  if(G.mode==='intro'){
-    player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw;
-    var t=elapsed*0.1;
-    camera.position.set(G.px+Math.sin(t)*3.2,2.2,G.pz+5.6+Math.cos(t)*1.1);
-    camera.lookAt(G.px,1.1,G.pz-5);
-    return;
-  }
-  _updateCamera2(dt);
 };
 var _resetGame2=resetGame;
 resetGame=function(){

@@ -247,8 +247,7 @@ updateWorld=function(dt){
 };
 
 /* ---------- 2+3. Primer pla d'espatlla i mira suau en dues premudes ---------- */
-var camClose=0, prevPx=null, prevPz=null, playerSpeed=0, camSmooth=null;
-var _updateCameraSling=updateCamera;
+var camK=1, camClose=0, prevPx=null, prevPz=null, playerSpeed=0, camSmooth=null;
 updateCamera=function(dt){
   /* Mira suau: la mira persegueix l'objectiu amb inèrcia, mai es bloqueja */
   if(G.aimTX===undefined){ G.aimTX=G.aimX; G.aimTY=G.aimY; }
@@ -259,68 +258,33 @@ updateCamera=function(dt){
   var showAim=G.mode==='playing'&&G.aiming;
   if(cross)cross.style.opacity=showAim?0.95:0;
   if(dot)dot.style.opacity=showAim?1:0;
-  _updateCameraSling(dt);
-  if(G.mode!=='playing'){ camClose=0; prevPx=null; updateTraj(dt); return; }
-  /* Velocitat d'en Bernat, per saber quan s'atura davant d'un rètol */
-  if(prevPx!==null&&dt>0){
-    var v=Math.hypot(G.px-prevPx,G.pz-prevPz)/dt;
-    playerSpeed+=(v-playerSpeed)*Math.min(1,dt*6);
-  }
-  prevPx=G.px; prevPz=G.pz;
-  /* Primer pla no subjectiu: dins la casa-botiga, o aturat davant d'un rètol */
-  var insideHouse=(G.px>0.2&&G.px<5.0&&G.pz>76.4&&G.pz<87.6);
-  var atSign=false;
-  if(playerSpeed<0.6&&typeof signGroups!=='undefined'){
-    for(var i=0;i<signGroups.length;i++){
-      var sg=signGroups[i];
-      if(sg.grp.visible&&Math.abs(FY(G.pz)-(sg.y||0))<=4&&
-         Math.hypot(G.px-sg.x,G.pz-sg.z)<8){ atSign=true; break; }
-    }
-  }
-  var want=(insideHouse||atSign)?1:0;
-  camClose+=(want-camClose)*(1-Math.exp(-dt*2.6));
-  /* Posició desitjada única i suau: barreja tercera persona i primer pla
-     d'espatlla, sense que dos sistemes es barallin fotograma a fotograma
-     (això era el rebot constant). */
-  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-  var rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
-  var shoulder=new THREE.Vector3(
-    G.px+rx*0.78-fx*1.75, G.py+2.02, G.pz+rz*0.78-fz*1.75);
-  if(insideHouse){
-    shoulder.x=Math.max(0.95,Math.min(4.4,shoulder.x));
-    shoulder.z=Math.max(77.4,Math.min(86.6,shoulder.z));
-  }
-  var target=camera.position.clone().lerp(shoulder,camClose);
-  /* La càmera no travessa parets mai: si l'objectiu cau dins una paret,
-     un moble o fora de l'espai transitable (la paret del darrere del
-     mirador en el primer pla del rètol), s'acosta a en Bernat. */
-  var head=new THREE.Vector3(G.px,G.py+1.85,G.pz);
+  player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw;
+  if(G.mode!=='playing'){ camClose=0; updateTraj(dt);
+    if(G.mode==='intro'){ var ti=elapsed*0.1; camera.position.set(G.px+Math.sin(ti)*2.2,1.9,G.pz-4.6-Math.cos(ti)*0.6); camera.lookAt(G.px,1.35,G.pz); }
+    return; }
+  /* Una sola càmera: darrere l'espatlla, i s'acosta quan no hi ha lloc.
+     Dins la botiga o molt a prop d'un rastre s'arrima més. */
+  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw), rx=Math.cos(G.yaw), rz=-Math.sin(G.yaw);
+  var dins=(G.px>0.2&&G.px<5.0&&G.pz>76.4&&G.pz<87.6), estret=G.pz>24&&G.pz<46;
+  camClose+=((dins||G.aiming?1:0)-camClose)*(1-Math.exp(-dt*3));
+  var C=TUNING.camera, dist=C.dist+(C.distPrim-C.dist)*camClose+(window.__corre?0.5:0), alt=C.alt+(C.altPrim-C.alt)*camClose, lat=(estret?0.2:0.55);
   function lliure(x,z){
-    if(blockedAt(x,z))return false;
-    if(inWalk(x,z))return true;
+    if(blockedAt(x,z)||(!G.anim&&gateBlock(G.pz,z,x)))return false;
     if(z>61&&z<70&&x>-7.5&&x<-4.4)return true;
-    if(x>0.85&&x<4.45&&z>77.2&&z<86.8)return true;
-    return false;
+    if(dins)return x>0.95&&x<4.4&&z>77.3&&z<86.7;
+    if(estret&&Math.abs(x)>2.4)return false;
+    /* marge perquè la càmera no entri a la roca, que fa panxa cap endins */
+    var m=z<6?0.75:0.1; return inWalk(x+m,z)&&inWalk(x-m,z)&&(Math.abs(x)<4||(inWalk(x,z+m)&&inWalk(x,z-m)));
   }
-  if(!lliure(target.x,target.z)){
-    var found=false;
-    for(var t=0.94;t>=0.15;t-=0.04){
-      var x=head.x+(target.x-head.x)*t;
-      var z=head.z+(target.z-head.z)*t;
-      if(lliure(x,z)){ target.x=x; target.z=z; found=true; break; }
-    }
-    if(!found){ target.x=head.x; target.z=head.z; }
-  }
-  if(!camSmooth)camSmooth=camera.position.clone();
-  camSmooth.lerp(target,1-Math.exp(-dt*5.0));
-  /* Si tot i així el punt suau cau dins una paret, correcció immediata */
-  if(!lliure(camSmooth.x,camSmooth.z)){
-    camSmooth.x=target.x; camSmooth.z=target.z;
-  }
+  var k2=1; for(var t=0.12;t<=1.001;t+=0.08){ if(!lliure(G.px+(rx*lat-fx*dist)*t,G.pz+(rz*lat-fz*dist)*t)){ k2=Math.max(0.16,t-0.1); break; } }
+  camK+=(k2-camK)*(1-Math.exp(-dt*(k2<camK?14:3)));
+  var want=new THREE.Vector3(G.px+(rx*lat-fx*dist)*camK,G.py+alt+(1-camK)*0.55,G.pz+(rz*lat-fz*dist)*camK);
+  if(!camSmooth||camSmooth.distanceTo(want)>9)camSmooth=want.clone();
+  camSmooth.lerp(want,1-Math.exp(-dt*10));
   camera.position.copy(camSmooth);
-  var look=new THREE.Vector3(
-    G.px+fx*6-rx*0.85, G.py+1.42+G.aimY*3.0, G.pz+fz*6-rz*0.85);
-  var farLook=new THREE.Vector3(G.px+fx*7,G.py+1.3,G.pz+fz*7);
-  camera.lookAt(farLook.lerp(look,camClose));
+  if(G.shake>0){ camera.position.x+=(Math.random()-0.5)*G.shake*0.4; camera.position.y+=(Math.random()-0.5)*G.shake*0.3; }
+  var vertical=camera.aspect<1, fov=vertical?C.fovVertical:C.fovApaisat;
+  if(!(window.__telescopi)&&Math.abs(camera.fov-fov)>0.1){ camera.fov=fov; camera.updateProjectionMatrix(); }
+  camera.lookAt(G.px+fx*8+rx*lat*0.4,G.py+C.mira+G.aimY*3*camClose,G.pz+fz*8+rz*lat*0.4);
   updateTraj(dt);
 };
