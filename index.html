@@ -99,7 +99,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v14</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v16</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -8135,15 +8135,15 @@ var CAMPANA={x:sala('campana').x-0.6,z:sala('campana').z-1.5};
     var gran=gpsBox.classList.contains('gran');
     var W=gps.width,H=gps.height,g=gps.getContext('2d');
     g.clearRect(0,0,W,H);
-    g.fillStyle='rgba(16,24,16,0.92)'; g.fillRect(0,0,W,H);
+    g.fillStyle='#24180c'; g.fillRect(0,0,W,H);
     var scale,cx,cy;
     if(gran){ scale=Math.min(W/38,H/338); cx=W/2; cy=14+ (112)*scale; }
     else { scale=10; cx=W/2-G.px*scale; cy=H/2+G.pz*scale; }
     function X(x){ return cx+x*scale; } function Y(z){ return cy-z*scale; }
     /* Passadís i cambres */
-    g.fillStyle='rgba(214,190,140,0.28)';
+    g.fillStyle='rgba(255,217,138,0.32)';
     g.fillRect(X(-4.6),Y(112),9.2*scale,(112+208)*scale);
-    pintaCircuits(g,X,Y,scale,'rgba(150,134,98,0.75)');
+    pintaCircuits(g,X,Y,scale,'rgba(176,138,80,0.85)');
     ESFONDRES.forEach(function(z){ g.fillStyle='#5a4632'; g.fillRect(X(-4.6),Y(z+1.6),9.2*scale,3.2*scale); });
     g.fillStyle='rgba(90,180,230,0.55)';
     g.fillRect(X(4.6),Y(2.5),6*scale,7*scale);
@@ -8181,8 +8181,6 @@ var CAMPANA={x:sala('campana').x-0.6,z:sala('campana').z-1.5};
     g.fillStyle='#ffffff'; g.strokeStyle='#23160a'; g.lineWidth=3;
     g.beginPath(); g.moveTo(0,-15); g.lineTo(10,11); g.lineTo(0,5); g.lineTo(-10,11); g.closePath();
     g.fill(); g.stroke(); g.restore();
-    g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
-    g.fillText('GPS',10,22);
     /* Text d'objectiu amb fletxa relativa, sense distàncies */
     var mi=ru||ob, dx=mi.x-G.px,dz=mi.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);
@@ -8230,14 +8228,17 @@ var CAMPANA={x:sala('campana').x-0.6,z:sala('campana').z-1.5};
    VEU INTERIOR + SONS DE GRUTA + AVISOS (2026-12-11)
    - En Bernat pensa en veu alta: llegeix els rètols, diu què ha de fer
      i per què. És la guia mental de la història (guió escrit a GUIO.md).
-   - Botó 🔊/🔇 silencia la veu; 💬 subtítols opcionals; tecla M tot.
+   - La veu, amb l'intercomunicador (98_quadern_mapa.js, tecla V); 💬 subtítols opcionals; tecla M, els sons.
    - Sons de gruta generats: aire de cova, gotes amb eco, cruixits.
    - Vida/set/gana: canvien de color i parpellegen als mínims.
    - Quadern: quan hi entra una descoberta, el botó creix uns segons.
    ===================================================================== */
-var veuOn=localStorage.getItem('mina.veu')!=='0';
+/* la veu només sona si el jugador deixa encès l'intercomunicador (apagat d'entrada) */
+var veuOn=localStorage.getItem('mina.intercom')==='1';
 var subOn=localStorage.getItem('mina.subtitols')==='1'; /* desactivats per defecte */
-var soOn=true;
+var soOn=localStorage.getItem('mina.so')!=='0';
+function posaVeu(v){ veuOn=v; try{ localStorage.setItem('mina.intercom',v?'1':'0'); }catch(e){} if(!v&&window.speechSynthesis)speechSynthesis.cancel(); }
+function posaSo(v){ soOn=v; try{ localStorage.setItem('mina.so',v?'1':'0'); }catch(e){} }
 (function veuAvisos(){
   var css=document.createElement('style');
   css.textContent=
@@ -8259,18 +8260,15 @@ var soOn=true;
   var bSub=document.createElement('button'); bSub.id='btnSubtitols';
   row.appendChild(bVeu); row.appendChild(bSub); pill.appendChild(row);
   function pintaBotons(){
-    bVeu.textContent=veuOn?'🔊 Veu':'🔇 Veu'; bVeu.classList.toggle('off',!veuOn);
+    bVeu.textContent=soOn?'🔊 Sons':'🔇 Sons'; bVeu.classList.toggle('off',!soOn);
     bSub.textContent='💬 Subtítols'; bSub.classList.toggle('off',!subOn);
     if(!subOn)document.getElementById('subtitols').style.display='none';
   }
-  bVeu.addEventListener('click',function(e){ e.stopPropagation(); veuOn=!veuOn; soOn=veuOn;
-    localStorage.setItem('mina.veu',veuOn?'1':'0');
-    if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
-    pintaBotons(); });
+  bVeu.addEventListener('click',function(e){ e.stopPropagation(); posaSo(!soOn); pintaBotons(); });
   bSub.addEventListener('click',function(e){ e.stopPropagation(); subOn=!subOn;
     localStorage.setItem('mina.subtitols',subOn?'1':'0'); pintaBotons(); });
   window.addEventListener('keydown',function(e){
-    if(e.code==='KeyM'){ soOn=!soOn; if(!soOn&&window.speechSynthesis)speechSynthesis.cancel();
+    if(e.code==='KeyM'){ posaSo(!soOn);
       toast(soOn?'🔊 So activat':'🔇 So silenciat (M)',1.6); }
   });
 
@@ -8299,7 +8297,7 @@ var soOn=true;
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){ triaVeu('En Bernat'); };
   function parla(who,text){
     subtitola(who,text);
-    if(!veuOn||!soOn||!window.speechSynthesis)return;
+    if(!veuOn||!window.speechSynthesis)return;
     /* Sense cancel(): les frases fan cua i se senten senceres, una darrere l'altra.
        Abans cada frase tallava l'anterior i només se sentia l'última. */
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
@@ -8399,91 +8397,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     '<div id="bigMapPeu">Toca el mapa per posar una marca 📌 · toca una marca per treure-la · arrossega per moure\'t · ⚡ cable · 🚪 porta · 💧 llac · ▲ en Bernat</div>';
   document.body.appendChild(div);
   var cv=document.getElementById('bigMapCanvas');
-  var zoom=1, panX=0, panY=0, fitted=false;
-  window.resetBigMapView=function(){ zoom=1; panX=0; panY=0; };
-  function transform(){
-    var W=cv.width,H=cv.height;
-    /* Escala horitzontal més ampla que la vertical: la mina no és una
-       franja estreta i les etiquetes tenen lloc */
-    var sy=(H/338)*zoom, sx=Math.min(W/40,sy*2.6);
-    return {scale:sy,scaleX:sx,cx:W/2+panX,cy:20+112*sy+panY,W:W,H:H};
-  }
-  window.drawBigMap=function(){
-    var r=cv.getBoundingClientRect();
-    if(cv.width!==Math.round(r.width*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
-    var g=cv.getContext('2d'), t=transform(), s=t.scale;
-    function X(x){ return t.cx+x*t.scaleX; } function Y(z){ return t.cy-z*s; }
-    g.clearRect(0,0,t.W,t.H);
-    g.fillStyle='#10160f'; g.fillRect(0,0,t.W,t.H);
-    /* Bandes de galeria amb nom */
-    var bandes=[{nom:'SUPERFÍCIE · ruta de la superfície',z0:112,z1:6,c:'rgba(120,180,110,.13)'},
-      {nom:'La galeria de la boca',z0:6,z1:-38,c:'rgba(214,190,140,.10)'},
-      {nom:'Les trinxeres',z0:-38,z1:-80,c:'rgba(200,160,110,.13)'},
-      {nom:'Els túnels dels antics',z0:-80,z1:-122,c:'rgba(180,140,100,.10)'},
-      {nom:'La galeria inundada',z0:-122,z1:-164,c:'rgba(90,150,200,.14)'},
-      {nom:'Cambra del transformador',z0:-164,z1:-208,c:'rgba(220,120,80,.13)'}];
-    g.textAlign='left';
-    bandes.forEach(function(b){
-      g.fillStyle=b.c; g.fillRect(0,Y(b.z0),t.W,(b.z0-b.z1)*s);
-      g.fillStyle='rgba(255,233,176,.85)'; g.font='bold '+Math.max(21,4.2*s)+'px sans-serif';
-      g.fillText(b.nom,14,Y(b.z0)+Math.max(22,4.4*s));
-    });
-    /* Passadís principal i cambres laterals */
-    g.fillStyle='rgba(232,214,170,.34)';
-    g.fillRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
-    g.fillRect(X(4.6),Y(-97),9.4*t.scaleX,11*s);   /* cambra est galeria */
-    g.fillRect(X(-14),Y(-105),9.4*t.scaleX,11*s);  /* cambra oest galeria */
-    g.strokeStyle='rgba(255,233,176,.5)'; g.lineWidth=2;
-    g.strokeRect(X(-4.6),Y(112),9.2*t.scaleX,320*s);
-    /* Llacs de la galeria */
-    g.fillStyle='rgba(90,180,230,.65)';
-    g.fillRect(X(4.6),Y(2.5),6*t.scaleX,7*s); g.fillRect(X(-10.6),Y(-7.5),6*t.scaleX,7*s);
-    g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif'; g.textAlign='center';
-    g.fillText('Llac de l\'est',X(7.6),Y(4.2)); g.fillText('Llac de l\'oest',X(-7.6),Y(-13.5));
-    /* Parades de la ruta */
-    var parades=[[100,'Aparcament'],[82,'Centre d\'interpretació'],[64.4,'Mirador de la vall'],
-      [46.2,"Túnel d'entrada"],[22,'Pati de vagonetes'],[6.8,'Baixada a la mina']];
-    parades.forEach(function(p,i){
-      g.fillStyle='#9fd8ff'; g.beginPath(); g.arc(X(0),Y(p[0]),Math.max(6,0.7*s),0,7); g.fill();
-      g.fillStyle='#dff2ff'; g.font='bold '+Math.max(19,3.6*s)+'px sans-serif';
-      if(i%2===0){ g.textAlign='left'; g.fillText(p[1],X(5.6),Y(p[0])+6); }
-      else { g.textAlign='right'; g.fillText(p[1],X(-5.6),Y(p[0])+6); }
-    });
-    /* Portes, cables, tresors, tap */
-    gates.forEach(function(gt){
-      g.fillStyle=gt.open?'#51ff7a':'#ff5540';
-      g.fillRect(X(-4.6),Y(gt.z)-4,9.2*t.scaleX,8);
-      g.fillStyle='#fff'; g.textAlign='right';
-      g.fillText(gt.open?'porta oberta':'porta tancada',X(-5.4),Y(gt.z)+5);
-    });
-    cablePoints.forEach(function(c){
-      g.fillStyle=c.done?'#51ff7a':'#ffd23f';
-      g.beginPath(); g.arc(X(c.x),Y(c.z),Math.max(6,0.7*s),0,7); g.fill();
-      g.fillStyle='#23160a'; g.textAlign='center';
-      g.fillText('⚡',X(c.x),Y(c.z)+5);
-    });
-    treasures.forEach(function(tr){ if(tr.taken)return;
-      g.fillStyle='#ffe27a'; g.fillRect(X(tr.x)-6,Y(tr.z)-6,12,12); });
-    g.fillStyle='#ff3322'; g.beginPath(); g.arc(X(tapPoint.x),Y(tapPoint.z),Math.max(8,0.9*s),0,7); g.fill();
-    g.fillStyle='#ffb0a0'; g.textAlign='left'; g.fillText('EL TAP',X(tapPoint.x)+14,Y(tapPoint.z)+5);
-    /* Marques de l'usuari */
-    g.font='bold '+Math.max(24,4.6*s)+'px sans-serif'; g.textAlign='center';
-    mapMarks.forEach(function(m,i){
-      g.fillText('📌',X(m.x),Y(m.z));
-      g.fillStyle='#fff'; g.font='bold '+Math.max(15,3*s)+'px sans-serif';
-      g.fillText(String(i+1),X(m.x),Y(m.z)+Math.max(20,4*s));
-      g.font='bold '+Math.max(24,4.6*s)+'px sans-serif';
-    });
-    /* En Bernat */
-    var fx=-Math.sin(G.yaw),fz=-Math.cos(G.yaw);
-    g.save(); g.translate(X(G.px),Y(G.pz)); g.rotate(Math.atan2(fx,-fz));
-    g.fillStyle='#ffffff'; g.strokeStyle='#23160a'; g.lineWidth=3;
-    var r2=Math.max(13,1.5*s);
-    g.beginPath(); g.moveTo(0,-r2); g.lineTo(r2*0.7,r2*0.75); g.lineTo(0,r2*0.35); g.lineTo(-r2*0.7,r2*0.75);
-    g.closePath(); g.fill(); g.stroke(); g.restore();
-    g.fillStyle='#fff'; g.textAlign='left'; g.font='bold '+Math.max(16,3.2*s)+'px sans-serif';
-    g.fillText('En Bernat',14,t.H-16);
-  };
+  /* el dibuix, el zoom i el pas de punt tocat a lloc de la mina són a 96_z_mapa.js */
   /* Tocar: marca nova o treure la tocada; arrossegar: moure el mapa */
   var drag=null;
   cv.addEventListener('pointerdown',function(e){ drag={x:e.clientX,y:e.clientY,moved:false}; });
@@ -8491,12 +8405,11 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     if(!drag)return;
     var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
-    if(drag.moved){ panX+=dx*2; panY+=dy*2; drag.x=e.clientX; drag.y=e.clientY; drawBigMap(); }
+    if(drag.moved){ VISTA_MAPA.x+=dx*2; VISTA_MAPA.y+=dy*2; drag.x=e.clientX; drag.y=e.clientY; drawBigMap(); }
   });
   cv.addEventListener('pointerup',function(e){
     if(drag&&!drag.moved){
-      var r=cv.getBoundingClientRect(), t=transform();
-      var mx=((e.clientX-r.left)*2-t.cx)/t.scaleX, mz=(t.cy-(e.clientY-r.top)*2)/t.scale;
+      var r=cv.getBoundingClientRect(), q=puntDelMapa((e.clientX-r.left)*2,(e.clientY-r.top)*2); drag=null; if(!q)return; var mx=q.x, mz=q.z;
       var idx=-1;
       mapMarks.forEach(function(m,i){ if(Math.hypot(m.x-mx,m.z-mz)<3.2)idx=i; });
       if(idx>=0){ mapMarks.splice(idx,1); toast('📌 Marca treta',1.4); }
@@ -8506,10 +8419,9 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
     }
     drag=null;
   });
-  cv.addEventListener('wheel',function(e){ e.preventDefault();
-    zoom=Math.max(0.7,Math.min(6,zoom*(e.deltaY<0?1.15:0.87))); drawBigMap(); },{passive:false});
-  document.getElementById('bmMes').addEventListener('click',function(){ zoom=Math.min(6,zoom*1.3); drawBigMap(); });
-  document.getElementById('bmMenys').addEventListener('click',function(){ zoom=Math.max(0.7,zoom/1.3); drawBigMap(); });
+  cv.addEventListener('wheel',function(e){ e.preventDefault(); zoomMapa(e.deltaY<0?1.15:0.87); },{passive:false});
+  document.getElementById('bmMes').addEventListener('click',function(){ zoomMapa(1.4); });
+  document.getElementById('bmMenys').addEventListener('click',function(){ zoomMapa(1/1.4); });
   document.getElementById('bmNeteja').addEventListener('click',function(){ mapMarks=[]; saveMarks(); drawBigMap(); });
   document.getElementById('bmTanca').addEventListener('click',closeBigMap);
   window.addEventListener('keydown',function(e){
@@ -8907,7 +8819,7 @@ updateCamera=function(dt){
     +'<div class="foldBody">'
     +'<div class="row"><label for="iniLlum">☀️ Brillantor</label>'
     +'<input id="iniLlum" type="range" min="50" max="210" step="5"><span class="val" id="iniLlumVal"></span></div>'
-    +'<div class="row"><label>🔊 So i veu</label><button type="button" class="tog" id="iniSo"></button></div>'
+    +'<div class="row"><label>🔊 Sons</label><button type="button" class="tog" id="iniSo"></button></div>'
     +'<div class="row"><label>💬 Subtítols</label><button type="button" class="tog" id="iniSub"></button></div>'
     +'</div></div>'
     +'<div class="fold" id="foldCom"><button type="button">🎮 COM ES JUGA <span class="chev">▾</span></button>'
@@ -8939,18 +8851,12 @@ updateCamera=function(dt){
       hudSlider.dispatchEvent(new Event('input',{bubbles:true})); }
   });
 
-  /* So i veu: mateix interruptor que el botó 🔊 del HUD */
+  /* Sons: mateix interruptor que el botó 🔊 del HUD */
   var iniSo=document.getElementById('iniSo');
-  function pintaSo(){ iniSo.textContent=(typeof veuOn!=='undefined'&&veuOn)?'Activat 🔊':'Silenciat 🔇'; }
+  function pintaSo(){ iniSo.textContent=soOn?'Activats 🔊':'Silenciats 🔇'; }
   pintaSo();
   iniSo.addEventListener('click',function(){
-    if(typeof veuOn!=='undefined'){
-      veuOn=!veuOn; soOn=veuOn;
-      try{ localStorage.setItem('mina.veu',veuOn?'1':'0'); }catch(e){}
-      if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
-      if(typeof ambGain!=='undefined'&&ambGain)ambGain.gain.value=soOn?0.5:0;
-      if(typeof pintaBotons==='function')pintaBotons();
-    }
+    posaSo(!soOn);
     pintaSo();
   });
 
@@ -9486,114 +9392,6 @@ function fesPersona(qui,pare,x,z){
   };
 })();
 
-/* Mapa global com a planta de galeries en vista lateral 2D:
-   superfície a dalt, les galeries apilats a sota com un tall de la muntanya.
-   El galeria actual brilla, els visitats es veuen, els no començats foscos. */
-(function mapaLateral(){
-  var galeries=[
-    {n:0,nom:'SUPERFÍCIE',z0:112,z1:6,icon:'🏔️'},
-    {n:1,nom:'La galeria de la boca',z0:6,z1:-38,icon:'⚡'},
-    {n:2,nom:'Les trinxeres',z0:-38,z1:-80,icon:'⚠️'},
-    {n:3,nom:'Els túnels dels antics',z0:-80,z1:-122,icon:'🗝️'},
-    {n:4,nom:'La galeria inundada',z0:-122,z1:-164,icon:'💧'},
-    {n:5,nom:'Cambra del transformador',z0:-164,z1:-208,icon:'🔌'}
-  ];
-  window.drawBigMap=function(){
-    var cv=document.getElementById('bigMapCanvas');
-    var r=cv.getBoundingClientRect();
-    if(cv.width!==Math.round(r.width*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
-    var W=cv.width,H=cv.height,g=cv.getContext('2d');
-    var actual=floorAt(G.pz).n;
-    var maxPis=parseInt(localStorage.getItem('mina.zonaMax')||'0',10);
-    if(actual>maxPis){ maxPis=actual; localStorage.setItem('mina.zonaMax',String(maxPis)); }
-    g.clearRect(0,0,W,H);
-    /* Cel i muntanya en tall lateral */
-    var sky=g.createLinearGradient(0,0,0,H*0.3);
-    sky.addColorStop(0,'#7db8dd'); sky.addColorStop(1,'#dceefb');
-    g.fillStyle=sky; g.fillRect(0,0,W,H*0.24);
-    g.fillStyle='#3d4a55';
-    g.beginPath(); g.moveTo(0,H); g.lineTo(0,H*0.24);
-    g.lineTo(W*0.22,H*0.10); g.lineTo(W*0.42,H*0.20); g.lineTo(W*0.62,H*0.08);
-    g.lineTo(W*0.82,H*0.19); g.lineTo(W,H*0.24); g.lineTo(W,H); g.closePath(); g.fill();
-    g.fillStyle='#f4f8fb';
-    g.beginPath(); g.moveTo(W*0.17,H*0.145); g.lineTo(W*0.22,H*0.10); g.lineTo(W*0.27,H*0.145);
-    g.lineTo(W*0.235,H*0.13); g.lineTo(W*0.22,H*0.155); g.lineTo(W*0.205,H*0.13); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(W*0.57,H*0.125); g.lineTo(W*0.62,H*0.08); g.lineTo(W*0.67,H*0.125);
-    g.lineTo(W*0.635,H*0.11); g.lineTo(W*0.62,H*0.135); g.lineTo(W*0.605,H*0.11); g.closePath(); g.fill();
-    var x0=W*0.07,x1=W*0.93,top=H*0.26,rowH=(H*0.68)/6;
-    galeries.forEach(function(p,i){
-      var y=top+i*rowH, visitat=p.n<=maxPis, esActual=p.n===actual;
-      /* Galeria de la galeria */
-      g.fillStyle=esActual?'rgba(255,210,90,.92)':(visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)');
-      var gy=y+rowH*0.34, gh=rowH*0.4;
-      /* Circuit en S: el túnel serpenteja, entra per un cantó i surt per l'altre */
-      g.strokeStyle=g.fillStyle; g.lineWidth=gh; g.lineCap='round'; g.lineJoin='round';
-      g.beginPath();
-      for(var sx=0;sx<=40;sx++){
-        var t=sx/40, px=x0+(x1-x0)*t;
-        var py=gy+gh/2+Math.sin(t*Math.PI*3+(i%2)*Math.PI)*gh*0.85;
-        if(sx===0)g.moveTo(px,py); else g.lineTo(px,py);
-      }
-      g.stroke();
-      if(esActual){ g.strokeStyle='rgba(255,242,176,.5)'; g.lineWidth=5; g.stroke(); }
-      /* Pou que connecta amb el galeria de sota */
-      if(i<5){ g.fillStyle=visitat?'rgba(232,214,170,.55)':'rgba(20,24,30,.82)';
-        g.fillRect(x1-26,gy+gh,20,rowH*0.62); }
-      /* Nom i estat */
-      g.textAlign='left'; g.fillStyle=visitat?'#ffe9b0':'rgba(200,210,220,.45)';
-      g.font='bold '+Math.max(24,rowH*0.3)+'px sans-serif';
-      g.font='bold '+Math.round(Math.min(rowH*0.26,W*0.045))+'px sans-serif';
-      g.fillText(p.icon+' '+p.nom,x0,y+rowH*0.2);
-      function ZX(z){ return x0+(p.z0-z)/(p.z0-p.z1)*(x1-x0); }
-      {
-        /* Interruptors de la galeria, sempre indicats: vermell pendent, verd fet */
-        cablePoints.filter(function(c){return c.floor===p.n;}).forEach(function(c){
-          g.fillStyle=c.done?'#51ff7a':'#ff5540';
-          g.beginPath(); g.arc(ZX(c.z),gy+gh/2,Math.max(11,rowH*0.15),0,7); g.fill();
-          g.fillStyle='#23160a'; g.textAlign='center';
-          g.font='bold '+Math.max(17,rowH*0.22)+'px sans-serif';
-          g.fillText('⚡',ZX(c.z),gy+gh/2+7);
-        });
-        /* Portes */
-        gates.forEach(function(gt){
-          if(gt.z<=p.z0&&gt.z>p.z1){
-            g.fillStyle=gt.open?'#51ff7a':'#ff5540';
-            g.fillRect(ZX(gt.z)-4,gy-4,8,gh+8);
-          }
-        });
-        /* Marques 📌 */
-        g.font='bold '+Math.max(22,rowH*0.3)+'px sans-serif'; g.textAlign='center';
-        mapMarks.forEach(function(m){
-          if(m.z<=p.z0&&m.z>p.z1)g.fillText('📌',ZX(m.z),gy-6);
-        });
-      }
-      if(!visitat){
-        g.fillStyle='rgba(200,210,220,.5)'; g.textAlign='center';
-        g.font='bold '+Math.max(26,rowH*0.36)+'px sans-serif';
-        g.fillText('? ? ?',W/2,gy+gh/2+10);
-      }
-      /* Ascensor de subministraments (galeria de la boca) */
-      if(p.n===1&&typeof elevator!=='undefined'){
-        var ex=ZX(elevator.z);
-        g.font='bold '+Math.max(22,rowH*0.3)+'px sans-serif'; g.textAlign='center';
-        g.fillText('🛗',ex,gy-8);
-      }
-      /* En Bernat */
-      if(esActual){
-        var bx=ZX(Math.max(p.z1,Math.min(p.z0,G.pz)));
-        g.fillStyle='#fff'; g.strokeStyle='#23160a'; g.lineWidth=3;
-        g.beginPath(); g.arc(bx,gy+gh/2,Math.max(14,rowH*0.19),0,7); g.fill(); g.stroke();
-        g.font='bold '+Math.max(20,rowH*0.27)+'px sans-serif'; g.textAlign='center';
-        g.fillText('⛏️',bx,gy+gh/2+8);
-      }
-    });
-    /* Progrés global */
-    var fets=cablePoints.filter(function(c){return c.done;}).length;
-    g.fillStyle='#ffe9b0'; g.textAlign='center';
-    g.font='bold '+Math.round(W*0.042)+'px sans-serif';
-    g.fillText('Quadres '+fets+' de '+cablePoints.length+' · 🛗 ascensor',W/2,H-18);
-  };
-})();
 
 /* ===== 96_z_mapa.js ===== */
 /* ================= EL MAPA DE DEBÒ (v12) =================
@@ -9606,31 +9404,40 @@ function pintaCircuits(g,X,Y,k,color,n){
 var _ruta={t:-9,r:null,x:0,z:0};
 function rutaViva(x,z){ if(elapsed-_ruta.t>0.35||elapsed<_ruta.t||Math.hypot(x-_ruta.x,z-_ruta.z)>0.5){ _ruta={t:elapsed,r:rutaCap(x,z),x:x,z:z}; } return _ruta.r; }
 var CURT={quadra:'Quadra',llumeria:'Llumeria',menjador:'Menjador',bastides:'Bastides',tall:'Gran tall',refugi:'Refugi',polvori:'Polvorí',vagonetes:'Vagonetes',geoda:'Geoda',arcs:'Arcs',bosc:'Bosc de pedra',pintures:'Pintures',forn:'Forn',mirall:'Mirall',gerres:'Gerres',canal:'Canal',llac:'Llac cec',cascada:'Cascada',sifo:'Canonades',jardi:'Jardí de llum',arrels:'Arrels',bombes:'Bombes',taller:'Taller',comandament:'Comandament',arxiu:'Arxiu',pou:'Pou mestre',campana:'Campana'};
+/* vista: z ampliació, x i y desplaçament en píxels del llenç */
+var VISTA_MAPA={z:1,x:0,y:0}, CASELLES=[];
+window.resetBigMapView=function(){ VISTA_MAPA.z=1; VISTA_MAPA.x=0; VISTA_MAPA.y=0; };
+function zoomMapa(q){ var cv=document.getElementById('bigMapCanvas'), V=VISTA_MAPA, z=Math.max(1,Math.min(5,V.z*q)), r=z/V.z; V.x=cv.width/2-(cv.width/2-V.x)*r; V.y=cv.height/2-(cv.height/2-V.y)*r; V.z=z; drawBigMap(); }
+function puntDelMapa(px,py){ var V=VISTA_MAPA, x=(px-V.x)/V.z, y=(py-V.y)/V.z, r=null; CASELLES.forEach(function(c){ if(c.vist&&x>=c.x0&&x<=c.x0+c.w&&y>=c.top&&y<=c.top+c.h)r={x:(x-c.cx)/c.k,z:c.z0-(y-c.cy)/c.k}; }); return r; }
+function rodo(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 window.drawBigMap=function(){
   var cv=document.getElementById('bigMapCanvas'), r=cv.getBoundingClientRect(); if(cv.width!==Math.round(r.width*2)||cv.height!==Math.round(r.height*2)){ cv.width=Math.round(r.width*2); cv.height=Math.round(r.height*2); }
   var W=cv.width,H=cv.height,g=cv.getContext('2d'), actual=G.pz>6?0:floorAt(G.pz).n, maxPis=Math.max(actual,gates.filter(function(q){return q.open;}).length+1);
   var NOMS=['','La galeria de la boca','Les trinxeres','Els túnels dels antics','La galeria inundada','Cambra del transformador'], Z0=[0,6,-42,-84,-126,-167], Z1=[0,-40,-82,-124,-166,-210];
-  g.fillStyle='#17130f'; g.fillRect(0,0,W,H); var fila=(H-46)/5, k=Math.min(W*0.96/122,(fila-34)/46), f=Math.round(Math.max(20,Math.min(30,fila*0.13)));
+  var V=VISTA_MAPA; V.x=Math.min(0,Math.max(W-W*V.z,V.x)); V.y=Math.min(0,Math.max(H-H*V.z,V.y)); g.setTransform(1,0,0,1,0,0); g.fillStyle='#1c1209'; g.fillRect(0,0,W,H); g.setTransform(V.z,0,0,V.z,V.x,V.y);
+  /* en vertical, un nivell sota l'altre; en apaïsat, tres i dos */
+  var cols=W/H>1.25?3:1, fila=(H-6)/Math.ceil(5/cols), cw=(W-6)/cols, k=Math.min(cw*0.94/122,(fila-48)/46), f=Math.round(Math.max(20,Math.min(30,fila*0.13))); CASELLES=[];
   var ob=G.px<60&&window.objectiveTarget?window.objectiveTarget():null, ru=ob&&G.pz<=6?rutaCap(ob.x,ob.z):null;
   for(var n=1;n<=5;n++){
-    var top=(n-1)*fila+6, cy=top+32+((fila-34)-46*k)/2, vist=n<=maxPis; function X(x){return W/2+x*k;} function Y(z){return cy+(Z0[n]-z)*k;}
-    g.save(); g.beginPath(); g.rect(0,top,W,fila-4); g.clip(); g.fillStyle=n===actual?'#2e251a':'#211b15'; g.fillRect(6,top,W-12,fila-8);
-    if(vist){ g.save(); g.beginPath(); g.rect(0,top+30,W,fila-38); g.clip();
-      pintaCircuits(g,X,Y,k,n===actual?'#d9b777':'#9a8560',n);
-      g.fillStyle=n===actual?'#d9b777':'#9a8560'; g.fillRect(X(-4.6),Y(Z0[n]),9.2*k,(Z0[n]-Z1[n])*k);
+    var ci=(n-1)%cols, x0=6+ci*cw+(cols===3&&n>3?cw/2:0), w=cw-6, mig=x0+w/2, top=Math.floor((n-1)/cols)*fila+6, cy=top+36+((fila-48)-46*k)/2, vist=n<=maxPis; CASELLES.push({x0:x0,w:w,top:top,h:fila-6,cx:mig,cy:cy,k:k,z0:Z0[n],vist:vist}); function X(x){return mig+x*k;} function Y(z){return cy+(Z0[n]-z)*k;}
+    g.save(); rodo(g,x0+2,top+2,w-4,fila-10,22); g.fillStyle=n===actual?'#4a3418':'#33230f'; g.fill(); g.lineWidth=n===actual?4:2; g.strokeStyle=n===actual?'#ffc85a':'rgba(255,190,90,.4)'; g.stroke(); g.clip();
+    if(vist){ g.save(); g.beginPath(); g.rect(x0,top+32,w,fila-42); g.clip();
+      pintaCircuits(g,X,Y,k,n===actual?'#ffd98a':'#b08a50',n);
+      g.fillStyle=n===actual?'#ffd98a':'#b08a50'; g.fillRect(X(-4.6),Y(Z0[n]),9.2*k,(Z0[n]-Z1[n])*k);
       ESFONDRES.forEach(function(z){ if(z<Z0[n]&&z>Z1[n]){ g.fillStyle='#4a3a2c'; g.fillRect(X(-4.6),Y(z+1.6),9.2*k,3.2*k); } });
       if(ru&&n===actual){ g.strokeStyle='#2f8f4a'; g.lineWidth=Math.max(4,k*0.8); g.setLineDash([k*1.6,k*1.6]); g.beginPath(); ru.pts.forEach(function(p,i){ g[i?'lineTo':'moveTo'](X(p.x),Y(p.z)); }); g.stroke(); g.setLineDash([]); }
       g.textAlign='center'; g.font='bold '+Math.round(f*0.72)+'px sans-serif';
-      SALES.forEach(function(s){ if(s.n!==n)return; var am=cablePoints.some(function(c){return Math.hypot(c.x-s.x,c.z-s.z)<9;}), ty=Y(s.z)+f*(am?1.35:0.28), mx=Math.max(70,Math.min(W-70,X(s.x))); if(s.vista){ g.lineWidth=6; g.strokeStyle='rgba(20,14,8,.9)'; g.strokeText(CURT[s.id],mx,ty); g.fillStyle='#fff1cf'; g.fillText(CURT[s.id],mx,ty); } else { g.fillStyle='#5a4628'; g.fillText('?',X(s.x),ty); } });
+      SALES.forEach(function(s){ if(s.n!==n)return; var am=cablePoints.some(function(c){return Math.hypot(c.x-s.x,c.z-s.z)<9;}), ty=Y(s.z)+f*(am?1.35:0.28), mx=Math.max(x0+70,Math.min(x0+w-70,X(s.x))); if(s.vista){ g.lineWidth=6; g.strokeStyle='rgba(20,14,8,.9)'; g.strokeText(CURT[s.id],mx,ty); g.fillStyle='#fff1cf'; g.fillText(CURT[s.id],mx,ty); } else { g.fillStyle='#5a4628'; g.fillText('?',X(s.x),ty); } });
       gates.forEach(function(q){ if(q.z<=Z0[n]&&q.z>Z1[n]){ g.fillStyle=q.open?'#51ff7a':'#ff5540'; g.fillRect(X(-4.6),Y(q.z)-4,9.2*k,8); } });
       cablePoints.forEach(function(c){ if(c.floor!==n)return; g.fillStyle=c.done?'#51ff7a':'#ff5540'; g.beginPath(); g.arc(X(c.x),Y(c.z),f*0.5,0,7); g.fill(); g.fillStyle='#23160a'; g.font='bold '+Math.round(f*0.7)+'px sans-serif'; g.fillText('⚡',X(c.x),Y(c.z)+f*0.25); });
       g.font=f+'px sans-serif'; mapMarks.forEach(function(q){ if(q.z<=Z0[n]&&q.z>Z1[n])g.fillText('📌',X(q.x),Y(q.z)); }); if(n===1)g.fillText('🛗',X(-9),Y(-6));
       if(n===actual){ g.save(); g.translate(X(G.px),Y(G.pz)); g.rotate(-G.yaw); g.fillStyle='#fff'; g.strokeStyle='#23160a'; g.lineWidth=4; g.beginPath(); g.moveTo(0,-f*0.75); g.lineTo(f*0.5,f*0.55); g.lineTo(0,f*0.25); g.lineTo(-f*0.5,f*0.55); g.closePath(); g.stroke(); g.fill(); g.restore(); }
       g.restore(); }
-    else { g.fillStyle='#5a4c3a'; g.textAlign='center'; g.font='bold '+f+'px sans-serif'; g.fillText('? ? ?',W/2,top+fila*0.55); }
-    g.textAlign='left'; g.fillStyle=vist?'#ffe9b0':'#6e6252'; g.font='bold '+Math.round(f*0.85)+'px sans-serif'; g.fillText(n+' · '+NOMS[n],16,top+f+2); g.restore();
+    else { g.fillStyle='#8a6a3c'; g.textAlign='center'; g.font='bold '+f+'px sans-serif'; g.fillText('? ? ?',mig,top+fila*0.55); }
+    g.textAlign='left'; g.fillStyle=vist?'#ffe9b0':'#a08458'; g.font='bold '+Math.round(f*0.85)+'px sans-serif'; g.fillText(n+' · '+NOMS[n],x0+20,top+f+8); g.restore();
   }
-  g.fillStyle='#ffe9b0'; g.textAlign='center'; g.font='bold '+f+'px sans-serif'; g.fillText('Quadres '+cablePoints.filter(function(c){return c.done;}).length+' de '+cablePoints.length+' · Sales '+SALES.filter(function(s){return s.vista;}).length+' de '+SALES.length,W/2,H-12);
+  g.setTransform(1,0,0,1,0,0);
+  document.getElementById('bigMapPeu').innerHTML='<b>Quadres '+cablePoints.filter(function(c){return c.done;}).length+' de '+cablePoints.length+'</b><b>Sales '+SALES.filter(function(s){return s.vista;}).length+' de '+SALES.length+'</b><span>Toca un túnel per posar una marca 📌</span>';
 };
 
 /* ===== 97_hud_mobil.js ===== */
@@ -9700,7 +9507,8 @@ window.drawBigMap=function(){
   bCfg.setAttribute('aria-label','Configuració'); hud.appendChild(bCfg);
   var panell=document.createElement('div'); panell.id='panellConfig';
   panell.innerHTML='<div class="card"><h2>⚙️ Configuració</h2>'+
-    '<div class="fila"><span>Veu i sons</span><button id="cfgVeu"></button></div>'+
+    '<div class="fila"><span>Sons</span><button id="cfgVeu"></button></div>'+
+    '<div class="fila"><span>Intercomunicador (veu)</span><button id="cfgInter"></button></div>'+
     '<div class="fila"><span>Subtítols</span><button id="cfgSub"></button></div>'+
     '<div id="cfgLlum"></div>'+
     '<button class="tanca" id="cfgTanca">Fet</button></div>';
@@ -9709,9 +9517,10 @@ window.drawBigMap=function(){
   var llumRow2=document.getElementById('llumRow2');
   if(llumRow2)document.getElementById('cfgLlum').appendChild(llumRow2);
   function syncCfg(){
+    document.getElementById('cfgInter').textContent=veuOn?'Encès':'Apagat';
     var bv=document.getElementById('btnVeu'), bs=document.getElementById('btnSubtitols');
     document.getElementById('cfgVeu').textContent=
-      (bv&&bv.textContent.indexOf('🔇')>=0)?'Silenciat':'Activat';
+      (bv&&bv.textContent.indexOf('🔇')>=0)?'Silenciats':'Activats';
     document.getElementById('cfgSub').textContent=
       (bs&&bs.classList.contains('actiu'))?'Activats':'Desactivats';
   }
@@ -9720,6 +9529,7 @@ window.drawBigMap=function(){
   panell.addEventListener('click',function(e){ if(e.target===panell)panell.style.display='none'; });
   document.getElementById('cfgVeu').addEventListener('click',function(){
     var bv=document.getElementById('btnVeu'); if(bv)bv.click(); syncCfg(); });
+  document.getElementById('cfgInter').addEventListener('click',function(){ alternaVeu(); syncCfg(); });
   document.getElementById('cfgSub').addEventListener('click',function(){
     var bs=document.getElementById('btnSubtitols'); if(bs)bs.click(); syncCfg(); });
 
@@ -10186,7 +9996,7 @@ resetGame=(function(_r){ return function(){ _r(); FITXES.forEach(function(f){f.f
 (function pistes(){
   var css=document.createElement('style');
   css.textContent='#pista{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(92vw,430px);box-sizing:border-box;z-index:8;display:none;pointer-events:none;text-align:center;background:rgba(16,11,7,.9);border:2px solid #ffc84a;border-radius:14px;padding:10px 14px;color:#fff1cf;font-size:15px;line-height:1.35}#pista b{color:#ffd76a}'+
-    '@media (orientation:portrait){#pista{left:12px;transform:none;bottom:calc(238px + env(safe-area-inset-bottom,0px));max-width:72vw}}body.pista #toast,body.pista #objective{display:none!important}body.escena #pista{display:none!important}#btnDyn{width:74px!important;height:74px!important;font-size:11px!important}#btnDyn.ara{background:#ffc84a!important;color:#2a1608!important;box-shadow:0 0 0 6px rgba(255,200,74,.45)}';
+    '@media (orientation:portrait){#pista{left:12px;transform:none;bottom:calc(238px + env(safe-area-inset-bottom,0px));max-width:72vw}}body.pista #toast,body.pista #objective{display:none!important}body.escena #pista{display:none!important}#btnDyn.ara{background:#ffc84a!important;color:#2a1608!important;box-shadow:0 0 0 6px rgba(255,200,74,.45)}';
   document.head.appendChild(css);
   var el=document.createElement('div'); el.id='pista'; el.setAttribute('role','status'); document.body.appendChild(el);
   /* una caixa abans de cada paret; a la galeria (la primera) sempre s'hi arriba */
@@ -10274,6 +10084,60 @@ resetGame=(function(_r){ return function(){ _r(); FITXES.forEach(function(f){f.f
     [[-2.2,3.1,4.5,46],[2.4,3,-1,60],[-1.5,3,-9,60]].forEach(function(q,i){ var r=llumsReals[i]; if(!r)return; r.l.position.set(q[0]+corba(q[2],q[0]),q[1],q[2]); r.l.color.setHex(0xffa040); r.l.intensity=q[3]*(0.94+Math.sin(elapsed*5+i*2)*0.06); r.l.distance=20; });
   }; })(preparaRender);
 })();
+
+/* ===== 98_quadern_mapa.js ===== */
+/* ================= QUADERN, MAPA I INTERCOMUNICADOR (v16) =================
+   Demanat per l'usuari: el quadern i el mapa amb el mateix estil que els
+   botons i la vida (fusta fosca, vora daurada, or per al que està actiu), i
+   la veu apagada fins que s'encén l'intercomunicador del HUD. */
+(function quadernMapa(){
+  var FUSTA='radial-gradient(circle at 50% 40%,rgba(60,42,22,.96),rgba(30,20,12,.97))', VORA='2px solid rgba(255,190,90,.6)', OR='radial-gradient(circle at 35% 30%,#ffd98a,#b97e2e)', MARC='background:linear-gradient(180deg,#3a2814,#22160b);border:3px solid #c99542;border-radius:28px;box-shadow:0 0 0 100vmax rgba(8,5,2,.74),0 18px 50px rgba(0,0,0,.6);box-sizing:border-box;';
+  var BOTO='pointer-events:auto;min-height:44px;min-width:44px;box-sizing:border-box;padding:4px 14px!important;border-radius:22px;background:'+FUSTA+';border:'+VORA+';color:#ffe9b0;font-weight:800;font-size:14px!important;font-family:inherit;white-space:nowrap;opacity:1;cursor:pointer';
+  var css=document.createElement('style');
+  css.textContent='.qmCap{display:flex;gap:8px;align-items:center;flex:none}.qmCap i{flex:1}.qmCap button,#bigMapHead button,#panellConfig .fila button{'+BOTO+'}.qmCap .actiu,#panellConfig .tanca{background:'+OR+'!important;color:#2a1608!important;border:2px solid rgba(255,233,176,.85)!important}.qmCap .x{padding:0!important;width:44px;font-size:18px!important}'+
+  '#bigMap{inset:calc(14px + env(safe-area-inset-top,0px)) max(14px,calc(50vw - 450px)) calc(14px + env(safe-area-inset-bottom,0px));padding:12px;gap:8px;overflow:visible;'+MARC+'}'+
+  '#bigMapHead{margin:0;padding:0;background:none;gap:6px;flex:none;flex-wrap:wrap}#bigMapHead .tab{opacity:1}@media (orientation:portrait){#hud:has(#gpsBox:not(.minimitzat)) #story{left:8px!important;transform:none!important;width:calc(100vw - 150px)!important}}#bigMapHead>span,#bigMapHead #bmTanca,#bigMapHead .aQuadern{display:none!important}#bigMapHead #bmMes,#bigMapHead #bmMenys{padding:0!important;font-size:20px!important}'+
+  '#bigMapCanvas{border:'+VORA+';border-radius:18px;box-sizing:border-box}#bigMapPeu{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;color:#ffe9b0;font-size:13px;flex:none}#bigMapPeu b{color:#ffd98a}'+
+  '#journal{z-index:30;background:none;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box}#journal .book{width:min(900px,100%);height:100%;max-height:none;padding:0 14px 16px;color:#f4e3bd;font-family:inherit;scrollbar-color:#c99542 transparent;'+MARC+'}'+
+  '#journal .qmCap{position:sticky;top:0;z-index:2;margin:0 -14px;padding:12px 12px 10px;background:#3a2814}#journal h2,#journal .close{display:none}#journal .sub{margin:4px 2px 0;color:#d9bd86;font-size:13px}'+
+  '#journal h3{margin:18px 0 8px;border:0;color:#ffd98a;font-size:16px}#journal .clue,#journal .e{background:rgba(20,12,5,.6);border:1px solid rgba(255,190,90,.4);border-radius:16px;padding:11px 14px;color:#f4e3bd;font-size:14.5px;line-height:1.45}#journal .clue{border:'+VORA+'}#journal .e b{color:#ffd98a}#journal .clue b{color:#ffd98a}'+
+  '#journal .buits{display:flex;flex-wrap:wrap;gap:7px;grid-column:1/-1}#journal .buits span{width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px dashed rgba(255,190,90,.45);color:#c9a566;display:flex;align-items:center;justify-content:center;font-weight:800}'+
+  '#gpsBox:not(.minimitzat){top:calc(66px + env(safe-area-inset-top,0px));background:'+FUSTA+';border:'+VORA+';border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.5);padding:8px 7px 7px}#gpsBox:before{display:none!important}#gpsBox #gpsObj{color:#ffe9b0}#gpsBox #gpsMin{width:36px;height:36px;top:-14px;right:-4px;background:'+OR+';border:2px solid rgba(255,233,176,.85)}'+
+  '#panellConfig .card{'+MARC+'color:#ffe9b0}#panellConfig h2{color:#ffd98a}#panellConfig .fila,#panellConfig #llumRow2{border-top:1px solid rgba(255,190,90,.25)}#panellConfig .tanca{border-radius:24px}#panellConfig input[type=range]{accent-color:#ffc84a}'+
+  '#btnInter{position:absolute;left:8px;top:calc(62px + env(safe-area-inset-top,0px));z-index:22;width:48px;height:48px;padding:0;border-radius:50%;background:'+FUSTA+';border:'+VORA+';color:#ffe9b0;pointer-events:auto;display:flex;align-items:center;justify-content:center}#btnInter svg{width:28px;height:28px}#btnInter .ones{display:none}#btnInter.ences{background:'+OR+';color:#2a1608;border-color:rgba(255,233,176,.85)}#btnInter.ences .ones{display:inline}#btnInter.ences .ratlla{display:none}body.escena #btnInter{display:none}'+
+  '@media (max-height:520px){#gpsBox:not(.minimitzat){top:calc(8px + env(safe-area-inset-top,0px));right:98px}#bigMap{gap:6px;padding:8px 10px}#bigMap .qmCap{position:absolute;left:10px;right:10px;top:8px}#bigMapHead{justify-content:center;flex-wrap:nowrap;margin:0 54px 0 246px;overflow-x:auto;justify-content:flex-start}#bigMapHead button{flex:none}}';
+  document.head.appendChild(css);
+
+  /* capçalera igual a tots dos: dues pestanyes i tancar */
+  function cap(actiu,mapa,quadern,tanca){
+    var c=document.createElement('div'); c.className='qmCap';
+    [['🗺️ Mapa',mapa,actiu==='mapa'],['📓 Quadern',quadern,actiu==='quadern']].forEach(function(q){ var b=document.createElement('button'); b.textContent=q[0]; if(q[2]){ b.className='actiu'; b.setAttribute('aria-current','page'); } else b.addEventListener('click',q[1]); c.appendChild(b); });
+    c.appendChild(document.createElement('i')); var x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.setAttribute('aria-label','Tanca'); x.addEventListener('click',tanca); c.appendChild(x); return c;
+  }
+  var bm=document.getElementById('bigMap'), head=document.getElementById('bigMapHead');
+  [].forEach.call(head.querySelectorAll('button'),function(b){ if(b.textContent.indexOf('Quadern')>=0)b.classList.add('aQuadern'); });
+  document.getElementById('bmMes').setAttribute('aria-label','Amplia'); document.getElementById('bmMenys').setAttribute('aria-label','Allunya'); document.getElementById('bmNeteja').setAttribute('aria-label','Treu totes les marques');
+  bm.insertBefore(cap('mapa',null,function(){ closeBigMap(); if(G.mode==='playing')toggleJournal(); },closeBigMap),head);
+  toggleJournal=(function(_t){ return function(){ _t(); if(G.mode!=='quadern')return;
+    var book=document.querySelector('#journal .book'); book.insertBefore(cap('quadern',function(){ toggleJournal(); openBigMap(); },null,function(){ toggleJournal(); }),book.firstChild);
+    /* el que falta: una moneda buida per peça, no una llista de línies iguals */
+    [].forEach.call(book.querySelectorAll('.grid'),function(g){ var off=g.querySelectorAll('.off'), n=off.length; if(!n)return; [].forEach.call(off,function(o){o.remove();}); var d=document.createElement('div'); d.className='buits'; d.setAttribute('role','img'); d.setAttribute('aria-label',n+' per descobrir'); for(var i=0;i<n;i++)d.innerHTML+='<span>?</span>'; g.appendChild(d); });
+  }; })(toggleJournal);
+
+  /* intercomunicador */
+  var b=document.createElement('button'); b.id='btnInter';
+  b.innerHTML='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9V3"/><rect x="7" y="9" width="11" height="16" rx="3"/><path d="M10.500 13h4M10.500 16h4"/><circle cx="12.500" cy="20.500" r="1.200" fill="currentColor"/><g class="ones"><path d="M21 11.500a4 4 0 0 1 0 5M24 9a8 8 0 0 1 0 10"/></g><path class="ratlla" d="M4 4L24 25" stroke="#ff6a4a" stroke-width="2.800"/></svg>';
+  document.getElementById('hud').appendChild(b);
+  function pinta(){ b.classList.toggle('ences',veuOn); b.setAttribute('aria-pressed',veuOn?'true':'false'); b.setAttribute('aria-label',veuOn?'Intercomunicador encès: apaga la veu':'Intercomunicador apagat: encén la veu'); }
+  alternaVeu=function(){ posaVeu(!veuOn); pinta();
+    /* en encendre'l, es llegeix la frase que hi ha a la pantalla */
+    if(veuOn&&storyTimer>0&&storyEl.style.display!=='none')bernatParla(document.getElementById('storyWho').textContent,document.getElementById('storyText').textContent);
+    toast(veuOn?'Intercomunicador encès':'Intercomunicador apagat',1.6); };
+  b.addEventListener('click',function(e){ e.stopPropagation(); alternaVeu(); b.blur(); });
+  window.addEventListener('keydown',function(e){ if(e.code==='KeyV'&&!e.repeat&&G.mode==='playing')alternaVeu(); });
+  pinta();
+})();
+var alternaVeu;
 
 /* ===== 98_quadres.js ===== */
 /* ================= QUADRES ELÈCTRICS (v11) =================
@@ -10705,6 +10569,46 @@ var via=null, VIATGES=[
   resetGame=(function(_r){ return function(){ via=null; hv.style.display='none'; _r(); VIATGES.forEach(function(V){ V.fet=false; V.im.visible=false; V.g.position.set(0,FY(V.de)+0.22,V.de); V.g.rotation.set(0,0,0); }); }; })(resetGame);
 })();
 var iniciaPasseig, dibuixaVia;
+
+/* ===== 98_vida.js ===== */
+/* ================= INDICADOR DE VIDA (v15) =================
+   Demanat per l'usuari: el mateix estil gràfic que els botons. Fusta fosca
+   rodona, vora daurada i la bola d'or del joystick, aquí amb un cor. Aigua,
+   menjar i aire són botonets rodons que només surten quan cal mirar-los. */
+(function vidaBotons(){
+  var FUSTA='radial-gradient(circle at 50% 40%,rgba(60,42,22,.9),rgba(30,20,12,.92))', VORA='2px solid rgba(255,190,90,.6)', OR='radial-gradient(circle at 35% 30%,#ffd98a,#b97e2e)';
+  var css=document.createElement('style');
+  css.textContent='#hudPill,#hudPill.vidaBaixa{background:none;border:0;padding:0;margin-left:60px;min-width:0;max-width:calc(100vw - 136px);width:206px;backdrop-filter:none;animation:none;display:flex;flex-direction:column;gap:5px;align-items:flex-start}'+
+  '#hudPill #vidaRow{order:1;position:relative;width:100%;height:48px;box-sizing:border-box;margin:0;padding:0 14px 0 54px;gap:9px;border-radius:24px;background:'+FUSTA+';border:'+VORA+'}'+
+  '#hudPill #vidaCor{position:absolute;left:-2px;top:-2px;width:48px;height:48px;box-sizing:border-box;border-radius:50%;background:'+OR+';border:2px solid rgba(255,233,176,.85);box-shadow:0 3px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}#vidaCor svg{width:27px;height:27px;display:block}'+
+  '#hudPill #healthWrap{height:16px;border-radius:8px;background:rgba(12,7,3,.8);border:1px solid rgba(255,190,90,.35);overflow:hidden}#hudPill #healthBar{border-radius:8px}'+
+  '#hudPill #vidaNum{min-width:30px;font-size:17px;font-weight:900;letter-spacing:0;color:#ffe9b0}'+
+  '#hudPill.vidaBaixa #vidaRow{border-color:#ff5540;animation:vidaPulse .8s infinite alternate}#hudPill.vidaBaixa #vidaCor{animation:corBat .5s infinite alternate}@keyframes corBat{to{transform:scale(1.12)}}'+
+  '#hudPill #nivellXip{order:2;box-sizing:border-box;max-width:100%;padding:5px 14px 6px;border-radius:18px;background:'+FUSTA+';border:'+VORA+'}#hudPill #levelName{color:#ffe9b0;opacity:1;font-weight:800}#hudPill #cableRow{color:#ffe9b0;font-weight:700}'+
+  '#hudPill #survHud,#hudPill #veuRow{display:none!important}#faltaRow{order:3;display:flex;gap:6px}'+
+  '.falta{--p:100%;--c:#4db2ff;display:none;width:44px;height:44px;box-sizing:border-box;border-radius:50%;padding:5px;background:conic-gradient(var(--c) var(--p),rgba(12,7,3,.85) 0);border:'+VORA+'}.falta span{display:flex;width:100%;height:100%;border-radius:50%;background:#33230f;align-items:center;justify-content:center}.falta svg{width:19px;height:19px}.falta.poc{border-color:#ff5540;animation:vidaPulse .8s infinite alternate}'+
+  '#btnConfig{width:48px;height:48px;border-radius:50%;background:'+FUSTA+';border:'+VORA+'}#gpsBox.minimitzat{width:48px;height:48px;box-sizing:border-box;border-radius:50%;background:'+FUSTA+';border:'+VORA+';box-shadow:none}'+
+  'body.ambFalta #story{top:calc(160px + env(safe-area-inset-top,0px))!important}#btnDyn{width:56px!important;height:56px!important;font-size:9.5px!important;padding:0!important}';
+  document.head.appendChild(css);
+  function svg(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'; }
+  var row=document.getElementById('vidaRow'), pill=document.getElementById('hudPill');
+  row.firstChild.outerHTML='<span id="vidaCor" role="img" aria-label="Vida">'+svg('<path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.6A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13z" fill="#d8362a" stroke="#3a1a0c" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 8.2A2.3 2.3 0 0 1 8 6" fill="none" stroke="#ffc9b8" stroke-width="1.8" stroke-linecap="round"/>')+'</span>';
+  var xip=document.createElement('div'); xip.id='nivellXip'; xip.appendChild(document.getElementById('levelName')); xip.appendChild(document.getElementById('cableRow')); pill.appendChild(xip);
+  var fr=document.createElement('div'); fr.id='faltaRow'; pill.appendChild(fr);
+  function boto(nom,c,d){ var e=document.createElement('div'); e.className='falta'; e.setAttribute('role','img'); e.setAttribute('aria-label',nom); e.style.setProperty('--c',c); e.innerHTML='<span>'+svg(d)+'</span>'; fr.appendChild(e); return e; }
+  var F=[
+    [boto('Aigua','#4db2ff','<path d="M12 2.5C8 8 5.5 11.300 5.500 15a6.500 6.500 0 0 0 13 0C18.500 11.300 16 8 12 2.500z" fill="#6cc4ff"/>'),function(){return G.thirst;},function(){return G.thirst<40;}],
+    [boto('Menjar','#f2a03d','<rect x="5" y="5" width="14" height="15" rx="2.500" fill="#ffb84d"/><path d="M5 9.500h14M5 15.500h14" stroke="#7a4210" stroke-width="2"/>'),function(){return G.hunger;},function(){return G.hunger<40;}],
+    [boto('Aire','#7dffe0','<circle cx="9" cy="14" r="6" fill="none" stroke="#9affe8" stroke-width="2.400"/><circle cx="18" cy="6.500" r="3.200" fill="none" stroke="#9affe8" stroke-width="2.200"/>'),function(){return G.oxygen;},function(){return inPool(G.px,G.pz);}]
+  ];
+  var barra=document.getElementById('healthBar'), t=0;
+  updateWorld=(function(_u){ return function(dt){ _u(dt); if(G.mode!=='playing')return;
+    barra.style.background=G.health<=15?'#ff3322':G.health<=30?'#ff6a2a':G.health<=45?'#ff9d2e':'linear-gradient(180deg,#ffe08a,#f0a02e)';
+    var n=document.getElementById('vidaNum'); n.style.color=G.health<=30?'#ff8a70':'';
+    t-=dt; if(t>0)return; t=0.2; var algun=false;
+    F.forEach(function(f){ var v=Math.max(0,Math.min(100,f[1]())), s=f[2](); algun=algun||s; f[0].style.display=s?'block':'none'; f[0].style.setProperty('--p',v+'%'); f[0].classList.toggle('poc',v<=20); });
+    document.body.classList.toggle('ambFalta',algun); }; })(updateWorld);
+})();
 
 /* ===== 98_z_llums.js ===== */
 /* ================= LLUM, AIGUA I RENDIMENT (v11) =================
