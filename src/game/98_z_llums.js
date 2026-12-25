@@ -119,7 +119,7 @@ var arrelsVis=[];
 (function(){
   function afegeix(o){ if(o.isLight||o===player||llunyans.indexOf(o)>=0||muntanyes.indexOf(o)>=0||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
   scene.children.forEach(function(o){ if(o!==dyn)afegeix(o); });
-  scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;}))o.frustumCulled=false; });
+  scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;})&&llunyans.indexOf(o)<0)o.frustumCulled=false; });
 })();
 var visT=0;
 function visibilitat(){

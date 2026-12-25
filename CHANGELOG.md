@@ -1,5 +1,12 @@
 # Canvis
 
+## v13 · 2026-12-25
+- La boca de la mina queda oberta: la muntanya del davant la tapava.
+- Tot suavitzat: roques, terreny, parets, muntanyes i vegetació ja no tenen cares planes. Només els cristalls en conserven.
+- Tirolines noves: dos trajectes llargs vistos de costat, dins un túnel. Es pugen les cames per no topar i se salta de cable en cable fins al final. Caure no fa mal.
+- Textos davant dels taulons i de la paret esquerdada: què cal prémer i on hi ha dinamita.
+- La dinamita també trenca els taulons, i si s'acaba en torna a sortir mentre la paret esquerdada sigui dreta.
+
 ## v12 · 2026-12-24
 - Recorregut llarg: nou voltes laterals (uns 980 m nous) que surten de la galeria i hi tornen. Els esfondraments obliguen a fer-les; una és opcional.
 - 27 sales modelades i diferents, cada una amb la seva llum, els seus objectes i una frase d'en Bernat.

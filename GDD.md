@@ -23,7 +23,7 @@ Reparar els 9 quadres dels cinc nivells, girar el tap i sortir al llac.
 - **Cuques de llum llançables**: 3 càrregues (5 en alliberar el pot del pis 2), es recarreguen soles.
 - Supervivència: set, gana, aire. Aigua i llaunes fora de la ruta principal.
 - **Aire**: avisos sonors i visuals al 50/30/15 %, bosses d'aire i flors subaquàtiques que marquen el camí.
-- **Millores d'equip**: pis 1 bateria del focus, pis 2 ganxo de tirolina (×2 de velocitat; tirolina nova al pis 4), pis 3 visor subaquàtic.
+- **Millores d'equip**: pis 1 bateria del focus, pis 2 ganxo de tirolina (agafa el cable encara que es faci curt), pis 3 visor subaquàtic.
 - **Quadern visual**: minerals (dades històriques, 1879-1979, sense noms de lloc), flors (pistes de l'aigua), nius, mapes, punts de llum i equip.
 - Taulons sobre tots els forats, portes informatives, dinamita, vagoneta, tirolines, escalada, riuada al pis 4.
 
@@ -48,6 +48,11 @@ Escenari low-poly de cares planes; personatges cartoon amb contorn fosc i colors
 
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
+
+## Demanat per l'usuari (2026-12-25, v13)
+- Boca de la mina sense tapa i tot l'escenari suau.
+- La tirolina és un nivell llarg de costat, com la vagoneta: pujar les cames per no topar i saltar de tirolina en tirolina per un túnel fins al final.
+- El joc explica amb text com s'obren els taulons i on hi ha dinamita.
 
 ## Propostes aplicades, pendents de validar (2026-12-24, v11 i v12)
 - Els models cartoon fets per codi, les 27 sales i les fitxes de miner.

@@ -30,6 +30,7 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 | Reparar / interactuar | E | REPARA |
 | Quadres | Fletxes, Retorn i Esc, o clic | Tocar |
 | Vagoneta | Espai salta, fletxa avall ajup | SALTA / AJUP-TE |
+| Tirolina | Espai salta, fletxa amunt puja les cames | SALTA / PUJA LES CAMES |
 | Dinamita | X | DINAMITA |
 | Bussejar / pujar | B | BUSSEJA |
 | Quadern de descobertes | N | 📓 Quadern |

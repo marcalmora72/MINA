@@ -10,8 +10,6 @@ var TUNING={
   sonic:{ recarregaS:3.2, abast:11, conGraus:80 },
   /* Criatura espantada: fuig i desapareix a la foscor */
   fugida:{ velocitat:7, durada:2.4 },
-  /* Tirolines: durada del trajecte i factor amb el ganxo millorat (galeria) */
-  zip:{ dur:1.7, hookFactor:0.5 },
   /* Punt de mira mòbil: límits (pantalla -1..1), sensibilitat tàctil i ajuda a la punteria */
   mira:{ inicialY:0.08, minY:-0.85, maxY:0.75, maxX:0.85, tactil:0.004, ajuda:0.09 },
   /* Càmera: distància, alçada i camp de visió (vertical = mòbil dret) */

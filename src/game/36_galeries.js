@@ -40,7 +40,7 @@ var TROS=12, forn={}, trossos=[], fornFora=false, fornOn=null, muntanyes=[], llu
 function calaix(z,x,brilla){
   /* fornOn: el paisatge de fora ('vall') i del llac ('riba') no entra mai a les voltes, encara que els passi pel damunt */
   var ci=fornFora||fornOn==='riba'||(fornOn&&Math.abs(x)>6)?-1:cirDe(x,z), F=fornFora||(ci<0&&Math.abs(x)>14&&z<12&&fornOn==='vall'), L=!F&&(x>CORBA_XMAX||fornOn==='riba');
-  var k=(F?'F':L?'L':ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
+  var k=(F?'F':L?'L'+Math.floor(x/70)+'_'+Math.floor(z/100):ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
   return forn[k]||(forn[k]={p:[],c:[],n:[],k:[],pla:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
 /* Un triangle solt: la normal i el color definitius els posa suavitzaForn() */

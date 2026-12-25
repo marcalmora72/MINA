@@ -116,12 +116,18 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   s = await repairFloor(3); await until(() => __mina.G.upg.visor, 8000); s.upg = await E(() => Object.assign({}, __mina.G.upg)); ok('Pis 3: porta oberta', s.gate === true, s);
   ok('Millora pis 3: visor subaquàtic', s.upg.visor, s.upg);
 
-  // Tirolina del pis 4 amb ganxo
+  // Tirolina del pis 4: nivell de costat; es juga sol fins al final
   await E(() => __mina.setPos(__mina.ext.zip2.x, __mina.ext.zip2.z0 - 0.1));
-  s = await E(() => { const it = __mina.currentInteract(); if (it && it.act === 'zip') __mina.doInteract(it); return { act: it && it.act, dur: __mina.G.anim && __mina.G.anim.dur }; });
-  await until(() => !__mina.G.anim, 20000);
-  const s4 = await E(() => ({ pz: __mina.G.pz, anim: !!__mina.G.anim }));
-  ok('Tirolina del pis 4 (ràpida amb el ganxo)', s.act === 'zip' && s.dur < 1 && s4.pz < -147, { s, s4 });
+  s = await E(() => { const it = __mina.currentInteract(); if (it && it.act === 'zip') __mina.doInteract(it); return { act: it && it.act }; });
+  await until(() => !!window.__tir(), 5000);
+  await E(() => { const q = (sel, n) => document.querySelector(sel).dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true })); let c = false, j = 0;
+    (function g() { const v = window.__tir(); if (!v) return; const C = v.T.cables, o = v.T.ob.find(o => !o.fet), w = !!(o && o.x - v.x < 5 + o.m);
+      if (w !== c) { c = w; q('#tirHud .ca', w ? 'pointerdown' : 'pointerup'); }
+      if (v.c >= 0 && v.c < C.length - 1 && C[v.c].b - v.x < 2.2 && Date.now() - j > 300) { j = Date.now(); q('#tirHud .sa', 'pointerdown'); }
+      window.__tirR = { n: v.n, total: v.T.gemmes.length, caigudes: v.caigudes, cables: C.length }; requestAnimationFrame(g); })(); });
+  await until(() => __mina.G.mode === 'playing', 150000);
+  const s4 = await E(() => ({ pz: __mina.G.pz, r: window.__tirR }));
+  ok('Tirolina del pis 4: de cable en cable fins al final', s.act === 'zip' && s4.pz < -147 && s4.r.cables > 8, { s, s4 });
 
   // 5. Busseig: avisos d'aire i bossa d'aire
   await E(() => { __mina.setPos(0, -153); __mina.G.diving = true; __mina.G.oxygen = 52; __mina.G.oxWarn = {}; });

@@ -109,7 +109,7 @@
 
 <div class="screen" id="introScreen">
   <div class="card">
-    <div class="sub">Una mina de muntanya entre dos llacs · v12</div>
+    <div class="sub">Una mina de muntanya entre dos llacs · v13</div>
     <p>La mina s'ha quedat sense llum. Baixa amb en Bernat, repara els <b>cables</b> de cada galeria i <b>investiga què ha pogut passar</b>.</p>
     <button class="bigBtn" id="btnStart">JUGA ▶</button>
   </div>
@@ -5364,7 +5364,7 @@ function checkBeats(){
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
     story('Ràdio · Marta','Les trinxeres','Et sento bé, Bernat. Si surten ratpenats, un cop de sònic i se\'n van. No els facis mal.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Els túnels dels antics','Darrere els taulons vells hi ha túnels. Amb una pedra cauen. Si la roca és dura, dinamita, i lluny.',5.5); }
+    story('Ràdio · Marta','Els túnels dels antics','Els taulons vells cauen amb dues pedres de la fona. La roca esquerdada, amb dinamita: n\'hi ha darrere els taulons de la dreta.',5.5); }
   if(!BEATS.f4&&G.pz<-131){ BEATS.f4=true;
     story('En Bernat','Aigua','L\'aigua ja em toca els turmells. I és freda com la del llac.',4.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
@@ -5426,8 +5426,8 @@ function tryShoot(){
   var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
   var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
   if(hits.length) to.copy(hits[0].point);
-  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
-    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  var pedra=new THREE.Mesh(rocaGeo(0.14,1),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95}));
   pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
   tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
   if(!hits.length)return;
@@ -5485,7 +5485,7 @@ function destroyFallRock(i,byShot){
 }
 
 /* ================= FALLING ROCKS ================= */
-var rockFallGeo=new THREE.DodecahedronGeometry(0.42,0);
+var rockFallGeo=rocaGeo(0.42,2);
 function spawnFallRock(x,z,vy){
   var m=new THREE.Mesh(rockFallGeo,MAT.rock);
   m.position.set(x,FY(z)+5.4,z); m.castShadow=true;
@@ -5878,10 +5878,6 @@ function doInteract(it){
     addScore(100);
     story('En Bernat','Cuques de llum','El pot s\'obre i una nuvolada de cuques de llum m\'envolta, ballant. La seva llum verdosa em seguirà per tota la mina.',5);
   }
-  else if(it.act==='zip'){
-    var zp=it.zp||zip; G.anim={type:'zip',t:0,dur:TUNING.zip.dur*(G.upg&&G.upg.hook?TUNING.zip.hookFactor:1),x0:G.px,z0:G.pz,x1:zp.x,z1:zp.z1,zp:zp};
-    beep(500,900,0.3,'sine',0.08);
-  }
   else if(it.act==='climbUp'){
     G.anim={type:'climb',t:0,dur:0.9,x0:G.px,z0:G.pz,y0:G.py,x1:-12.6,z1:-111,y1:LEDGE.y};
     sJump();
@@ -5920,7 +5916,7 @@ function collectPickups(){
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
       else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada… i cames ajudeu-me.',4); } }
+        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada del final del nivell 3. I cames ajudeu-me.',4); } }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
@@ -5997,14 +5993,7 @@ function movePlayer(dt){
 function updateAnim(dt){
   var a=G.anim; if(!a)return;
   a.t+=dt; var k=Math.min(1,a.t/a.dur), e=k*k*(3-2*k);
-  if(a.type==='zip'){
-    var zq=a.zp||zip;
-    G.px=a.x0+(zq.x-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e;
-    var cy=zq.y0+(zq.y1-zq.y0)*e;
-    G.py=cy-1.35;
-    if(Math.random()<dt*20)burst(G.px,G.py+1.6,G.pz,0xd8d2c2,1,0.8,0.2,0);
-    if(k>=1){ G.py=groundY(G.px,G.pz); G.anim=null; addScore(30); }
-  } else if(a.type==='climb'){
+  if(a.type==='climb'){
     G.px=a.x0+(a.x1-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e; G.py=a.y0+(a.y1-a.y0)*e;
     if(k>=1){ G.anim=null; G.vy=0; G.grounded=true; }
   } else if(a.type==='cart'){
@@ -6295,6 +6284,7 @@ document.getElementById('btnAgain').addEventListener('click',function(){
 var _pCam=new THREE.Vector3(), _qCam=new THREE.Quaternion(), _dCam=new THREE.Vector3();
 function dibuixa(dt){
   if(G.mode==='via'&&via){ dibuixaVia(dt); return; }
+  if(G.mode==='tirolina'&&tiro){ dibuixaTirolina(dt); return; }
   if(typeof preparaRender==='function')preparaRender(dt);
   _pCam.copy(camera.position); _qCam.copy(camera.quaternion);
   camera.getWorldDirection(_dCam);
@@ -6319,7 +6309,7 @@ function frame(){
       elapsed+=dt; updateParticles(dt); updateStory(dt);
       cablePoints.forEach(function(cp){ cp.bulbMat.emissiveIntensity=1.3+Math.sin(elapsed*7+cp.z)*0.8; });
     }
-    if(G.mode!=='via')updateCamera(dt);
+    if(G.mode!=='via'&&G.mode!=='tirolina')updateCamera(dt);
     dibuixa(dt);
   }catch(err){
     errBox.style.display='block'; errBox.textContent='Error: '+(err&&err.message);
@@ -6406,9 +6396,7 @@ function makeSign(text,x,y,z,big,rotY){
   makeSign('Centre d\'interpretació',0.1,0,88.6,true);
   makeSign('Mirador de la vall',-3.3,0,64.4,true);
   // Túnel d'entrada: ~20 m of narrowed rock passage with the rails
-  box(1.7,5.8,18,MAT.rock,-3.55,2.9,35).castShadow=false;
-  box(1.7,5.8,18,MAT.rock,3.55,2.9,35).castShadow=false;
-  box(11,0.4,18,MAT.rock,0,5.8,35).castShadow=false;
+  /* la volta de roca és a 36_galeries.js (tunelEntrada) */
   /* Les parets del túnel també bloquegen: sense això en Bernat hi entrava
      i la càmera quedava dins la roca, amb un pla marró tapant la vista */
   staticBlockers.push({x0:2.55,x1:4.6,z0:44,z1:26});
@@ -6439,7 +6427,6 @@ function makeSign(text,x,y,z,big,rotY){
   function alcove(cx,cz,llarg,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
     var dir=cx>0?1:-1, k=llarg/30;
-    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
     var g2=cv.getContext('2d'), gr=g2.createLinearGradient(0,0,256,0);
@@ -6452,17 +6439,7 @@ function makeSign(text,x,y,z,big,rotY){
       new THREE.MeshStandardMaterial({map:tex,emissive:0x0d3350,emissiveIntensity:0.55,roughness:0.18}));
     water.rotation.x=-Math.PI/2; /* sense gir z: l'aigua no envaeix la galeria */
     water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
-    /* riba llunyana fosca i muntanyes en silueta, com al mirador */
-    var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
-    box(1.4,7,17,darkM,cx+dir*(llarg-0.8),3.2,cz).castShadow=false;
-    for(var m=0;m<4;m++){
-      var peak=new THREE.Mesh(new THREE.ConeGeometry(3.4+m,6+m*1.6,5),darkM);
-      peak.scale.setScalar(0.45+0.55*k); peak.position.set(cx+dir*(20.9+m*1.5)*k,2.6+m*0.7,cz-6+m*4);
-      peak.castShadow=false; scene.add(peak);
-    }
-    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,7.4,cz).castShadow=false;
-    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz+8.2).castShadow=false;
-    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz-8.2).castShadow=false;
+    /* la cova del llac, amb la roca arrodonida, és a 36_galeries.js (covesLlac) */
     for(var i=0;i<5;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
       rk.position.set(cx+dir*(1+i*2.2),0.15,cz+(Math.random()*9-4.5));
       rk.scale.setScalar(0.35+Math.random()*0.4); rk.castShadow=true; scene.add(rk); }
@@ -6589,8 +6566,6 @@ var TUNING={
   sonic:{ recarregaS:3.2, abast:11, conGraus:80 },
   /* Criatura espantada: fuig i desapareix a la foscor */
   fugida:{ velocitat:7, durada:2.4 },
-  /* Tirolines: durada del trajecte i factor amb el ganxo millorat (galeria) */
-  zip:{ dur:1.7, hookFactor:0.5 },
   /* Punt de mira mòbil: límits (pantalla -1..1), sensibilitat tàctil i ajuda a la punteria */
   mira:{ inicialY:0.08, minY:-0.85, maxY:0.75, maxX:0.85, tactil:0.004, ajuda:0.09 },
   /* Càmera: distància, alçada i camp de visió (vertical = mòbil dret) */
@@ -6918,7 +6893,7 @@ var UPGRADES=[
    text:'Amb corrent ja pots carregar el focus del casc. Veuràs més lluny.',
    apply:function(){ var m=TUNING.focus.millorat; headLamp.intensity=m.intensitat; headLamp.distance=m.distancia; headLamp.angle=m.angle; }},
   {key:'hook',floor:2,title:'Millora · Ganxo de tirolina',
-   text:'La tirolina torna a tenir motor. Agafa\'t fort.',
+   text:'Per a les tirolines: amb el ganxo t\'agafes al cable encara que facis curt.',
    apply:function(){}},
   {key:'visor',floor:3,title:'Millora · Visor subaquàtic',
    text:'Al taulell dels antics hi ha un visor. A sota l\'aigua t\'anirà bé.',
@@ -7546,6 +7521,137 @@ if(ESTETICA){
   });
 })();
 
+/* ===== 36_0_suau.js ===== */
+/* ================= FORMES SUAUS (v13) =================
+   L'usuari vol l'escenari suau, com els personatges: cap cara plana ni aresta
+   viva. Aquí hi ha les formes arrodonides que fa servir el forn (36_galeries.js)
+   en lloc de les de Three.js: roques de riu, mates, cons i caixes bisellades.
+   Cada forma té menys detall com més petita és, perquè vagi bé al mòbil.
+   Els cristalls conserven les cares: són cristalls. */
+var _suau;
+function suauCau(){ return _suau||(_suau={}); }
+
+/* Normals mitjanes a cada punt compartit d'una geometria sense índex */
+function normalsMitjanes(P){
+  var N=new Float32Array(P.length), M=new Map(), i, k, e;
+  for(i=0;i<P.length;i+=9){
+    var ax=P[i+3]-P[i],ay=P[i+4]-P[i+1],az=P[i+5]-P[i+2],bx=P[i+6]-P[i],by=P[i+7]-P[i+1],bz=P[i+8]-P[i+2];
+    var n=[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx];
+    for(k=0;k<9;k+=3){ var c=clau3(P[i+k],P[i+k+1],P[i+k+2]); e=M.get(c); if(!e)M.set(c,e=[0,0,0]); e[0]+=n[0];e[1]+=n[1];e[2]+=n[2]; }
+  }
+  for(i=0;i<P.length;i+=3){ e=M.get(clau3(P[i],P[i+1],P[i+2])); var l=Math.hypot(e[0],e[1],e[2])||1; N[i]=e[0]/l;N[i+1]=e[1]/l;N[i+2]=e[2]/l; }
+  return N;
+}
+function clau3(x,y,z){ return ((Math.round(x*200)+60000)*40000+Math.round(y*200)+20000)*200000+Math.round(z*200)+100000; }
+
+function formaDe(P,ombra){ return {P:P,N:normalsMitjanes(P),S:ombra}; }
+/* Roca gastada: un políedre irregular amb totes les arestes foses. mata: més bonyeguda, per a verd */
+function roca3(detall,varia,mata){
+  var C=suauCau(), id='r'+detall+'_'+varia+(mata?'m':''); if(C[id])return C[id];
+  var g=new THREE.IcosahedronGeometry(1,detall), P=new Float32Array(g.attributes.position.array), S=new Float32Array(P.length/3), D=[], i, k;
+  for(k=0;k<13;k++){ var y=1-2*(k+0.5)/13, r=Math.sqrt(1-y*y), a=k*2.39996+varia*1.7+soroll(k,varia,2)*0.7; D.push([Math.cos(a)*r,y,Math.sin(a)*r,0.76+soroll(k,varia,5)*0.24]); }
+  for(i=0;i<P.length;i+=3){
+    var x=P[i],yy=P[i+1],z=P[i+2],q=0,R,n=sorollSuau(x*1.7+varia*9+20,yy*1.7+20,z*1.7+20);
+    if(mata)R=0.8+0.34*sorollSuau(x*2.6+varia*7+30,yy*2.6+30,z*2.6+30);
+    else { for(k=0;k<13;k++){ var d=(x*D[k][0]+yy*D[k][1]+z*D[k][2])/D[k][3]; if(d>0)q+=Math.pow(d,9); } R=Math.pow(q,-1/9)*(0.95+n*0.12); }
+    P[i]=x*R;P[i+1]=yy*R;P[i+2]=z*R; S[i/3]=0.86+n*0.28;
+  }
+  return C[id]=formaDe(P,S);
+}
+/* Perfil girat (cons i cilindres amb la vora arrodonida) */
+function torn3(id,perfil,seg){
+  var C=suauCau(); id+=seg; if(C[id])return C[id];
+  var P=[],S=[],i,j;
+  function p(j,i){ var a=i/seg*Math.PI*2; return [Math.sin(a)*perfil[j][0],perfil[j][1],Math.cos(a)*perfil[j][0]]; }
+  function t(a,b,c){ P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]); }
+  for(j=0;j<perfil.length-1;j++)for(i=0;i<seg;i++){ var a=p(j,i),b=p(j,(i+1)%seg),c=p(j+1,i),d=p(j+1,(i+1)%seg);
+    if(perfil[j][0]>0)t(a,b,d); if(perfil[j+1][0]>0)t(a,d,c); }
+  for(i=0;i<P.length/3;i++)S.push(1);
+  return C[id]=formaDe(new Float32Array(P),S);
+}
+var CON_P=[[0,-0.5],[0.82,-0.5],[0.98,-0.47],[0.97,-0.41],[0.5,0.04],[0.12,0.42],[0.05,0.485],[0,0.5]];
+/* Caixa amb les arestes bisellades: les cares queden planes i la llum gira a les vores. s: mida real */
+function caixa3(w,h,d,sx,sy,sz){
+  var b=Math.min(0.09,Math.min(sx,sy,sz)*0.24), B=[w/2-b*w/sx,h/2-b*h/sy,d/2-b*d/sz], T=[w/2,h/2,d/2], esc=[sx/w,sy/h,sz/d], P=[], N=[];
+  function v(c,eix){ var r=[0,0,0,0,0,0]; for(var k=0;k<3;k++){ r[k]=c[k]*(k===eix?T[k]:B[k]); } r[3+eix]=c[eix]; return r; }
+  function t(p,q,r){ /* orienta cap enfora */
+    var ax=q[0]-p[0],ay=q[1]-p[1],az=q[2]-p[2],bx=r[0]-p[0],by=r[1]-p[1],bz=r[2]-p[2];
+    var o=(ay*bz-az*by)*(p[0]+q[0]+r[0])+(az*bx-ax*bz)*(p[1]+q[1]+r[1])+(ax*by-ay*bx)*(p[2]+q[2]+r[2]);
+    (o<0?[p,r,q]:[p,q,r]).forEach(function(u){ P.push(u[0],u[1],u[2]); N.push(u[3],u[4],u[5]); });
+  }
+  var e,s1,s2,u;
+  for(e=0;e<3;e++){ var f=(e+1)%3,g=(e+2)%3;
+    for(s1=-1;s1<=1;s1+=2){
+      var c=function(a,b){ var r=[0,0,0]; r[e]=s1; r[f]=a; r[g]=b; return r; };
+      t(v(c(-1,-1),e),v(c(1,-1),e),v(c(1,1),e)); t(v(c(-1,-1),e),v(c(1,1),e),v(c(-1,1),e));
+      for(s2=-1;s2<=1;s2+=2){ /* bisell entre les cares e i f, al llarg de g */
+        var A=c(s2,-1),Z=c(s2,1); t(v(A,e),v(A,f),v(Z,f)); t(v(A,e),v(Z,f),v(Z,e));
+      }
+    } }
+  for(u=0;u<8;u++){ var q=[u&1?1:-1,u&2?1:-1,u&4?1:-1]; t(v(q,0),v(q,1),v(q,2)); }
+  return {P:P,N:N,S:null};
+}
+/* Té encara la forma de sèrie, o algú l'ha girada o retallada? */
+function deSerie(geo,w,h){ if(geo._serie===undefined){ geo.computeBoundingBox(); var b=geo.boundingBox; geo._serie=Math.abs(b.max.y-b.min.y-h)<h*0.02+0.001&&Math.abs(b.max.x+b.min.x)<w*0.2&&b.max.x-b.min.x<=w*1.03; } return geo._serie; }
+/* La versió suau d'una geometria de Three.js; m: escala més gran amb què es dibuixa */
+function formaSuau(geo,sx,sy,sz,x,z){
+  var p=geo.parameters||{}, m=Math.max(sx,sy,sz), t=geo.type, r, f, k;
+  if(geo===GEO.cristall)return null;
+  if((t==='DodecahedronGeometry'||t==='IcosahedronGeometry')&&p.detail===0){
+    r=p.radius*m; k=Math.floor(soroll(x*3.1,z*2.7,1)*4); f=roca3(r<0.3?1:r<0.75?2:r<1.3?3:r<1.8?4:5,k,t==='IcosahedronGeometry');
+    return {P:f.P,N:f.N,S:f.S,k:p.radius};
+  }
+  if(t==='IcosahedronGeometry'&&p.detail===1){ f=roca3esfera(p.radius*m<0.25?1:p.radius*m<0.7?2:3); return {P:f.P,N:f.N,S:f.S,k:p.radius}; }
+  if(t==='ConeGeometry'&&!p.openEnded&&p.radialSegments>=5&&deSerie(geo,p.radius*2,p.height)){
+    r=p.radius*Math.max(sx,sz); f=torn3('con',CON_P,r<0.12?7:r<0.6?11:18); return {P:f.P,N:f.N,S:f.S,k:p.radius,ky:p.height};
+  }
+  if(t==='CylinderGeometry'&&!p.openEnded&&p.radiusTop===p.radiusBottom&&p.thetaLength>6.2&&p.radialSegments>=6&&deSerie(geo,p.radiusTop*2,p.height)){
+    r=p.radiusTop*Math.max(sx,sz); var b=Math.min(0.2,0.035/(p.height*sy),0.05); if(r<0.07)return natural(geo);
+    var q=Math.round(b*100)/100+0.004, w=r<0.2?0.8:0.93; f=torn3('cil'+q+'_'+w,[[0,-0.5],[w,-0.5],[1,-0.5+q],[1,0.5-q],[w,0.5],[0,0.5]],r<0.2?9:r<0.6?14:22); return {P:f.P,N:null,S:f.S,k:p.radiusTop,ky:p.height,cil:{q:q,w:w}};
+  }
+  if(t==='BoxGeometry'&&deSerie(geo,p.width,p.height)){
+    var a=p.width*sx,h=p.height*sy,d=p.depth*sz; if(Math.min(a,h,d)<0.14)return natural(geo); return caixa3(p.width,p.height,p.depth,a,h,d);
+  }
+  return natural(geo);
+}
+function roca3esfera(d){ var C=suauCau(), id='e'+d; if(C[id])return C[id]; var g=new THREE.IcosahedronGeometry(1,d), P=new Float32Array(g.attributes.position.array); return C[id]={P:P,N:P,S:null}; }
+function natural(geo){ if(!geo._nat){ var g=geo.index?geo.toNonIndexed():geo; if(!g.attributes.normal)g.computeVertexNormals(); geo._nat={P:g.attributes.position.array,N:g.attributes.normal.array,S:null}; } return geo._nat; }
+
+/* Per a les peces que no passen pel forn (es mouen o surten a mitja partida) */
+function rocaGeo(radi,varia){ var f=roca3(radi<0.3?1:2,varia||0), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(f.P),3)); g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(f.N),3)); g.scale(radi,radi,radi); return g; }
+
+/* Suavitza tot el que s'ha dibuixat triangle a triangle: la normal i el color
+   de cada punt són la mitjana de les cares que s'hi troben, fins i tot entre
+   trossos diferents, perquè no es vegi cap costura. */
+function suavitzaForn(){
+  var L=[], n=0, k; Object.keys(forn).forEach(function(c){ var q=forn[c]; if(!q.pla.length)return; L.push(q); n+=q.pla.length*3; });
+  var X=new Float32Array(n*3), C=new Float32Array(n*3), seg=new Int32Array(n).fill(-1), cap=new Map(), i=0;
+  L.forEach(function(q){ q.pla.forEach(function(o){
+    var p=q.p, ax=p[o+3]-p[o],ay=p[o+4]-p[o+1],az=p[o+5]-p[o+2],bx=p[o+6]-p[o],by=p[o+7]-p[o+1],bz=p[o+8]-p[o+2], nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+    for(k=0;k<3;k++,i++){ X[i*3]=nx;X[i*3+1]=ny;X[i*3+2]=nz; C[i*3]=q.c[o];C[i*3+1]=q.c[o+1];C[i*3+2]=q.c[o+2];
+      var c=clau3(p[o+k*3],p[o+k*3+1],p[o+k*3+2]), h=cap.get(c); if(h!==undefined)seg[i]=h; cap.set(c,i); }
+  }); });
+  i=0;
+  L.forEach(function(q){ q.pla.forEach(function(o){ for(k=0;k<3;k++,i++){
+    var a=X[i*3],b=X[i*3+1],c=X[i*3+2],l=Math.hypot(a,b,c)||1,sx=0,sy=0,sz=0,r=0,g=0,bl=0,w=0;
+    for(var j=cap.get(clau3(q.p[o+k*3],q.p[o+k*3+1],q.p[o+k*3+2]));j>=0;j=seg[j]){
+      var u=X[j*3],v=X[j*3+1],t=X[j*3+2],m=Math.hypot(u,v,t); if((a*u+b*v+c*t)<-0.15*l*m)continue;
+      sx+=u;sy+=v;sz+=t; m+=1e-6; r+=C[j*3]*m;g+=C[j*3+1]*m;bl+=C[j*3+2]*m;w+=m; }
+    l=Math.hypot(sx,sy,sz)||1; var d=o+k*3; q.n[d]=sx/l;q.n[d+1]=sy/l;q.n[d+2]=sz/l; q.k[d]=r/w;q.k[d+1]=g/w;q.k[d+2]=bl/w;
+  } }); q.pla.forEach(function(o){ for(k=0;k<9;k++)q.c[o+k]=q.k[o+k]; }); });
+}
+
+/* Una muntanya amb crestes, i neu al capdamunt */
+function muntanya(x,z,r,h,base,color,neu,llavor){
+  var S=22, A=9, prev=null, roca=new THREE.Color(color), blanc=new THREE.Color(0xeef4f8), i, j;
+  for(j=0;j<=A;j++){ var t=j/A, fila=[];
+    for(i=0;i<S;i++){ var a=i/S*Math.PI*2, c=Math.cos(a), s=Math.sin(a), n=sorollSuau(c*2.2+llavor*3+40,s*2.2+40,t*1.6), e=sorollSuau(c*4.5+llavor+60,s*4.5+60,t*3)-0.5;
+      var R=r*(1-t)*(0.78+n*0.5), y=base+h*Math.pow(t,1.25)+e*h*0.13*(1-t)*(t>0?1:0); fila.push([x+c*R,y,z+s*R]); }
+    if(prev)for(i=0;i<S;i++){ var q=(i+1)%S, lim=neu+(soroll(i,llavor)-0.5)*0.14;
+      _col.copy(t>lim?blanc:roca).multiplyScalar(0.9+soroll(i,j,llavor)*0.18); tri(prev[i],fila[i],prev[q],_col); tri(prev[q],fila[i],fila[q],_col); }
+    prev=fila; }
+}
+
 /* ===== 36_galeries.js ===== */
 /* ================= LES GALERIES (v11) =================
    Tota la roca de sota terra en un sol lloc: secció de volta irregular,
@@ -7583,29 +7689,44 @@ function atzar(a,b){ _llavor=(_llavor*1103515245+12345)%2147483648; var r=_llavo
 function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; return s-Math.floor(s); }
 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
-var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
+var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
 var TROS=12, forn={}, trossos=[], fornFora=false, fornOn=null, muntanyes=[], llunyans=[];
 function calaix(z,x,brilla){
   /* fornOn: el paisatge de fora ('vall') i del llac ('riba') no entra mai a les voltes, encara que els passi pel damunt */
   var ci=fornFora||fornOn==='riba'||(fornOn&&Math.abs(x)>6)?-1:cirDe(x,z), F=fornFora||(ci<0&&Math.abs(x)>14&&z<12&&fornOn==='vall'), L=!F&&(x>CORBA_XMAX||fornOn==='riba');
-  var k=(F?'F':L?'L':ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
-  return forn[k]||(forn[k]={p:[],c:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
+  var k=(F?'F':L?'L'+Math.floor(x/70)+'_'+Math.floor(z/100):ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
+  return forn[k]||(forn[k]={p:[],c:[],n:[],k:[],pla:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
+/* Un triangle solt: la normal i el color definitius els posa suavitzaForn() */
 function tri(a,b,c,col,brilla){
   var q=calaix((a[2]+b[2]+c[2])/3,a[0],brilla);
+  if(!brilla)q.pla.push(q.p.length);
   q.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
-  for(var i=0;i<3;i++)q.c.push(col.r,col.g,col.b);
+  for(var i=0;i<3;i++){ q.c.push(col.r,col.g,col.b); if(!brilla)q.n.push(0,1,0); }
 }
-/* Cou una geometria de three amb la seva matriu; varia trenca el color pla */
-var _v=new THREE.Vector3(), _col=new THREE.Color();
+/* Cou una geometria de three amb la seva matriu, en la versió suau (36_0_suau.js); varia trenca el color pla */
+var _v=new THREE.Vector3(), _col=new THREE.Color(), _nm=new THREE.Matrix3();
 function cou(geo,matriu,color,brilla,varia){
-  var g=geo.index?geo.toNonIndexed():geo, P=g.attributes.position, base=(color&&color.isColor)?color:new THREE.Color(color);
-  var gir=matriu.determinant()<0;
-  for(var i=0;i<P.count;i+=3){
-    var v=[]; for(var k=0;k<3;k++){ _v.fromBufferAttribute(P,i+(gir?2-k:k)).applyMatrix4(matriu); v.push([_v.x,_v.y,_v.z]); }
-    _col.copy(base); if(varia)_col.multiplyScalar(1-varia/2+soroll(v[0][0]*3.1,v[0][1]*2.3,v[0][2])*varia);
-    tri(v[0],v[1],v[2],_col,brilla);
+  var base=(color&&color.isColor)?color:new THREE.Color(color), e=matriu.elements, i, k;
+  var sx=Math.hypot(e[0],e[1],e[2]), sy=Math.hypot(e[4],e[5],e[6]), sz=Math.hypot(e[8],e[9],e[10]);
+  var F=formaSuau(geo,sx,sy,sz,e[12],e[14]), gir=matriu.determinant()<0;
+  if(!F){ /* cristalls: cares vives, cada una amb el seu to */
+    var P=(geo.index?geo.toNonIndexed():geo).attributes.position;
+    for(i=0;i<P.count;i+=3){ var v=[]; for(k=0;k<3;k++){ _v.fromBufferAttribute(P,i+(gir?2-k:k)).applyMatrix4(matriu); v.push([_v.x,_v.y,_v.z]); }
+      _col.copy(base); if(varia)_col.multiplyScalar(1-varia/2+soroll(v[0][0]*3.1,v[0][1]*2.3,v[0][2])*varia); tri(v[0],v[1],v[2],_col,brilla); }
+    return;
+  }
+  var p=F.P, n=F.N||(F.N=normalsMitjanes(p)), S=F.S, kr=F.k||1, ky=F.ky||kr, V=[[0,0,0],[0,0,0],[0,0,0]], W=[[0,0,0],[0,0,0],[0,0,0]], O=[0,0,0];
+  var to=varia?1-varia/2+soroll(e[12]*3.1+e[14],e[13]*2.3,e[14]*1.7)*varia:1, fs=varia?Math.min(1,varia*3.2):0;
+  _nm.getNormalMatrix(matriu); var N=_nm.elements;
+  for(i=0;i<p.length;i+=9){
+    for(k=0;k<3;k++){ var j=i+(gir?2-k:k)*3, x=p[j]*kr,y=p[j+1]*ky,z=p[j+2]*kr, a=n[j]/kr,b=n[j+1]/ky,c=n[j+2]/kr, w=V[k], u=W[k];
+      w[0]=e[0]*x+e[4]*y+e[8]*z+e[12]; w[1]=e[1]*x+e[5]*y+e[9]*z+e[13]; w[2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+      u[0]=N[0]*a+N[3]*b+N[6]*c; u[1]=N[1]*a+N[4]*b+N[7]*c; u[2]=N[2]*a+N[5]*b+N[8]*c; var l=Math.hypot(u[0],u[1],u[2])||1; u[0]/=l;u[1]/=l;u[2]/=l;
+      O[k]=to*(S?1+(S[j/3]-1)*fs:1)*(brilla?1:0.95+0.08*u[1]); }
+    var q=i===0||geo.type==='PlaneGeometry'||sx*(kr||1)>4?calaix((V[0][2]+V[1][2]+V[2][2])/3,V[0][0],brilla):q;
+    for(k=0;k<3;k++){ q.p.push(V[k][0],V[k][1],V[k][2]); q.c.push(base.r*O[k],base.g*O[k],base.b*O[k]); if(!brilla)q.n.push(W[k][0],W[k][1],W[k][2]); }
   }
 }
 var _o=new THREE.Object3D();
@@ -7615,11 +7736,12 @@ function posa(geo,color,x,y,z,o){
   cou(geo,_o.matrix,color,o.brilla,o.varia===undefined?0.18:o.varia);
 }
 function fornMalles(){
+  suavitzaForn();
   Object.keys(forn).forEach(function(k){
     var q=forn[k], g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));
-    if(!q.brilla)g.computeVertexNormals();
+    if(!q.brilla)g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
     g.computeBoundingSphere(); g.boundingSphere.radius+=3.5; /* el dibuix es corba */ m.frustumCulled=true; m.matrixAutoUpdate=false; scene.add(m);
     if(q.fora)muntanyes.push(m); else if(q.z===null)llunyans.push(m);
@@ -7635,7 +7757,7 @@ var GEO={
 function caixaF(w,h,d,col,x,y,z,o){ o=o||{}; o.sx=w;o.sy=h;o.sz=d; posa(GEO.caixa,col,x,y,z,o); }
 
 /* ---------- Volta principal ---------- */
-var MEITAT=5.15, ALT=5.7, PASZ=1.5;
+var MEITAT=5.15, ALT=5.7, PASZ=1;
 /* Obertures laterals: s=costat, z0>z1, h=alçada del pas */
 var OBERTURES=[
   {s:1,z0:2,z1:-4,h:4.6},{s:-1,z0:-8,z1:-14,h:4.6},
@@ -7651,21 +7773,21 @@ function altSostre(z){ var n=nivellMescla(z).b; return n===2?7.4:n===3?4.9:n===5
 function seccio(a,z,j,y0,W,H){
   var c=Math.cos(a), s=Math.sin(a), e=0.58;
   var x=Math.sign(c)*Math.pow(Math.abs(c),e)*W, y=Math.pow(Math.max(0,s),e)*H;
-  var i=Math.round(a*20), n=soroll(i,j)*0.75+soroll(i*0.5|0,j*0.5|0,3)*0.6-0.32;
+  var n=sorollSuau(a*2.1+9,j*0.36+50,3)*1.25+sorollSuau(a*5+20,j*0.8+50,9)*0.45-0.5;
   if(s<0.02)n=0.25;
   var ll=Math.hypot(x,y-H*0.35)||1;
-  return [x+x/ll*n,y0+y+(y-H*0.35)/ll*n*(s<0.02?0:1),z+(soroll(i,j,9)-0.5)*0.5];
+  return [x+x/ll*n,y0+y+(y-H*0.35)/ll*n*(s<0.02?0:1),z];
 }
 function voltaColor(p,y0,H,z,i,j){
   var h=(p[1]-y0)/H; colorNivell('roca',z,_col);
   colorNivell('clar',z,_cB2); _col.lerp(_cB2,Math.pow(soroll(i,j,5),2)*0.75);
   /* oclusió pintada: racons del terra i sostre més foscos */
   var ao=0.5+0.55*Math.sin(Math.min(1,Math.max(0,h*1.05))*Math.PI*0.86+0.22);
-  return _col.multiplyScalar(ao*(0.86+soroll(j,i,7)*0.28));
+  return _col.multiplyScalar(ao*(0.8+soroll(j,i,7)*0.4));
 }
 var _cB2=new THREE.Color();
 (function volta(){
-  var N=16, z0=6, files=Math.ceil(214/PASZ), prev=null;
+  var N=24, z0=6, files=Math.ceil(214/PASZ), prev=null;
   for(var j=0;j<=files;j++){
     var z=z0-j*PASZ, y0=FY(Math.max(-208,z)), H=altSostre(z), fila=[];
     for(var i=0;i<=N;i++)fila.push(seccio(Math.PI*i/N,z,j,y0,MEITAT,H));
@@ -7681,7 +7803,7 @@ var _cB2=new THREE.Color();
   var X=[-5.7,-4.2,-2.6,-1.3,0,1.3,2.6,4.2,5.7], gris=new THREE.Color(0x3f3a36), pf=null;
   for(j=0;j<=files;j++){
     z=z0-j*PASZ; y0=FY(Math.max(-208,z));
-    fila=X.map(function(x,i){ return [x,y0+(Math.abs(x)<3?0:soroll(i,j)*0.1)+(Math.abs(x)>5?0.18:0)-0.02,z+(i&&i<8?(soroll(i,j,2)-0.5)*0.6:0)]; });
+    fila=X.map(function(x,i){ return [x,y0+(Math.abs(x)<3?0:soroll(i,j)*0.12)+(Math.abs(x)>5?0.3:0)-0.02,z+(i&&i<8?(soroll(i,j,2)-0.5)*0.6:0)]; });
     if(pf)for(i=0;i<8;i++){
       colorNivell('terra',z,_col); if(i>2&&i<5)_col.lerp(gris,0.35);
       _col.multiplyScalar(0.72+soroll(i,j,4)*0.36); if(i===0||i===7)_col.multiplyScalar(0.7);
@@ -7854,34 +7976,85 @@ var marcs=[];
   fanal(0,-200.5,5);
 })();
 
+/* Tub de roca llisa: anells [posició, mig ample, alçada] al llarg d'un eix; punt(costat, y, posició) el col·loca */
+function tubRoca(anells,N,punt,color,gir,llavor){
+  var prev=null;
+  anells.forEach(function(A,j){
+    var fila=[]; for(var i=0;i<=N;i++){ var a=Math.PI*i/N, c=Math.cos(a), s=Math.sin(a), n=(sorollSuau(a*2.3+9,A[0]*0.4+60,llavor)-0.5)*A[1]*0.22+(sorollSuau(a*5+9,A[0]*0.9+60,llavor+4)-0.5)*Math.min(0.35,A[1]*0.12);
+      fila.push(punt(Math.sign(c)*Math.pow(Math.abs(c),0.72)*A[1]+c*n,Math.pow(Math.max(0,s),0.72)*A[2]+s*n,A[0])); }
+    if(prev)for(i=0;i<N;i++){ color((i+0.5)/N,j,_col); if(gir){ tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); } else { tri(prev[i],fila[i],prev[i+1],_col); tri(prev[i+1],fila[i],fila[i+1],_col); } }
+    prev=fila; });
+}
+/* ---------- Els dos llacs del nivell 1: una cova rodona cadascun ---------- */
+(function covesLlac(){
+  [[1,-1,16.4,6.1,6.2],[-1,-11,33,7.6,7]].forEach(function(L,k){
+    var s=L[0], anells=[], x;
+    for(x=4.7;x<=L[2]+0.01;x+=0.9){ var t=(x-4.7)/(L[2]-4.7), ob=Math.min(1,(x-4.7)/3.6), fi=Math.sqrt(Math.max(0.0004,1-Math.pow(Math.max(0,(t-0.45)/0.55),2))); ob=ob*ob*(3-2*ob);
+      anells.push([x,(3.15+(L[3]-3.15)*ob)*fi,(4.75+(L[4]-4.75)*ob)*(0.08+0.92*fi)]); }
+    tubRoca(anells,22,function(c,y,p){ return [s*p,y-0.35,L[1]+c]; },function(u,j,col){ var fons=Math.min(1,j/anells.length*1.1); colorNivell('roca',-10,col).lerp(colorNivell('clar',-10,_cB2),soroll(j,u*50|0)*0.35).multiplyScalar((0.55+0.6*Math.sin(u*Math.PI))*(1.05-fons*0.65)); },s<0,k*7+3);
+    /* un rengle de roques arrodonides tapa el tall entre la galeria i la cova */
+    for(var i=0;i<=17;i++){ var an=Math.PI*i/17, q=0.62+soroll(i,k,4)*0.38, cu=Math.cos(an); colorNivell('roca',-10,_cB2).multiplyScalar(0.8+soroll(i,k,6)*0.25);
+      posa(GEO.roc,_cB2.clone(),s*(4.95+soroll(i,k,2)*0.25),Math.pow(Math.sin(an),0.6)*4.55+0.1,L[1]+Math.sign(cu)*Math.pow(Math.abs(cu),0.6)*3.25,{sx:0.75,sy:q,sz:q,ry:i,rx:i*1.7,varia:0.2}); }
+  });
+})();
+/* ---------- El túnel d'entrada (z 26-44): volta per dins, turó per fora ---------- */
+(function tunelEntrada(){
+  var dins=[], defora=[], z; for(z=44.4;z>=25.6;z-=0.94){ dins.push([z,2.95,5.75]); defora.push([z,5.4,7.2]); }
+  function p(c,y,z){ return [c,y-0.05,z]; }
+  tubRoca(dins,20,p,function(u,j,col){ col.setHex(0x7f8a91).multiplyScalar((0.62+0.35*Math.sin(u*Math.PI))*(0.9+soroll(j,u*40|0)*0.18)); },true,31);
+  tubRoca(defora,18,p,function(u,j,col){ col.setHex(0x848e94).lerp(_cB2.setHex(0x5d8a4a),Math.max(0,Math.sin(u*Math.PI)-0.55)*1.6).multiplyScalar(0.9+soroll(j,u*40|0)*0.18); },false,33);
+})();
+
 /* ---------- La vall: vessants d'herba i roca als dos costats del camí ---------- */
 (function vall(){
   fornOn='vall';
   var herba=new THREE.Color(0x6f9a48), herba2=new THREE.Color(0x4f7d3c), roca=new THREE.Color(0x9aa2a4), neu=new THREE.Color(0xeef4f8);
+  var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], roca2=new THREE.Color(0x7d8a90);
+  function perfil(x){ for(var i=0;i<5;i++)if(x<=P[i+1][0])break; i=Math.min(i,4); var t=(x-P[i][0])/(P[i+1][0]-P[i][0]); return P[i][1]+(P[i+1][1]-P[i][1])*t; }
+  function puja(z){ return z<50?1+Math.pow((50-z)/40,1.4)*1.5:1; }   /* puja cap a la muntanya */
   [-1,1].forEach(function(s){
-    var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], prev=null;
-    for(var j=0;j<=36;j++){
-      var z=113-j*3, prop=z<50?1+Math.pow((50-z)/40,1.4)*1.5:1;   /* puja cap a la muntanya */
-      var fila=P.map(function(q,i){ return [s*(q[0]+(i?(soroll(i,j,s)-0.5)*1.4:0)),q[1]*prop+(i?(soroll(j,i,s+3)-0.5)*1.5:0),z]; });
-      if(prev&&!(s<0&&z>58&&z<72))for(var i=0;i<P.length-1;i++){
-        var c=(soroll(i,j,s+8)<0.2+i*0.08+(z<50?0.35:0))?roca:(soroll(j,i,2)<0.5?herba:herba2);
-        _col.copy(c).multiplyScalar(0.8+soroll(i,j,6)*0.3); tri(prev[i],fila[i],prev[i+1],_col); _col.multiplyScalar(0.93); tri(prev[i+1],fila[i],fila[i+1],_col);
+    var X=[4.75,5.5,6.4,7.6,9,10.8,13,15.6,18.8,22.6,27], prev=null;
+    for(var j=0;j<=60;j++){
+      var z=113-j*1.8, prop=puja(z);
+      var fila=X.map(function(x,i){ var k=Math.min(1,i/3); return [s*(x+(sorollSuau(i*0.6+30,j*0.35,s+5)-0.5)*1.3*k),perfil(x)*prop+(sorollSuau(x*0.3+9,z*0.24+40,s+3)-0.5)*3*k,z]; });
+      if(prev&&!(s<0&&z>58&&z<72))for(var i=0;i<X.length-1;i++){
+        /* clapes de roca que surten de l'herba, amb la vora difuminada */
+        var q=sorollSuau(X[i]*0.24+70,z*0.2+70,s+8)+(z<50?(50-z)*0.006:0)+i*0.012, kr=Math.max(0,Math.min(1,(q-0.62)*7));
+        _col.copy(herba).lerp(herba2,sorollSuau(z*0.3+20,X[i]*0.4,s+2)).lerp(roca,kr).multiplyScalar(0.92+soroll(i,j,6)*0.12);
+        if(s>0){ tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); } else { tri(prev[i],fila[i],prev[i+1],_col); tri(prev[i+1],fila[i],fila[i+1],_col); }
       }
       prev=fila;
     }
   });
+  /* Terra del camí: grava al mig que es perd dins l'herba, sense cap vora recta */
+  (function terraVall(){
+    var X=[-5.6,-4.7,-3.9,-3.2,-2.6,-2.1,-1.6,-0.8,0,0.8,1.6,2.1,2.6,3.2,3.9,4.7,5.6], grava=new THREE.Color(0x9a938a), clara=new THREE.Color(0x76a24c), prev=null;
+    for(var j=0;j<=134;j++){ var z=113-j*0.806, fila=X.map(function(x){ var a=Math.abs(x), e=1.95+(sorollSuau(z*0.55+20,x>0?3:9,1)-0.5)*1.1, g=Math.max(0,Math.min(1,(a-e)/0.55))*(z<9||(z>25&&z<45)?0:1); return [x,(z>61&&z<70&&x<-3.8?-0.3:0.03)+g*(0.05+sorollSuau(x*0.9+20,z*0.6+20,5)*0.07)+(a>4.5?0.05:0),z,g]; });
+      if(prev)for(var i=0;i<X.length-1;i++){ var g=(prev[i][3]+prev[i+1][3]+fila[i][3]+fila[i+1][3])/4;
+        _col.copy(grava).multiplyScalar(0.92+soroll(i,j)*0.14).lerp(_cB2.copy(herba).lerp(clara,sorollSuau(X[i]*0.5+20,z*0.25+20,8)),g); tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); }
+      prev=fila; }
+  })();
   /* Tancament del vessant a banda i banda del mirador */
-  [[59.5,1],[72,-1]].forEach(function(m){ for(var i=0;i<7;i++)posa(GEO.roc,i%2?0x9aa2a4:0x5d8a4a,-5.6-i*1.5,0.3+i*0.35,m[0],{s:1.1+i*0.22,ry:i,varia:0.3}); });
+  [[59.5,1],[72,-1]].forEach(function(m){ for(var i=0;i<7;i++)posa(GEO.roc,i%4===2?0x8f9a98:0x5d8a4a,-5.6-i*1.5,0.3+i*0.35,m[0],{s:1.1+i*0.22,ry:i,varia:0.3}); });
   fornFora=true;
-  /* La muntanya damunt la boca, amb neu al capdamunt */
-  [[0,-14,40,34],[-26,-6,30,24],[27,-10,34,27]].forEach(function(m,k){
-    posa(new THREE.ConeGeometry(m[2],m[3],9,4),0x7d8a90,m[0],m[3]/2-3,m[1]-14,{ry:k,varia:0.35});
-    posa(new THREE.ConeGeometry(m[2]*0.31,m[3]*0.3,9,1),neu,m[0],m[3]*0.85-2.6,m[1]-14,{ry:k,varia:0.12});
-  });
-  [[-60,130,26],[45,140,30],[0,170,36],[70,60,30]].forEach(function(m,k){ posa(new THREE.ConeGeometry(m[2],m[2],7,3),0x7a93a2,m[0],m[2]/2-4,m[1],{ry:k,varia:0.2}); });
+  /* La muntanya damunt la boca: comença sobre l'arc i no passa mai per davant de l'entrada.
+     (Fins a la v12 eren tres cons, i el del mig feia de tapa a la boca de la mina.) */
+  (function serra(){
+    var DX=3.4, DZ=3.2, prev=null, cims=[[0,-34,27,17],[-27,-26,20,15],[29,-30,23,16],[-52,-40,17,18],[54,-44,18,18]];
+    for(var j=0;j<=22;j++){ var z=6.4-j*DZ, fila=[];
+      for(var i=-20;i<=20;i++){ var x=i*DX, y=Math.abs(x)>5?perfil(Math.min(27,Math.abs(x)))*puja(6.4)-0.5:7.3, pu=0;
+        cims.forEach(function(c){ var d=Math.hypot(x-c[0],(z-c[1])*0.9)/c[3]; pu+=c[2]*Math.exp(-d*d*0.72); });
+        y+=pu*Math.min(1,j/4)+j*0.35+(sorollSuau(x*0.17+50,z*0.17+50,2)-0.5)*9*Math.min(1,j/3)+(sorollSuau(x*0.4+50,z*0.4+50,7)-0.5)*3*Math.min(1,j/2);
+        fila.push([x,y,z]); }
+      if(prev)for(i=0;i<40;i++){ y=(prev[i][1]+fila[i+1][1])/2; var q=sorollSuau(i*0.5+9,j*0.5+9,4), kh=Math.max(0,Math.min(1,(17-y)/7+q-0.5)), kn=Math.max(0,Math.min(1,(y-29)/4+q*1.6-0.8));
+        _col.copy(roca2).lerp(herba2,kh*0.8).lerp(neu,kn).multiplyScalar(0.92+soroll(i,j,6)*0.14); tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); }
+      prev=fila; }
+  })();
+  [[-60,130,30],[45,140,34],[0,175,42],[74,60,34]].forEach(function(m,k){ muntanya(m[0],m[1],m[2],m[2]*0.62,-4,0x7a93a2,0.72,k+1); });
   fornFora=false;
   /* Front de roca de la boca */
   for(var i=0;i<26;i++){ var a=Math.PI*i/25, r=5.6+soroll(i,3)*1.6; posa(GEO.roc,i%4===0?0x5d8a4a:0x828c92,Math.cos(a)*r,Math.sin(a)*r+0.2,7.4+soroll(i,5)*1.4,{s:1.25+soroll(i,6)*0.9,ry:i,rx:i*2,varia:0.3}); }
+  [[5.5,0.5,6.5,1.35],[5.35,1.9,5.9,1.1],[5.9,3.1,6.6,1.3],[5.2,0.2,5.3,0.7]].forEach(function(q,k){ [-1,1].forEach(function(s){ posa(GEO.roc,0x7c868c,s*q[0],q[1],q[2],{s:q[3],ry:k*2+s,rx:k,varia:0.2}); }); });
   /* Vies del camí */
   for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
   /* Paret de la zona de la boca del túnel d'entrada */
@@ -7894,7 +8067,7 @@ var marcs=[];
   fornOn='riba';
   var cx=120, cz=-184;
   for(var i=0;i<15;i++){ var a=i/15*Math.PI*2+0.2, r=60+soroll(i,1)*6, h=15+soroll(i,2)*20;
-    posa(new THREE.ConeGeometry(h*0.8,h,7,3),i%3?0x5c7a86:0x6d8791,cx+Math.cos(a)*r,h/2-3,cz+Math.sin(a)*r,{ry:i,varia:0.3}); if(h>24)posa(new THREE.ConeGeometry(h*0.25,h*0.3,7,1),0xf1f6fa,cx+Math.cos(a)*r,h*0.86-2.7,cz+Math.sin(a)*r,{ry:i,varia:0.1}); }
+    muntanya(cx+Math.cos(a)*r,cz+Math.sin(a)*r,h*0.95,h,-3,i%3?0x5c7a86:0x6d8791,h>24?0.66:2,i+1); }
   for(i=0;i<74;i++){ a=soroll(i,5)*Math.PI*2; r=32+soroll(i,6)*13; var x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r, s=0.8+soroll(i,7)*0.9; if(x<109&&Math.abs(z-cz)<15)continue;
     if(i%5===0){ posa(GEO.roc,0x8b9496,x,0.3,z,{s:s*1.5,ry:i,varia:0.3}); continue; }
     posa(GEO.cil,0x5a3f28,x,0.6*s,z,{sx:0.17*s,sy:1.3*s,sz:0.17*s}); for(var k=0;k<3;k++)posa(GEO.con,k?0x3f7a48:0x2f6340,x,(1.7+k*1.05)*s,z,{sx:(1.5-k*0.38)*s,sy:1.7*s,sz:(1.5-k*0.38)*s,ry:i+k,varia:0.25}); }
@@ -8665,9 +8838,7 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   var rustM=new THREE.MeshStandardMaterial({color:0x9a4a26,roughness:0.75,metalness:0.35,flatShading:true});
 
   /* Ruta d'entrada com a les fotos: herba als costats, grava al centre */
-  box(3.4,0.06,104,grass,-3.6,0.03,59).castShadow=false;
-  box(3.4,0.06,104,grass2,3.6,0.03,59).castShadow=false;
-  box(3.6,0.05,104,gravel,0,0.025,59).castShadow=false;
+  /* el terra ondulat és a 36_galeries.js (terraVall) */
   /* Tanques de fusta marró a banda i banda (fora del túnel) */
   [-4.55,4.55].forEach(function(x){
     /* Sense tanca davant la casa-botiga (est z76-88) ni el mirador (oest z61-70) */
@@ -8838,14 +9009,9 @@ function closeBigMap(){ bigMapOpen=false; document.getElementById('bigMap').styl
   var lakeV=box(15,0.15,20,new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:0.7,roughness:0.2}),-27,-5.6,60);
   lakeV.castShadow=false;
   /* Paisatge de muntanyes, ben assentat sobre el vessant (no flotant) */
-  var mountM=new THREE.MeshStandardMaterial({color:0x6b7f8f,roughness:1,flatShading:true});
-  var snowM=new THREE.MeshStandardMaterial({color:0xf4f8fb,roughness:0.9,flatShading:true});
-  [[-42,44,17,20],[-48,66,21,26],[-40,88,15,17],[-55,52,24,30]].forEach(function(m){
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],7),mountM);
-    cone.position.set(m[0],m[3]/2-7,m[1]); cone.castShadow=false; scene.add(cone);
-    var cap=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.34,m[3]*0.3,7),snowM);
-    cap.position.set(m[0],m[3]-7-m[3]*0.15,m[1]); cap.castShadow=false; scene.add(cap);
-  });
+  fornOn='vall'; fornFora=true;
+  [[-46,42,21,22],[-54,66,25,29],[-46,90,19,19],[-66,50,28,34]].forEach(function(m,k){ muntanya(m[0],m[1],m[2],m[3],-7,0x6b7f8f,0.7,k+20); });
+  fornFora=false; fornOn=null;
   /* Bancs per mirar i telescopi */
   [63.2,67.8].forEach(function(bz){
     box(0.55,0.12,1.9,MAT.wood,-6.9,0.55,bz);
@@ -8980,7 +9146,7 @@ function slingAim(){
   enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
-  fallRocks.forEach(function(r){ targets.push(r.m); });
+  fallRocks.forEach(function(r){ targets.push(r.m); }); if(rockWall.alive)rockWall.g.traverse(function(o){ if(o.isMesh)targets.push(o); });
   var hits=raycaster.intersectObjects(targets,false);
   var from=new THREE.Vector3(G.px-Math.sin(G.yaw)*0.45,G.py+1.5,G.pz-Math.cos(G.yaw)*0.45);
   var to=camera.position.clone().add(raycaster.ray.direction.clone().multiplyScalar(26));
@@ -9037,7 +9203,7 @@ function applyStoneHit(hit){
   if(ent.kind==='rockwall'){
     burst(pt.x,pt.y,pt.z,0xc9b18a,8,3,0.4,7); sHit();
     if(!G.rockHint){ G.rockHint=true;
-      story('En Bernat','Roca massa dura','Les pedres hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
+      story('En Bernat','Roca massa dura','Les pedres hi reboten. Aquí cal dinamita.',5.5); }
     return;
   }
   if(ent.kind==='boom'){ explodeBoom(ent,pt); return; }
@@ -9070,8 +9236,8 @@ tryShoot=function(){
   if(G.fireCd>0)return;
   G.fireCd=0.45; sShoot();
   var aim=slingAim(), sv=slingVelocity(aim.from,aim.to);
-  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
-    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  var pedra=new THREE.Mesh(rocaGeo(0.14,1),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95}));
   pedra.position.copy(aim.from); pedra.castShadow=true; scene.add(pedra);
   slingStones.push({m:pedra,from:aim.from.clone(),v:sv.v,T:sv.T,t:0,hit:aim.hit});
   if(typeof BERNAT!=='undefined'&&BERNAT.armR)BERNAT.armR.rotation.x=-2.4;
@@ -9093,7 +9259,7 @@ updateWorld=function(dt){
         enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
         boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
         barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
-        fallRocks.forEach(function(r){ tgts.push(r.m); });
+        fallRocks.forEach(function(r){ tgts.push(r.m); }); if(rockWall.alive)rockWall.g.traverse(function(o){ if(o.isMesh)tgts.push(o); });
         var hh=raycaster.intersectObjects(tgts,false);
         raycaster.far=Infinity;
         if(hh.length){
@@ -10491,6 +10657,50 @@ resetGame=(function(_r){ return function(){ _r(); FITXES.forEach(function(f){f.f
   }
 })();
 
+/* ===== 98_pistes.js ===== */
+/* ================= PISTES DE PAS (v13) =================
+   L'usuari s'hi va encallar: davant dels taulons buscava dinamita, que era a
+   l'altra banda. Ara, davant de cada obstacle, el joc diu què cal prémer i,
+   si falta dinamita, on n'hi ha. La dinamita també trenca els taulons, i no es
+   pot acabar mentre faci falta. */
+(function pistes(){
+  var css=document.createElement('style');
+  css.textContent='#pista{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(92vw,430px);box-sizing:border-box;z-index:8;display:none;pointer-events:none;text-align:center;background:rgba(16,11,7,.9);border:2px solid #ffc84a;border-radius:14px;padding:10px 14px;color:#fff1cf;font-size:15px;line-height:1.35}#pista b{color:#ffd76a}'+
+    '@media (orientation:portrait){#pista{left:12px;transform:none;bottom:calc(238px + env(safe-area-inset-bottom,0px));max-width:72vw}}body.pista #toast,body.pista #objective{display:none!important}body.escena #pista{display:none!important}';
+  document.head.appendChild(css);
+  var el=document.createElement('div'); el.id='pista'; el.setAttribute('role','status'); document.body.appendChild(el);
+  var LLOCS=[[7.4,-101.4,'darrere els taulons de la dreta, en aquest mateix nivell'],[sala('polvori').x,sala('polvori').z,'al polvorí vell, a la Volta de les vagonetes, al nivell 2'],[-3.8,-136,'al començament del nivell 4']];
+  function on(){ /* la més a mà que quedi; si no en queda cap, la caixa del nivell 3 es torna a omplir */
+    var P=pickups.filter(function(p){return p.kind==='dynamite';}), q=null;
+    LLOCS.forEach(function(l){ if(!q&&P.some(function(p){return !p.taken&&Math.hypot(p.x-l[0],p.z-l[1])<9;}))q=l; });
+    if(!q){ q=LLOCS[0]; P.forEach(function(p){ if(Math.hypot(p.x-q[0],p.z-q[1])<1){ p.taken=false; p.g.visible=true; } }); }
+    return q[2];
+  }
+  /* un senyal que es veu de lluny damunt de cada cartutx */
+  pickups.forEach(function(p){ if(p.kind!=='dynamite')return; var h=new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12),new THREE.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:0.22,depthWrite:false})); h.position.y=0.34; p.g.add(h); });
+  function text(){
+    if(G.mode!=='playing'||G.anim)return '';
+    var tecla=function(k){return isTouch?'':' ('+k+')';}, b=null, i;
+    for(i=0;i<barricades.length;i++){ var q=barricades[i]; if(!q.dead&&Math.hypot(G.px-q.x,G.pz-q.z)<4.6)b=q; }
+    if(b){
+      if(G.aiming)return '🎯 Apunta als taulons i <b>torna a prémer</b> el mateix botó';
+      if(b.hp<2)return '🪵 Ja cedeixen! <b>Una pedra més</b> amb la FONA'+tecla('F');
+      return '🪵 <b>Taulons vells.</b> No cal dinamita: prem <b>FONA</b>'+tecla('F')+' per apuntar i torna-la a prémer per tirar. Amb dues pedres cauen.';
+    }
+    if(rockWall.alive&&Math.hypot(G.px+2,G.pz+119)<4.8){
+      if(liveDyn)return '💥 <b>Enrere!</b>';
+      return G.dynamite>0?'💥 <b>Paret esquerdada.</b> Mira-la, prem <b>DINAMITA</b>'+tecla('X')+' i fes tres passes enrere.':'💥 <b>Paret esquerdada.</b> Només cau amb dinamita. N\'hi ha <b>'+on()+'</b>.';
+    }
+    return '';
+  }
+  var ara='', t=0;
+  updateWorld=(function(_u){ return function(dt){ _u(dt); t-=dt; if(t>0)return; t=0.15; mostra(text()); }; })(updateWorld);
+  function mostra(q){ if(q===ara)return; ara=q; el.innerHTML=q; el.style.display=q?'block':'none'; document.body.classList.toggle('pista',!!q); }
+  setInterval(function(){ if(G.mode!=='playing')mostra(''); },300);
+  /* la dinamita també fa caure els taulons */
+  explodeDynamite=(function(_e){ return function(){ var d=liveDyn; _e(); barricades.forEach(function(b){ if(b.dead||Math.hypot(b.x-d.x,b.z-d.z)>4)return; b.dead=true; dyn.remove(b.g); burst(b.x,solY(b.x,b.z)+1.3,b.z,0xa5763a,26,5,0.7,7); addScore(50); }); }; })(explodeDynamite);
+})();
+
 /* ===== 98_quadres.js ===== */
 /* ================= QUADRES ELÈCTRICS (v11) =================
    Reparar un quadre és resoldre'l. Tres menes de feina:
@@ -10636,6 +10846,177 @@ var soMina=null;
   setInterval(function(){ if(soMina&&G.mode!=='playing')soMina.m.gain.setTargetAtTime(soOn&&G.pz<6&&(G.mode==='quadern'||G.mode==='quadre')?0.25:0,soMina.ac.currentTime,0.3); },300);
 })();
 
+/* ===== 98_tirolina.js ===== */
+/* ================= LA TIROLINA (v13) =================
+   Demanada per l'usuari: un nivell llarg, vist de costat, com el de la
+   vagoneta. En Bernat baixa penjat per un túnel, puja les cames per no topar
+   i salta d'un cable al següent fins al final. Caure no fa mal: es torna a
+   agafar al cable següent i es perden cristalls.
+   TIR.reach creix amb el ganxo (millora del nivell 2). */
+var TUNING_TIR={vel:10.2, accel:3.2, salt:9.4, gravetat:19, llarg:470, marge:0.55, margeGanxo:0.95, gracia:0.16, z:460, penja:2.2, amunt:1.32, avis:7.5};
+var tiro=null, TIROLINES=[
+  {id:'t1',x0:400,niv:2,zp:zip,nom:'La tirolina del gran tall'},
+  {id:'t2',x0:1000,niv:4,zp:zip2,nom:'La tirolina del llac cec'}
+];
+function camiTir(T,x){ var u=x-T.x0; return 6-u*0.045+Math.sin(u*0.031+T.niv)*2.1; } /* alçada mitjana del cable */
+function cableY(c,x){ var t=(x-c.a)/(c.b-c.a); return c.ya+(c.yb-c.ya)*t-4*t*(1-t)*c.panxa; }
+
+(function prepara(){
+  TIROLINES.forEach(function(T){
+    var P=TUNING_TIR, Z=P.z, N=NIVELLS[T.niv], roca=new THREE.Color(N.roca), clar=new THREE.Color(N.clar), terra=new THREE.Color(N.terra), accent=new THREE.Color(N.accent), fusta=0x7a5230, fosc=0x2a2c30, x=T.x0-4, k=0;
+    T.cables=[]; T.ob=[]; T.gemmes=[];
+    /* 1. els cables: cada cop més curts i amb el buit més gran */
+    while(x<T.x0+P.llarg){
+      var d=(x-T.x0)/P.llarg, ll=k===0?40:atzar(34,42)-d*7, a=x, b=x+ll;
+      if(b>T.x0+P.llarg-14)b=T.x0+P.llarg+10;
+      T.cables.push({a:a,b:b,ya:camiTir(T,a)+0.35,yb:camiTir(T,b)-0.15,panxa:0.5});
+      if(b>T.x0+P.llarg)break;
+      x=b+3+Math.min(1.8,d*2.6); k++;
+    }
+    /* 2. obstacles: sempre lluny dels salts, amb temps de reaccionar */
+    var tipus=['agulla','biga','caixes'], ant='';
+    T.cables.forEach(function(c,i){ var fi=i===T.cables.length-1, u=c.a+(i===0?17:11), lim=c.b-(fi?22:13), n=0;
+      while(u<lim){ var t; do{t=tipus[atzar()*3|0];}while(t===ant); ant=t; T.ob.push({t:t,x:u,m:t==='biga'?0.4:t==='caixes'?1.5:0.65,dalt:cableY(c,u)-1.72}); u+=atzar(11,14); n++; }
+    });
+    function terraY(x){ return camiTir(T,x)-6.2; }
+    /* 3. la cova: mig tub obert cap a la càmera */
+    var pf=null, M=15;
+    for(var j=0;j<=(P.llarg+90)/1.7;j++){ var px=T.x0-42+j*1.7, y=camiTir(T,px), fila=[];
+      for(var i=0;i<=M;i++){ var an=Math.PI*(0.36+1.22*i/M), n=(sorollSuau(px*0.11+20,i*0.42+9,T.niv)-0.5)*3.4+(sorollSuau(px*0.33+20,i*0.9+9,T.niv+5)-0.5)*1.1;
+        fila.push([px,y-1+Math.sin(an)*(5.9+n*0.55),Z-0.6+Math.cos(an)*(5.6+n)]); }
+      /* la roca tallada, per damunt i per sota: en vertical omple la pantalla */
+      fila.unshift([px,y+19,Z+3.2]); fila.push([px,y-24,Z+3.2]);
+      if(pf)for(i=0;i<M+2;i++){ if(i===0||i===M+1){ _col.copy(roca).multiplyScalar(0.3); tri(pf[i],fila[i],pf[i+1],_col); tri(pf[i+1],fila[i],fila[i+1],_col); continue; } var h=Math.sin(Math.PI*(0.36+1.22*(i-0.5)/M));
+        _col.copy(roca).lerp(clar,sorollSuau(px*0.2+9,i*0.5,T.niv+9)*0.7).lerp(terra,Math.max(0,-h-0.45)*1.3).multiplyScalar(h>0.55?0.42:h>-0.5?0.78-h*0.2:0.8);
+        tri(pf[i],fila[i],pf[i+1],_col); tri(pf[i+1],fila[i],fila[i+1],_col); }
+      pf=fila;
+      if(j%5===2){ var l=atzar(0.8,2.4); posa(GEO.con,clar.clone().multiplyScalar(0.6),px,y+5.3-l*0.4,Z-atzar(1.5,3.5),{sx:l*0.26,sy:l,sz:l*0.26,rx:Math.PI,varia:0.2}); }
+      if(j%4===0){ var r=atzar(0.4,1.1); posa(GEO.roc,roca.clone().multiplyScalar(0.8),px,terraY(px)+r*0.2,Z+atzar(-3.4,-1.6),{sx:r*1.3,sy:r,sz:r,ry:j,varia:0.25}); }
+      if(j%9===4)for(var q=0;q<4;q++){ var hc=atzar(0.5,1.4); posa(GEO.cristall,accent.clone().multiplyScalar(atzar(0.45,0.95)),px+q*0.3-0.4,terraY(px)+hc*0.45,Z-2.9,{sx:hc*0.18,sy:hc,sz:hc*0.18,rz:(q-1.5)*-0.3,brilla:true,varia:0.4}); }
+      if(j%14===7){ /* marc de fusta contra la paret, amb un llum */
+        caixaF(0.36,11.4,0.36,fusta,px,y-2.4,Z-3.6,{varia:0.25}); caixaF(0.36,0.36,3.4,fusta,px,y+3.2,Z-2.2,{varia:0.25}); caixaF(0.04,0.9,0.04,fosc,px,y+2.6,Z-1.2); posa(GEO.bola,0xffd890,px,y+2.05,Z-1.2,{s:0.19,brilla:true,varia:0}); posa(GEO.con,fosc,px,y+2.3,Z-1.2,{sx:0.36,sy:0.22,sz:0.36}); }
+    }
+    /* 4. cables, ancoratges i el tram final pintat: «ara, salta» */
+    T.cables.forEach(function(c,i){
+      var S=Math.ceil((c.b-c.a)/2.4), pr=null, fi=i===T.cables.length-1;
+      for(var j=0;j<=S;j++){ var x=c.a+(c.b-c.a)*j/S, y=cableY(c,x);
+        if(pr){ var L=Math.hypot(x-pr[0],y-pr[1]), av=!fi&&pr[0]>c.b-TUNING_TIR.avis; caixaF(L+0.02,av?0.12:0.075,av?0.12:0.075,av?0xffb52e:0xc9ced4,(x+pr[0])/2,(y+pr[1])/2,Z,{rz:Math.atan2(y-pr[1],x-pr[0]),brilla:true,varia:0}); } pr=[x,y]; }
+      [[c.a,c.ya,-1],[c.b,c.yb,1]].forEach(function(e){ var yt=camiTir(T,e[0])+5.2;
+        caixaF(0.2,yt-e[1]+0.5,0.2,fosc,e[0]+e[2]*0.12,(yt+e[1])/2-0.1,Z,{varia:0}); posa(GEO.cil,e[2]>0&&!fi?0xffb52e:0x8d8a86,e[0]+e[2]*0.12,e[1],Z,{sx:0.24,sy:0.16,sz:0.24,rx:Math.PI/2,varia:0}); });
+      if(!fi)for(var q=0;q<3;q++){ var fx=c.b-1.2-q*1.5, fy=cableY(c,fx)+0.75; [-1,1].forEach(function(s){ caixaF(0.62,0.13,0.06,0xffd23f,fx,fy+s*0.19,Z,{rz:-s*0.75,brilla:true,varia:0}); }); }
+    });
+    /* 5. obstacles que pugen del terra fins on arriben les cames */
+    T.ob.forEach(function(o,n){ var y0=terraY(o.x)-0.6, h=o.dalt-y0;
+      if(o.t==='agulla'){ posa(GEO.con,clar,o.x,y0+h/2,Z,{sx:0.95,sy:h*1.02,sz:0.95,varia:0.2}); posa(GEO.con,clar.clone().multiplyScalar(0.85),o.x+0.85,y0+h*0.3,Z-0.3,{sx:0.7,sy:h*0.62,sz:0.7,varia:0.2}); posa(GEO.roc,roca,o.x-0.5,y0+0.7,Z+0.3,{s:0.9,ry:n,varia:0.2}); }
+      if(o.t==='biga'){ caixaF(0.4,0.4,4.6,fusta,o.x,o.dalt-0.2,Z,{varia:0.2}); [-1.9,1.9].forEach(function(d){caixaF(0.34,h,0.34,fusta,o.x,y0+h/2,Z+d-0.4,{varia:0.25});}); }
+      if(o.t==='caixes'){ for(var yy=o.dalt-0.5,f=0;yy>y0;yy-=1.02,f++)for(var e=-1;e<=1;e+=2)caixaF(1.3,1,1.3,f%2?0x6a4426:fusta,o.x+e*0.68,yy,Z-0.1,{ry:0.08*((f+e)%2),varia:0.3}); }
+      caixaF(o.t==='caixes'?2.7:0.6,0.08,0.5,0xff8a3a,o.x,o.dalt+(o.t==='agulla'?-0.25:0.05),Z+0.1,{brilla:true,varia:0});
+    });
+    /* 6. cristalls: a l'alçada del pit, i en arc a cada salt */
+    T.cables.forEach(function(c,i){
+      for(var x=c.a+(i?6:9);x<c.b-9;x+=2.6)if(!T.ob.some(function(o){return Math.abs(o.x-x)<o.m+1;}))T.gemmes.push({x:x,y:cableY(c,x)-1.35});
+      var s=T.cables[i+1]; if(s)for(var q=0;q<4;q++){ var t=(q+0.5)/4; T.gemmes.push({x:c.b-1+(s.a-c.b+2.5)*t,y:c.yb+(s.ya-c.yb)*t-0.1+Math.sin(t*Math.PI)*1.1}); } });
+    var im=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.22),new THREE.MeshBasicMaterial({color:N.accent}),T.gemmes.length); im.userData.sempre=true; im.userData.mobil=true; im.frustumCulled=false; im.visible=false; scene.add(im); T.im=im;
+  });
+})();
+
+(function vol(){
+  var css=document.createElement('style');
+  css.textContent='#tirHud{position:fixed;inset:0;z-index:12;display:none;touch-action:none;user-select:none;-webkit-user-select:none}#tirHud .dalt{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;align-items:center;gap:10px}'+
+  '#tirHud .n,#tirHud .s{background:rgba(16,11,7,.78);border:1px solid rgba(255,190,90,.4);border-radius:12px;padding:8px 14px;color:#ffe9b0;font-weight:800;font-size:16px;white-space:nowrap}#tirHud .s{font-size:14px;min-height:44px}'+
+  '#tirHud .p{flex:1;height:10px;border-radius:6px;background:rgba(16,11,7,.7);overflow:hidden}#tirHud .p i{display:block;height:100%;width:0;background:#ffc84a}'+
+  '#tirHud .t{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;background:rgba(16,11,7,.86);border:2px solid #ffc84a;border-radius:14px;padding:9px 16px;color:#fff1cf;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}'+
+  '#tirHud .b{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom,0px));width:42vw;max-width:240px;height:92px;border-radius:24px;font-size:19px;font-weight:900;border:2px solid rgba(255,255,255,.6);color:#1d1408;background:rgba(255,200,80,.92);touch-action:none}#tirHud .b.on{transform:scale(.95);filter:brightness(1.2)}#tirHud .b.ara{box-shadow:0 0 0 7px rgba(255,215,90,.55);background:#ffe45a}#tirHud .ca{left:14px;background:rgba(120,220,235,.92)}#tirHud .sa{right:14px}';
+  document.head.appendChild(css);
+  var hv=document.createElement('div'); hv.id='tirHud'; hv.innerHTML='<div class="dalt"><div class="n"></div><div class="p"><i></i></div><button class="s">Passa-ho</button></div><div class="t" role="status"></div><button class="b ca">PUJA LES CAMES</button><button class="b sa">SALTA</button>'; document.body.appendChild(hv);
+  var num=hv.querySelector('.n'), barra=hv.querySelector('.p i'), txt=hv.querySelector('.t'), bc=hv.querySelector('.ca'), bs=hv.querySelector('.sa'), cames=false, vist={}, m4=new THREE.Matrix4(), q4=new THREE.Quaternion(), v4=new THREE.Vector3(), e4=new THREE.Vector3(1,1,1), eul=new THREE.Euler();
+  /* politja amb manillar */
+  var politja=new THREE.Group(), pm=motlle(); pm.p(FORMA.cil,0x8d939c,0,0.02,0,[0.13,0.1,0.13],[1.57,0,0]).p(FORMA.dau,0xc8402c,0,-0.14,0,[0.07,0.32,0.09]).p(FORMA.cil,0xffc81e,0,-0.3,0,[0.045,0.86,0.045],[1.57,0,0]).fes(politja,0.015); politja.userData.mobil=true; politja.userData.sempre=true; politja.visible=false; scene.add(politja);
+
+  function salta(){ var v=tiro; if(!v||v.torna>0)return; if(v.c>=0||v.gr>0){ v.vy=TUNING_TIR.salt; v.y+=0.05; v.de=v.c>=0?v.c:v.de; v.c=-1; v.gr=0; v.lliure=0; sJump(); } else v.vol=0.16; }
+  bs.addEventListener('pointerdown',function(e){ e.preventDefault(); bs.classList.add('on'); salta(); }); ['pointerup','pointercancel','pointerleave'].forEach(function(n){ bs.addEventListener(n,function(){ bs.classList.remove('on'); }); bc.addEventListener(n,function(){ posaCames(false); }); });
+  bc.addEventListener('pointerdown',function(e){ e.preventDefault(); posaCames(true); }); hv.addEventListener('contextmenu',function(e){e.preventDefault();});
+  function posaCames(v){ cames=v; bc.classList.toggle('on',v); }
+  hv.querySelector('.s').addEventListener('click',function(){ acaba(); });
+  var TC=['ArrowDown','KeyS','ArrowUp','KeyW','ShiftLeft'];
+  window.addEventListener('keydown',function(e){ if(!tiro)return; if(e.code==='Space'){ e.preventDefault(); if(!e.repeat)salta(); } if(TC.indexOf(e.code)>=0){ e.preventDefault(); posaCames(true); } if(e.code==='Escape')acaba(); });
+  window.addEventListener('keyup',function(e){ if(tiro&&TC.indexOf(e.code)>=0)posaCames(false); });
+  function avis(q,s){ txt.textContent=q; txt.style.opacity=1; tiro.at=s; }
+
+  iniciaTirolina=function(T){
+    if(G.mode!=='playing')return; fadeEl.style.opacity='1'; G.mode='via-espera'; for(var k in keys)keys[k]=false;
+    setTimeout(function(){
+      var c=T.cables[0], x=T.x0; document.getElementById('toast').style.display='none';
+      tiro={T:T,x:x,y:cableY(c,x),vy:0,vel:4,c:0,de:0,cam:0,n:0,t:0,cop:0,gr:0,vol:0,torna:0,caigudes:0,at:0,camX:x,camY:cableY(c,x),gir:0}; posaCames(false); G.mode='tirolina';
+      T.gemmes.forEach(function(g){g.fet=false;}); T.ob.forEach(function(o){o.fet=false;}); T.im.visible=true; politja.visible=true;
+      document.getElementById('hud').style.display='none'; document.getElementById('controls').style.display='none'; hv.style.display='block'; fadeEl.style.opacity='0'; storyQ.length=0; storyTimer=0.01;
+    },650);
+  };
+  function acaba(){
+    if(!tiro)return; var v=tiro, T=v.T; tiro=null; posaCames(false); fadeEl.style.opacity='1'; G.mode='via-espera'; addScore(30+v.n*10);
+    setTimeout(function(){
+      T.im.visible=false; politja.visible=false; hv.style.display='none'; txt.style.opacity=0; document.getElementById('hud').style.display='block'; document.getElementById('controls').style.display='flex';
+      G.px=T.zp.x; G.pz=T.zp.z1; G.py=groundY(G.px,G.pz); G.vy=0; G.anim=null; player.rotation.set(0,0,0); player.scale.set(1,1,1); legL.rotation.x=legR.rotation.x=0; BERNAT.armL.rotation.set(0,0,0); BERNAT.armR.rotation.set(0,0,0); BERNAT.armL.scale.y=BERNAT.armR.scale.y=1; BERNAT.tool.visible=true; camSmooth=null; visT=0; ambientNivell(0,true); G.mode='playing'; lastT=performance.now(); fadeEl.style.opacity='0';
+      toast('💎 '+v.n+' de '+T.gemmes.length+' cristalls · +'+(30+v.n*10),3.5,1); updateHUD();
+    },600);
+  }
+  window.__tirAcaba=acaba; window.__tir=function(){return tiro;};
+  function espurnes(x,y,c,n){ burst(x,y,TUNING_TIR.z+0.3,c,n,2.6,0.5,5); }
+
+  dibuixaTirolina=function(dt){
+    var v=tiro, T=v.T, K=TUNING_TIR, Z=K.z, C=T.cables, c, i; v.t+=dt; elapsed+=dt;
+    v.vel+=((K.vel+(v.x-T.x0)/K.llarg*K.accel)*(camera.aspect<1?0.82:1)-v.vel)*Math.min(1,dt*0.9); if(v.torna<=0)v.x+=v.vel*dt;
+    v.cam+=((cames?1:0)-v.cam)*Math.min(1,dt*15); if(v.cop>0)v.cop-=dt; if(v.vol>0)v.vol-=dt;
+    if(v.torna>0){ /* després d'una caiguda: es torna a agafar al cable on anava */
+      v.torna-=dt; c=C[v.va]; var kx=c.a+2.2; v.x+=(kx-v.x)*Math.min(1,dt*7); v.y+=(cableY(c,kx)-v.y)*Math.min(1,dt*7);
+      if(v.torna<=0){ v.x=kx; v.c=v.va; v.y=cableY(c,kx); v.vy=0; v.vel=5; }
+    } else if(v.c>=0){
+      c=C[v.c]; if(v.x>c.b){ v.de=v.c; v.c=-1; v.gr=K.gracia; v.vy=-1; v.lliure=0; } else v.y=cableY(c,v.x);
+    } else {
+      var abans=v.y; v.lliure+=dt; if(v.gr>0)v.gr-=dt; v.vy-=K.gravetat*dt; v.y+=v.vy*dt; var m=G.upg&&G.upg.hook?K.margeGanxo:K.marge;
+      if(v.vy<=0&&v.lliure>0.12)for(i=v.de;i<=v.de+1&&i<C.length;i++){ c=C[i]; if(i===v.de&&v.gr>-0.5&&v.x>c.b)continue; if(v.x<c.a-0.25||v.x>c.b)continue; var y=cableY(c,Math.max(c.a,v.x));
+        if(v.y<=y+0.08&&Math.max(abans,v.y)>=y-m){ if(i>v.de)espurnes(v.x,y,0xffe08a,14); v.c=i; v.vy=0; v.y=y; v.gir=0.5; beep(320,520,0.1,'triangle',0.08); break; } }
+      if(v.c<0&&v.y<camiTir(T,v.x)-5.4){ v.caigudes++; v.n=Math.max(0,v.n-5); v.va=Math.min(C.length-1,v.x>C[v.de].b-1?v.de+1:v.de); if(v.va===v.de&&v.x>C[v.de].a+4)C[v.de]&&(v.va=v.de+1<C.length?v.de+1:v.de); v.torna=0.75; sHit(); espurnes(v.x,v.y+1,0xffb52e,16); avis('Uf! Salta quan el cable es torna groc',2.2); }
+      if(v.c>=0&&v.vol>0){ v.vol=0; salta(); }
+    }
+    /* topades: peus contra obstacle */
+    var peu=v.y-(K.penja-v.cam*(K.penja-K.amunt));
+    if(v.torna<=0)T.ob.forEach(function(o){ if(o.fet)return; var d=o.x-v.x; if(d<-o.m-0.6){ o.fet=true; return; }
+      if(Math.abs(d)<o.m+0.2&&peu<o.dalt-0.08){ o.fet=true; v.cop=0.7; v.vel*=0.42; v.gir=1.2; v.n=Math.max(0,v.n-3); sHit(); espurnes(o.x,o.dalt,0xffb52e,16); avis('Puja les cames abans de l\'obstacle',1.8); } });
+    T.gemmes.forEach(function(g,i){ if(!g.fet&&Math.abs(g.x-v.x)<0.85&&g.y<v.y+0.6&&g.y>v.y-2.5){ g.fet=true; v.n++; beep(900+(v.n%8)*90,1300+(v.n%8)*90,0.08,'sine',0.07); espurnes(g.x,g.y,NIVELLS[T.niv].accent,4); }
+      eul.set(0,v.t*2.4+i,0); m4.compose(v4.set(g.x,g.fet?-99:g.y+Math.sin(v.t*3+i)*0.07,Z),q4.setFromEuler(eul),e4); T.im.setMatrixAt(i,m4); }); T.im.instanceMatrix.needsUpdate=true;
+    if(v.c>=0){ if(v.t%0.09<dt)beep(620+v.vel*22,560+v.vel*22,0.05,'triangle',0.012); if(Math.random()<dt*16)espurnes(v.x-0.2,v.y+0.05,0xffd27a,1); }
+    /* textos: es mostren la primera vegada que calen */
+    var ob=T.ob.filter(function(o){return !o.fet&&o.x>v.x;})[0], ara=v.c>=0&&v.c<C.length-1&&C[v.c].b-v.x<K.avis-1.5&&C[v.c].b>v.x;
+    if(ob&&ob.x-v.x<11&&!vist.c){ vist.c=1; avis(isTouch?'Mantén premut PUJA LES CAMES':'Mantén premuda la fletxa amunt: puja les cames',2.6); } if(v.c>=0&&v.c<C.length-1&&C[v.c].b-v.x<13&&!vist.s){ vist.s=1; avis(isTouch?'Al tros groc, prem SALTA':'Al tros groc, prem ESPAI per saltar',2.4); }
+    if(v.at>0){ v.at-=dt; if(v.at<=0)txt.style.opacity=0; } bs.classList.toggle('ara',!!ara); bc.classList.toggle('ara',!!(ob&&ob.x-v.x<6.5&&v.c>=0));
+    num.textContent='💎 '+v.n; barra.style.width=Math.min(100,(v.x-T.x0)/K.llarg*100)+'%';
+    if(v.x>T.x0+K.llarg&&v.c>=0){ acaba(); }
+    /* en Bernat penjat de la politja */
+    v.gir*=Math.exp(-dt*2.2); var pend=v.c>=0?Math.atan2(cableY(C[v.c],v.x+0.5)-cableY(C[v.c],v.x-0.5),1):Math.max(-0.35,Math.min(0.35,v.vy*0.03)), bal=Math.sin(v.t*2.3)*0.05+Math.sin(v.t*9)*0.22*v.gir-0.1-v.cam*0.12;
+    politja.visible=true; politja.position.set(v.x,v.y,Z); politja.rotation.set(0,0,pend); capes(politja,true);
+    /* penja de les mans: braços amunt i endavant, perquè no els tapi el casc */
+    player.visible=v.torna<=0||Math.sin(v.t*40)>0; player.scale.set(1,1,1); player.rotation.set(0,-Math.PI/2,0); player.rotateX(-bal); v4.set(0,1.86,-0.5).applyQuaternion(player.quaternion); player.position.set(v.x-v4.x,v.y-0.3-v4.y,Z);
+    BERNAT.armL.rotation.set(2.52,0,0); BERNAT.armR.rotation.set(2.52,0,0); BERNAT.armL.scale.y=BERNAT.armR.scale.y=1.42; BERNAT.tool.visible=false; BERNAT.head.rotation.x=0.05;
+    var pas=Math.sin(v.t*5)*0.12*(1-v.cam); legL.rotation.x=0.12+pas+v.cam*1.75; legR.rotation.x=0.12-pas+v.cam*1.6;
+    if(typeof armR!=='undefined'&&armR)armR.rotation.x=0;
+    canari.p.lerp(v4.set(v.x+2.6,v.y+0.9+Math.sin(v.t*5)*0.25,Z),Math.min(1,dt*7)); canari.g.position.copy(canari.p); canari.g.visible=canari.lliure; canari.g.rotation.y=-Math.PI/2; canari.ales.forEach(function(p){p.rotation.z=p.s*Math.sin(v.t*34);});
+    updateParticles(dt); updateStory(dt);
+    /* càmera de costat */
+    var ver=camera.aspect<1, dist=ver?17:9.6, fov=ver?66:50, dav=ver?3.3:4.4; if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+    v.camY+=((v.torna>0||v.c<0?camiTir(T,v.x):v.y)-v.camY)*Math.min(1,dt*4); var sac=v.cop>0?Math.random()*0.12:0, cy=v.camY-(ver?1.9:1.0);
+    camera.position.set(v.x+dav,cy+0.7+sac,Z+dist); camera.lookAt(v.x+dav,cy,Z);
+    var N=NIVELLS[T.niv]; scene.fog.color.setHex(N.boira).multiplyScalar(1.4); scene.fog.density=0.02; scene.background.copy(scene.fog.color); llumAmb.color.setHex(N.cel); llumAmb.intensity=0.8*NIVELL_LLUM; llumHemi.color.setHex(N.cel); llumHemi.groundColor.copy(scene.fog.color); llumHemi.intensity=1.3*NIVELL_LLUM;
+    headLamp.position.set(v.x+0.5,v.y-0.4,Z+0.6); headLamp.target.position.set(v.x+12,v.y-2.2,Z-1.5); headLamp.target.updateMatrixWorld(); headLamp.intensity=120; headLamp.distance=42; headLamp.angle=0.75;
+    llumsReals.forEach(function(r,i){ r.qui=null; r.l.intensity=i<2?28:0; r.l.distance=17; r.l.color.setHex(i?N.accent:0xffc27a); r.l.position.set(v.x+(i?9:-1),v.y+(i?-1.5:0.6),Z+(i?-0.5:3)); });
+    ombra.visible=false; llunyans.forEach(function(m){m.visible=true;}); trossos.forEach(function(t){t.m.visible=false;}); muntanyes.forEach(function(m){m.visible=false;}); renderer.render(scene,camera); canari.g.visible=true;
+  };
+  currentInteract=(function(_c){ return function(){ var b=_c(); if(b&&b.act==='zip'){ b.btn='TIROLINA'; b.label=(b.zp?'La tirolina del llac cec':'La tirolina del gran tall')+'. A peu també s\'hi arriba.'; } return b; }; })(currentInteract);
+  doInteract=(function(_d){ return function(it){ if(it.act==='zip'){ iniciaTirolina(TIROLINES[it.zp===zip2?1:0]); return; } _d(it); }; })(doInteract);
+  resetGame=(function(_r){ return function(){ if(tiro){ tiro.T.im.visible=false; tiro=null; } BERNAT.armL.scale.y=BERNAT.armR.scale.y=1; BERNAT.tool.visible=true; politja.visible=false; hv.style.display='none'; vist={}; _r(); }; })(resetGame);
+})();
+var iniciaTirolina, dibuixaTirolina;
+
 /* ===== 98_vagoneta.js ===== */
 /* ================= LA BAIXADA EN VAGONETA (v11) =================
    Tram horitzontal, vist de costat: la vagoneta va sola i en Bernat salta o
@@ -10776,7 +11157,7 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
          (!m.emissive||m.emissive.getHex()===0||m.emissiveIntensity===0)&&m!==transfLampMat){
         var c=m===MAT.rock?new THREE.Color(0x7d8790):m===MAT.floor?new THREE.Color(0x857a68):m.color.clone();
         if(m.metalness>0.5)c.multiplyScalar(0.85);
-        var g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+        var g=o.geometry;
         /* el que ve de fora (bancals, pics) no s'ha de barrejar amb les voltes, que hi passen per sota */
         if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); var bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), mig=(bb.min.x+bb.max.x)/2;
         fornOn=mig<58&&bb.max.z>2&&bb.max.z-bb.min.z<200&&(bb.max.x-bb.min.x>8||Math.abs(mig)>14)?'vall':null;
@@ -10790,6 +11171,10 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
   /* no s'esborren fins al final perquè els fills encara es puguin recórrer */
   gast.forEach(function(o){ if(o.children.length){ o.geometry=new THREE.BufferGeometry(); } else if(o.parent)o.parent.remove(o); });
   fornMalles();
+  /* el que no es cou (portes, vagonetes, interactius) també deixa de tenir cares planes */
+  scene.traverse(function(o){ if(!o.isMesh)return; var m=o.material, t=o.geometry.type, p=o.geometry.parameters;
+    if(m&&m.flatShading){ m.flatShading=false; m.needsUpdate=true; }
+    if((t==='DodecahedronGeometry'||t==='IcosahedronGeometry')&&p.detail===0)o.geometry=rocaGeo(p.radius,o.id%4); });
 })();
 
 /* ---------- 2. Llums ---------- */
@@ -10869,13 +11254,13 @@ var arrelsVis=[];
 (function(){
   function afegeix(o){ if(o.isLight||o===player||llunyans.indexOf(o)>=0||muntanyes.indexOf(o)>=0||trossos.some(function(t){return t.m===o;}))return; arrelsVis.push(o); }
   scene.children.forEach(function(o){ if(o!==dyn)afegeix(o); });
-  scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;}))o.frustumCulled=false; });
+  scene.traverse(function(o){ if(o.isMesh||o.isPoints||o.isLine||o.isSprite)if(!trossos.some(function(t){return t.m===o;})&&llunyans.indexOf(o)<0)o.frustumCulled=false; });
 })();
 var visT=0;
 function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
   llunyans.forEach(function(m){ m.visible=lluny; });
-  muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
+  muntanyes.forEach(function(m){ m.visible=z>2&&!lluny; });
   /* On és en Bernat: a la galeria principal o dins d'un circuit. Des d'un lloc només
      es dibuixa l'altre si és a prop d'una boca: la roca tapa la resta. */
   var x=G.px, cb=lluny?-1:cirDe(x,z);

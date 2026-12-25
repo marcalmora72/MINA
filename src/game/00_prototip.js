@@ -952,10 +952,6 @@ function doInteract(it){
     addScore(100);
     story('En Bernat','Cuques de llum','El pot s\'obre i una nuvolada de cuques de llum m\'envolta, ballant. La seva llum verdosa em seguirà per tota la mina.',5);
   }
-  else if(it.act==='zip'){
-    var zp=it.zp||zip; G.anim={type:'zip',t:0,dur:TUNING.zip.dur*(G.upg&&G.upg.hook?TUNING.zip.hookFactor:1),x0:G.px,z0:G.pz,x1:zp.x,z1:zp.z1,zp:zp};
-    beep(500,900,0.3,'sine',0.08);
-  }
   else if(it.act==='climbUp'){
     G.anim={type:'climb',t:0,dur:0.9,x0:G.px,z0:G.pz,y0:G.py,x1:-12.6,z1:-111,y1:LEDGE.y};
     sJump();
@@ -1071,14 +1067,7 @@ function movePlayer(dt){
 function updateAnim(dt){
   var a=G.anim; if(!a)return;
   a.t+=dt; var k=Math.min(1,a.t/a.dur), e=k*k*(3-2*k);
-  if(a.type==='zip'){
-    var zq=a.zp||zip;
-    G.px=a.x0+(zq.x-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e;
-    var cy=zq.y0+(zq.y1-zq.y0)*e;
-    G.py=cy-1.35;
-    if(Math.random()<dt*20)burst(G.px,G.py+1.6,G.pz,0xd8d2c2,1,0.8,0.2,0);
-    if(k>=1){ G.py=groundY(G.px,G.pz); G.anim=null; addScore(30); }
-  } else if(a.type==='climb'){
+  if(a.type==='climb'){
     G.px=a.x0+(a.x1-a.x0)*e; G.pz=a.z0+(a.z1-a.z0)*e; G.py=a.y0+(a.y1-a.y0)*e;
     if(k>=1){ G.anim=null; G.vy=0; G.grounded=true; }
   } else if(a.type==='cart'){
@@ -1369,6 +1358,7 @@ document.getElementById('btnAgain').addEventListener('click',function(){
 var _pCam=new THREE.Vector3(), _qCam=new THREE.Quaternion(), _dCam=new THREE.Vector3();
 function dibuixa(dt){
   if(G.mode==='via'&&via){ dibuixaVia(dt); return; }
+  if(G.mode==='tirolina'&&tiro){ dibuixaTirolina(dt); return; }
   if(typeof preparaRender==='function')preparaRender(dt);
   _pCam.copy(camera.position); _qCam.copy(camera.quaternion);
   camera.getWorldDirection(_dCam);
@@ -1393,7 +1383,7 @@ function frame(){
       elapsed+=dt; updateParticles(dt); updateStory(dt);
       cablePoints.forEach(function(cp){ cp.bulbMat.emissiveIntensity=1.3+Math.sin(elapsed*7+cp.z)*0.8; });
     }
-    if(G.mode!=='via')updateCamera(dt);
+    if(G.mode!=='via'&&G.mode!=='tirolina')updateCamera(dt);
     dibuixa(dt);
   }catch(err){
     errBox.style.display='block'; errBox.textContent='Error: '+(err&&err.message);

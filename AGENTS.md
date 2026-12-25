@@ -24,6 +24,8 @@
 - `98_historia.js` (v11): rastres (`RASTRES`), final i epíleg. `98_canari.js`: l'Espurna. `98_guio_marta.js`: guió dictat per l'usuari.
 - `98_historia_troballes.js` (v12): sales, 12 fitxes de miner (`FITXES`), provisions, criatures de cada sala i campana.
 - `98_vagoneta.js` (v11): els dos trams horitzontals (`VIATGES`).
+- `36_0_suau.js` (v13): `rocaGeo`, `natural`, `suavitzaForn`: roca i terreny amb normals suaus. No hi tornis a posar `flatShading`.
+- `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita.
 - `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v12` a localStorage).
 - `98_exploracio.js`: córrer i premis dels ramalls. `98_estetica2.js`: vinyeta i pols.
 - `98_z_llums.js` (v11): fusió de malles, 5 llums reals que segueixen en Bernat i visibilitat. Ha d'anar l'últim dels `98_*`.
@@ -51,8 +53,8 @@ GitHub: `marcalmora72/MINA` (branca `main`). GitHub Pages publica `index.html` d
 2. Nivell 1 sense criatures. Les criatures fugen, mai no moren.
 3. Les portes tancades diuen quants quadres falten i no deixen passar.
 4. Cada quadre s'obre, es pot deixar a mitges, es resol amb dit, ratolí o teclat, i obre la porta en acabar els del nivell.
-5. Les dues vagonetes: saltar, ajupir-se, «Passa-ho» i tornar a la galeria al lloc correcte.
-6. Fona en dues premudes: trenca els taulons del nivell 3. Dinamita: obre la paret esquerdada.
+5. Les dues vagonetes: saltar, ajupir-se, «Passa-ho» i tornar a la galeria al lloc correcte. Les dues tirolines igual: pujar cames, saltar, caure i continuar, arribar al final.
+6. Fona en dues premudes: trenca els taulons del nivell 3. Dinamita: obre la paret esquerdada i els taulons. Un text ho explica al davant.
 7. Busseig: avisos al 50, 30 i 15 %, bossa d'aire que recarrega.
 8. Nivell 5: el quadre no es repara abans del tap; després, sortida al llac, barca i epíleg.
 9. Els 7 rastres queden al quadern; amb 6 o més, epíleg complet.

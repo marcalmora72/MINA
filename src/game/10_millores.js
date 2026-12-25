@@ -288,7 +288,7 @@ var UPGRADES=[
    text:'Amb corrent ja pots carregar el focus del casc. Veuràs més lluny.',
    apply:function(){ var m=TUNING.focus.millorat; headLamp.intensity=m.intensitat; headLamp.distance=m.distancia; headLamp.angle=m.angle; }},
   {key:'hook',floor:2,title:'Millora · Ganxo de tirolina',
-   text:'La tirolina torna a tenir motor. Agafa\'t fort.',
+   text:'Per a les tirolines: amb el ganxo t\'agafes al cable encara que facis curt.',
    apply:function(){}},
   {key:'visor',floor:3,title:'Millora · Visor subaquàtic',
    text:'Al taulell dels antics hi ha un visor. A sota l\'aigua t\'anirà bé.',
