@@ -42,7 +42,7 @@
     +'<div class="foldBody">'
     +'<div class="row"><label for="iniLlum">☀️ Brillantor</label>'
     +'<input id="iniLlum" type="range" min="50" max="210" step="5"><span class="val" id="iniLlumVal"></span></div>'
-    +'<div class="row"><label>🔊 So i veu</label><button type="button" class="tog" id="iniSo"></button></div>'
+    +'<div class="row"><label>🔊 Sons</label><button type="button" class="tog" id="iniSo"></button></div>'
     +'<div class="row"><label>💬 Subtítols</label><button type="button" class="tog" id="iniSub"></button></div>'
     +'</div></div>'
     +'<div class="fold" id="foldCom"><button type="button">🎮 COM ES JUGA <span class="chev">▾</span></button>'
@@ -74,18 +74,12 @@
       hudSlider.dispatchEvent(new Event('input',{bubbles:true})); }
   });
 
-  /* So i veu: mateix interruptor que el botó 🔊 del HUD */
+  /* Sons: mateix interruptor que el botó 🔊 del HUD */
   var iniSo=document.getElementById('iniSo');
-  function pintaSo(){ iniSo.textContent=(typeof veuOn!=='undefined'&&veuOn)?'Activat 🔊':'Silenciat 🔇'; }
+  function pintaSo(){ iniSo.textContent=soOn?'Activats 🔊':'Silenciats 🔇'; }
   pintaSo();
   iniSo.addEventListener('click',function(){
-    if(typeof veuOn!=='undefined'){
-      veuOn=!veuOn; soOn=veuOn;
-      try{ localStorage.setItem('mina.veu',veuOn?'1':'0'); }catch(e){}
-      if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
-      if(typeof ambGain!=='undefined'&&ambGain)ambGain.gain.value=soOn?0.5:0;
-      if(typeof pintaBotons==='function')pintaBotons();
-    }
+    posaSo(!soOn);
     pintaSo();
   });
 

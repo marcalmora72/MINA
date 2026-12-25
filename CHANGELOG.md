@@ -1,5 +1,11 @@
 # Canvis
 
+## v16 · 2026-12-25
+- Quadern i mapa amb l'estil dels botons: fusta fosca, vora daurada i les mateixes dues pestanyes. Configuració i GPS petit, igual.
+- El que falta trobar al quadern surt com a monedes buides, no com a línies repetides.
+- Mapa: en apaïsat els nivells van de tres en tres, l'ampliació torna a funcionar i les marques queden on es toca.
+- Veu apagada d'entrada. S'encén amb l'intercomunicador del HUD (tecla V) i es recorda. Els sons van a part.
+
 ## v15 · 2026-12-25
 - Indicador de vida amb el mateix estil que els botons: fusta fosca rodona, vora daurada i la bola d'or amb un cor.
 - Nivell i cables en una xapa igual. Aigua, menjar i aire són botonets rodons que surten només quan cal.

@@ -64,7 +64,8 @@
   bCfg.setAttribute('aria-label','Configuració'); hud.appendChild(bCfg);
   var panell=document.createElement('div'); panell.id='panellConfig';
   panell.innerHTML='<div class="card"><h2>⚙️ Configuració</h2>'+
-    '<div class="fila"><span>Veu i sons</span><button id="cfgVeu"></button></div>'+
+    '<div class="fila"><span>Sons</span><button id="cfgVeu"></button></div>'+
+    '<div class="fila"><span>Intercomunicador (veu)</span><button id="cfgInter"></button></div>'+
     '<div class="fila"><span>Subtítols</span><button id="cfgSub"></button></div>'+
     '<div id="cfgLlum"></div>'+
     '<button class="tanca" id="cfgTanca">Fet</button></div>';
@@ -73,9 +74,10 @@
   var llumRow2=document.getElementById('llumRow2');
   if(llumRow2)document.getElementById('cfgLlum').appendChild(llumRow2);
   function syncCfg(){
+    document.getElementById('cfgInter').textContent=veuOn?'Encès':'Apagat';
     var bv=document.getElementById('btnVeu'), bs=document.getElementById('btnSubtitols');
     document.getElementById('cfgVeu').textContent=
-      (bv&&bv.textContent.indexOf('🔇')>=0)?'Silenciat':'Activat';
+      (bv&&bv.textContent.indexOf('🔇')>=0)?'Silenciats':'Activats';
     document.getElementById('cfgSub').textContent=
       (bs&&bs.classList.contains('actiu'))?'Activats':'Desactivats';
   }
@@ -84,6 +86,7 @@
   panell.addEventListener('click',function(e){ if(e.target===panell)panell.style.display='none'; });
   document.getElementById('cfgVeu').addEventListener('click',function(){
     var bv=document.getElementById('btnVeu'); if(bv)bv.click(); syncCfg(); });
+  document.getElementById('cfgInter').addEventListener('click',function(){ alternaVeu(); syncCfg(); });
   document.getElementById('cfgSub').addEventListener('click',function(){
     var bs=document.getElementById('btnSubtitols'); if(bs)bs.click(); syncCfg(); });
 

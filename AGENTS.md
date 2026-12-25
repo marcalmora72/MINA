@@ -25,7 +25,7 @@
 - `98_historia_troballes.js` (v12): sales, 12 fitxes de miner (`FITXES`), provisions, criatures de cada sala i campana.
 - `98_vagoneta.js` (v11): els dos trams horitzontals (`VIATGES`).
 - `36_0_suau.js` (v13): `rocaGeo`, `natural`, `suavitzaForn`: roca i terreny amb normals suaus. No hi tornis a posar `flatShading`.
-- `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita. `98_portada.js` (v14): la portada és una escena en viu del joc, amb el títol en SVG. `98_vida.js` (v15): indicador de vida, xapa de nivell i avisos d'aigua, menjar i aire.
+- `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita. `98_portada.js` (v14): la portada és una escena en viu del joc, amb el títol en SVG. `98_vida.js` (v15): indicador de vida, xapa de nivell i avisos d'aigua, menjar i aire. `98_quadern_mapa.js` (v16): estil del quadern, el mapa, el GPS i la configuració, i l'intercomunicador (`veuOn`; els sons són `soOn`). El dibuix del mapa és a `96_z_mapa.js`.
 - `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v12` a localStorage).
 - `98_exploracio.js`: córrer i premis dels ramalls. `98_estetica2.js`: vinyeta i pols.
 - `98_z_llums.js` (v11): fusió de malles, 5 llums reals que segueixen en Bernat i visibilitat. Ha d'anar l'últim dels `98_*`.

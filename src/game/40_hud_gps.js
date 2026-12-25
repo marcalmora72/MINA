@@ -95,15 +95,15 @@
     var gran=gpsBox.classList.contains('gran');
     var W=gps.width,H=gps.height,g=gps.getContext('2d');
     g.clearRect(0,0,W,H);
-    g.fillStyle='rgba(16,24,16,0.92)'; g.fillRect(0,0,W,H);
+    g.fillStyle='#24180c'; g.fillRect(0,0,W,H);
     var scale,cx,cy;
     if(gran){ scale=Math.min(W/38,H/338); cx=W/2; cy=14+ (112)*scale; }
     else { scale=10; cx=W/2-G.px*scale; cy=H/2+G.pz*scale; }
     function X(x){ return cx+x*scale; } function Y(z){ return cy-z*scale; }
     /* Passadís i cambres */
-    g.fillStyle='rgba(214,190,140,0.28)';
+    g.fillStyle='rgba(255,217,138,0.32)';
     g.fillRect(X(-4.6),Y(112),9.2*scale,(112+208)*scale);
-    pintaCircuits(g,X,Y,scale,'rgba(150,134,98,0.75)');
+    pintaCircuits(g,X,Y,scale,'rgba(176,138,80,0.85)');
     ESFONDRES.forEach(function(z){ g.fillStyle='#5a4632'; g.fillRect(X(-4.6),Y(z+1.6),9.2*scale,3.2*scale); });
     g.fillStyle='rgba(90,180,230,0.55)';
     g.fillRect(X(4.6),Y(2.5),6*scale,7*scale);
@@ -141,8 +141,6 @@
     g.fillStyle='#ffffff'; g.strokeStyle='#23160a'; g.lineWidth=3;
     g.beginPath(); g.moveTo(0,-15); g.lineTo(10,11); g.lineTo(0,5); g.lineTo(-10,11); g.closePath();
     g.fill(); g.stroke(); g.restore();
-    g.fillStyle='rgba(255,255,255,.85)'; g.font='bold 16px sans-serif'; g.textAlign='left';
-    g.fillText('GPS',10,22);
     /* Text d'objectiu amb fletxa relativa, sense distàncies */
     var mi=ru||ob, dx=mi.x-G.px,dz=mi.z-G.pz,dist=Math.hypot(dx,dz);
     var rel=Math.atan2(dx* -fz - dz*fx, dx*fx+dz*fz);

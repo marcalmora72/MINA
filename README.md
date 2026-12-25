@@ -21,7 +21,6 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 |---|---|---|
 | Moure's | W/S o fletxes ▲▼ endavant i enrere | Joystick amunt/avall |
 | Girar | A/D o fletxes ◀ ▶ | Joystick esquerra/dreta |
-| Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
 | Ajuda de tecles | H | ❔ Tecles |
 | Tret sònic (espanta criatures, detona cristalls) | C | SÒNIC |
 | Saltar | Espai | SALT |
@@ -31,6 +30,7 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 | Tirolina | Espai salta, fletxa amunt puja les cames | SALTA / PUJA LES CAMES |
 | Dinamita (taulons i paret esquerdada) | X | DINAMITA |
 | Bussejar / pujar | B | BUSSEJA |
-| Quadern de descobertes | N | 📓 Quadern |
+| Quadern i mapa | N i G | Icona del mòbil, a dalt a la dreta |
+| Veu (intercomunicador) | V | Icona de l'intercomunicador |
 
 La partida es guarda sola al navegador; a la portada surt CONTINUA.

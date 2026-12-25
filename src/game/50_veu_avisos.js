@@ -2,14 +2,17 @@
    VEU INTERIOR + SONS DE GRUTA + AVISOS (2026-12-11)
    - En Bernat pensa en veu alta: llegeix els rètols, diu què ha de fer
      i per què. És la guia mental de la història (guió escrit a GUIO.md).
-   - Botó 🔊/🔇 silencia la veu; 💬 subtítols opcionals; tecla M tot.
+   - La veu, amb l'intercomunicador (98_quadern_mapa.js, tecla V); 💬 subtítols opcionals; tecla M, els sons.
    - Sons de gruta generats: aire de cova, gotes amb eco, cruixits.
    - Vida/set/gana: canvien de color i parpellegen als mínims.
    - Quadern: quan hi entra una descoberta, el botó creix uns segons.
    ===================================================================== */
-var veuOn=localStorage.getItem('mina.veu')!=='0';
+/* la veu només sona si el jugador deixa encès l'intercomunicador (apagat d'entrada) */
+var veuOn=localStorage.getItem('mina.intercom')==='1';
 var subOn=localStorage.getItem('mina.subtitols')==='1'; /* desactivats per defecte */
-var soOn=true;
+var soOn=localStorage.getItem('mina.so')!=='0';
+function posaVeu(v){ veuOn=v; try{ localStorage.setItem('mina.intercom',v?'1':'0'); }catch(e){} if(!v&&window.speechSynthesis)speechSynthesis.cancel(); }
+function posaSo(v){ soOn=v; try{ localStorage.setItem('mina.so',v?'1':'0'); }catch(e){} }
 (function veuAvisos(){
   var css=document.createElement('style');
   css.textContent=
@@ -31,18 +34,15 @@ var soOn=true;
   var bSub=document.createElement('button'); bSub.id='btnSubtitols';
   row.appendChild(bVeu); row.appendChild(bSub); pill.appendChild(row);
   function pintaBotons(){
-    bVeu.textContent=veuOn?'🔊 Veu':'🔇 Veu'; bVeu.classList.toggle('off',!veuOn);
+    bVeu.textContent=soOn?'🔊 Sons':'🔇 Sons'; bVeu.classList.toggle('off',!soOn);
     bSub.textContent='💬 Subtítols'; bSub.classList.toggle('off',!subOn);
     if(!subOn)document.getElementById('subtitols').style.display='none';
   }
-  bVeu.addEventListener('click',function(e){ e.stopPropagation(); veuOn=!veuOn; soOn=veuOn;
-    localStorage.setItem('mina.veu',veuOn?'1':'0');
-    if(!veuOn&&window.speechSynthesis)speechSynthesis.cancel();
-    pintaBotons(); });
+  bVeu.addEventListener('click',function(e){ e.stopPropagation(); posaSo(!soOn); pintaBotons(); });
   bSub.addEventListener('click',function(e){ e.stopPropagation(); subOn=!subOn;
     localStorage.setItem('mina.subtitols',subOn?'1':'0'); pintaBotons(); });
   window.addEventListener('keydown',function(e){
-    if(e.code==='KeyM'){ soOn=!soOn; if(!soOn&&window.speechSynthesis)speechSynthesis.cancel();
+    if(e.code==='KeyM'){ posaSo(!soOn);
       toast(soOn?'🔊 So activat':'🔇 So silenciat (M)',1.6); }
   });
 
@@ -71,7 +71,7 @@ var soOn=true;
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){ triaVeu('En Bernat'); };
   function parla(who,text){
     subtitola(who,text);
-    if(!veuOn||!soOn||!window.speechSynthesis)return;
+    if(!veuOn||!window.speechSynthesis)return;
     /* Sense cancel(): les frases fan cua i se senten senceres, una darrere l'altra.
        Abans cada frase tallava l'anterior i només se sentia l'última. */
     var u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));

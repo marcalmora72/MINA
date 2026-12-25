@@ -48,6 +48,10 @@ Escenari suau i arrodonit; personatges cartoon amb contorn fosc i colors vius. C
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
 
+## Demanat per l'usuari (2026-12-25, v16)
+- Quadern i mapa amb el mateix estil que els botons.
+- La veu no sona per defecte: només si el jugador deixa encès l'intercomunicador, una icona al HUD. Els textos es veuen sempre.
+
 ## Demanat per l'usuari (2026-12-25, v15)
 - L'indicador de vida té el mateix estil gràfic que els botons.
 
