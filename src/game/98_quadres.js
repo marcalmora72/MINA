@@ -6,6 +6,7 @@ var QUADRES=[ /* mateix ordre que cablePoints */
   {t:'fils',n:3},{t:'fils',n:4},{t:'circuit',c:3,f:3},{t:'circuit',c:4,f:3},{t:'sequencia',n:3},
   {t:'circuit',c:4,f:4},{t:'fils',n:5},{t:'sequencia',n:5},{t:'circuit',c:5,f:4}
 ];
+var FILS_SEGONS=6; /* demanat per l'usuari: els fils tallats, en 6 segons o es torna a començar */
 var quadreObert=null;
 (function quadres(){
   var css=document.createElement('style');
@@ -18,6 +19,7 @@ var quadreObert=null;
   '#quadre button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}'+
   '#quadre .fils{display:flex;justify-content:space-between}#quadre .fils div{display:flex;flex-direction:column;gap:12px}'+
   '#quadre .born{width:64px;height:54px;border-radius:10px;font-size:25px;color:#10151a;border:3px solid transparent!important}#quadre .born.tria{border-color:#fff!important;transform:scale(1.07)}#quadre .born.ok{opacity:.55}'+
+  '#quadre .temps{display:flex;align-items:center;gap:10px;margin:0 0 10px}#quadre .temps i{flex:1;height:16px;border-radius:8px;background:#12171c;border:2px solid #171b20;overflow:hidden}#quadre .temps i b{display:block;height:100%;width:100%;border-radius:6px;background:#ffc84a}#quadre .temps span{min-width:34px;text-align:right;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;color:#ffd98a}#quadre .temps.poc i b{background:#ff5540}#quadre .temps.poc span{color:#ff8a70}#quadre .taula.tornem{animation:tornem .4s}@keyframes tornem{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}'+
   '#quadre svg.cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'+
   '#quadre .graella{display:grid;gap:5px}#quadre .peca{aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:8px;background:#26303a}#quadre .peca svg{width:100%;height:100%;display:block;transition:transform .14s}'+
   '#quadre .peca path{stroke:#6d7a86;stroke-width:16;fill:none;stroke-linecap:round}#quadre .peca.viva path{stroke:#ffd23f;filter:drop-shadow(0 0 5px #ffb020)}'+
@@ -30,26 +32,34 @@ var quadreObert=null;
   document.body.appendChild(el);
   var taula=el.querySelector('.taula'), txt=el.querySelector('p'), temps=[];
   var COL=['#ff6b57','#4fc3ff','#ffd23f','#7dea7a','#d79bff'], SIM=['▲','●','■','✚','★'];
+  var rellotge=null;
   function mes(f,ms){ temps.push(setTimeout(f,ms)); }
   function barreja(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.random()*(i+1)|0, t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function boto(cls,html,nom){ var b=document.createElement('button'); b.className=cls; b.innerHTML=html; b.setAttribute('aria-label',nom); return b; }
   function malament(){ beep(160,70,0.25,'sawtooth',0.1); if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){} }
 
   function fils(q,fet){
-    txt.textContent='Uneix cada born amb el seu igual.';
+    txt.textContent='Uneix cada born amb el seu igual en '+FILS_SEGONS+' segons.';
     var ids=[]; for(var i=0;i<q.n;i++)ids.push(i);
     taula.innerHTML='<svg class="cables"></svg><div class="fils"><div></div><div></div></div>';
     var cols=taula.querySelectorAll('.fils div'), svg=taula.querySelector('svg'), tria=null, units=0, dreta=barreja(ids);
     if(dreta.every(function(d,i){return d===i;}))dreta.reverse();
     function posa(col,llista,costat){ llista.forEach(function(id){ var b=boto('born',SIM[id],'Born '+SIM[id]+(costat?', dreta':', esquerra')); b.style.background=COL[id]; b.onclick=function(){ toca(b,id,costat); }; col.appendChild(b); }); }
+    /* el temps corre des del primer toc; si s'acaba, els cables cauen i torna a començar */
+    var T=document.createElement('div'); T.className='temps'; T.innerHTML='<i><b></b></i><span></span>'; taula.parentNode.insertBefore(T,taula);
+    var queda=FILS_SEGONS, bip=3; pintaTemps();
+    function pintaTemps(){ T.querySelector('b').style.width=Math.max(0,queda/FILS_SEGONS*100)+'%'; T.querySelector('span').textContent=Math.ceil(Math.max(0,queda)); T.classList.toggle('poc',queda<=2); }
+    function engega(){ if(rellotge)return; var abans=performance.now(); rellotge=setInterval(function(){ var ara=performance.now(); queda-=Math.min(0.25,(ara-abans)/1000); abans=ara; if(queda<=bip-1&&bip>1){ bip--; beep(880,880,0.05,'square',0.04); } pintaTemps(); if(queda<=0)torna(); },50); }
+    function torna(){ clearInterval(rellotge); rellotge=null; malament(); queda=FILS_SEGONS; bip=3; units=0; tria=null; svg.innerHTML=''; [].forEach.call(taula.querySelectorAll('.born'),function(z){z.classList.remove('ok','tria');}); txt.textContent='S\'ha acabat el temps. Torna-hi.'; taula.classList.remove('tornem'); void taula.offsetWidth; taula.classList.add('tornem'); pintaTemps(); }
     function toca(b,id,costat){
-      if(b.classList.contains('ok'))return;
+      if(b.classList.contains('ok')||units===q.n)return;
+      engega();
       if(!tria||tria.costat===costat){ if(tria)tria.b.classList.remove('tria'); tria={b:b,id:id,costat:costat}; b.classList.add('tria'); beep(500,620,0.06,'sine',0.05); return; }
       if(tria.id!==id){ malament(); tria.b.classList.remove('tria'); tria=null; return; }
       var R=taula.getBoundingClientRect(), A=(costat?tria.b:b).getBoundingClientRect(), B=(costat?b:tria.b).getBoundingClientRect();
       var x1=A.right-R.left,y1=A.top+A.height/2-R.top,x2=B.left-R.left,y2=B.top+B.height/2-R.top, p=document.createElementNS('http://www.w3.org/2000/svg','path');
       p.setAttribute('d','M'+x1+' '+y1+' C'+(x1+55)+' '+(y1+22)+' '+(x2-55)+' '+(y2+22)+' '+x2+' '+y2); p.setAttribute('stroke',COL[id]); p.setAttribute('stroke-width','8'); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round'); svg.appendChild(p);
-      [tria.b,b].forEach(function(z){z.classList.remove('tria');z.classList.add('ok');}); tria=null; units++; beep(420+units*90,700+units*90,0.12,'triangle',0.1); if(units===q.n)fet();
+      [tria.b,b].forEach(function(z){z.classList.remove('tria');z.classList.add('ok');}); tria=null; units++; beep(420+units*90,700+units*90,0.12,'triangle',0.1); if(units===q.n){ clearInterval(rellotge); rellotge=null; fet(); }
     }
     posa(cols[0],ids,0); posa(cols[1],dreta,1);
   }
@@ -85,12 +95,13 @@ var quadreObert=null;
     window.__quadreSol=function(){ torn++; espera=true; fet(); };
   }
 
-  function tanca(){ temps.forEach(clearTimeout); temps=[]; el.style.display='none'; el.classList.remove('fet'); quadreObert=null; G.mode='playing'; lastT=performance.now(); touch.repair=false; keys.KeyE=false; }
+  function netejaTemps(){ clearInterval(rellotge); rellotge=null; var T=el.querySelector('.temps'); if(T)T.remove(); }
+  function tanca(){ netejaTemps(); temps.forEach(clearTimeout); temps=[]; el.style.display='none'; el.classList.remove('fet'); quadreObert=null; G.mode='playing'; lastT=performance.now(); touch.repair=false; keys.KeyE=false; }
   function obre(it){
     var i=cablePoints.indexOf(it.cp), q=QUADRES[i]; quadreObert=it; G.mode='quadre'; window.__corre=false; for(var k in keys)keys[k]=false;
     el.style.display='flex'; el.querySelector('h2').textContent='Quadre elèctric · '+({fils:'fils tallats',circuit:'circuit',sequencia:'encesa'})[q.t];
     var fet=function(){ el.classList.add('fet'); sFixed(); mes(function(){ var x=quadreObert; tanca(); if(x)_doQ(x); },750); };
-    window.__quadreSol=null; ({fils:fils,circuit:circuit,sequencia:sequencia})[q.t](q,fet);
+    window.__quadreSol=null; netejaTemps(); ({fils:fils,circuit:circuit,sequencia:sequencia})[q.t](q,fet);
     var b=taula.querySelector('button'); if(b)b.focus({preventScroll:true});
   }
   el.querySelector('.cap .surt').onclick=tanca;

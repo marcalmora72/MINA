@@ -40,7 +40,7 @@ function nearestCableHint(n){
   var ang=Math.atan2(-(mi.x-G.px),-(mi.z-G.pz))-G.yaw;
   ang=Math.atan2(Math.sin(ang),Math.cos(ang));
   var dir=Math.abs(ang)<0.6?'davant teu':Math.abs(ang)>2.4?'darrere teu':(ang>0?'a l\'esquerra':'a la dreta');
-  return ' El camí al més proper és '+dir+', a '+Math.round(bd)+' m.';
+  return ' El camí al més proper és '+dir+'.';
 }
 G.gateToastT=0; G.gateStoryT=0;
 var _gbT2=gateBlock;

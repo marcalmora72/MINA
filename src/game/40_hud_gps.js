@@ -160,6 +160,8 @@
       if(age>3)s.gone=true;
       var k=Math.max(0,Math.min(1,(13-d)/4));
       if(s.gone)k=Math.max(0,1-(age-3)/0.5);
+      /* tampoc es posa mai davant de la càmera, que passa a la mateixa alçada */
+      k*=Math.max(0,Math.min(1,((camSmooth||camera.position).distanceTo(s.grp.position)-1.6)/1.4));
       var e=k*k*(3-2*k);
       s.grp.visible=e>0.02;
       s.grp.scale.setScalar(Math.max(0.001,e));

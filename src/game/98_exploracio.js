@@ -25,7 +25,7 @@
   b.addEventListener('pointerleave',deixa);
 
   /* Zones dels plans de Marçal */
-  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-48],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-114.5],['Pou de Ventilació',-131.5],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1])+0.6,t[1],false,0); });
+  [['Galeria de Manganès',-18],['Trinxera a Cel Obert',-48],['Galeria de Ferro',-98],['Fossa de l\'Explotació',-114.5],['Pou de Ventilació',-131.5],['Polvorí',-149],['Taller de Ferreria',-178],['Cargador de Mineral',-196]].forEach(function(t){ makeSign(t[0],-3.7,FY(t[1]),t[1],false,0); });
 
   /* --- Escàner al mòbil --- */
   var head=document.getElementById('bigMapHead');

@@ -135,7 +135,7 @@ ESFONDRES.forEach(function(z,e){
 });
 /* A cada boca, un tauló amb fletxa pintada: per aquí es passa */
 CIRCUITS.forEach(function(C){
-  var q=C.boques[0], y=q.y, s=C.s; makeSign(C.nom,s*4.3,y+0.2,q.z+q.r+0.7,false,s>0?-Math.PI/2:Math.PI/2);
+  var q=C.boques[0], y=q.y, s=C.s; makeSign(C.nom,s*3.1,y,q.z+q.r+0.9,false,-s*0.6); /* de biaix: es llegeix venint per la galeria */
   C.boques.forEach(function(q){ [-1,1].forEach(function(e){ caixaF(0.42,q.H-0.4,0.42,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+(q.H-0.4)/2,q.z+e*(q.r-0.1),{varia:0.3}); }); caixaF(0.46,0.46,q.r*2+0.6,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+q.H-0.45,q.z,{varia:0.3});
     zonesLlum.push({x:s*3.9,y:y+2.7,z:q.z,color:0xffb45a,i:9,d:11,flama:true}); posa(GEO.cil,0xffb45a,s*4.45,y+q.H-0.85,q.z,{sx:0.1,sy:0.26,sz:0.1,brilla:true,varia:0}); });
   /* fletxa de llum al terra */

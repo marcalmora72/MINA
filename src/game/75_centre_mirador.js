@@ -54,7 +54,7 @@
   box(1.5,1.0,0.7,MAT.woodDark,1.5,0.5,78.2);
   box(0.45,0.35,0.4,MAT.darkMetal,1.5,1.18,78.2);
   box(0.34,0.22,0.06,winM,1.5,1.42,78.05);
-  makeSign('Botiga de records',2.65,0,88.6,true); /* a fora, davant la porta sud: dins travessava el personatge */
+  makeSign('Botiga de records',3.15,0,88.6,true); /* a fora, davant la porta sud: dins travessava el personatge */
   /* Bloquejos: parets i mobles, les dues portes lliures */
   staticBlockers.push({x0:0.4,x1:0.95,z0:87.2,z1:76.8});
   staticBlockers.push({x0:3.9,x1:4.85,z0:87.2,z1:76.8});

@@ -1,5 +1,11 @@
 # Canvis
 
+## v17 · 2026-12-26
+- Rètols més amunt: la vora de baix queda a 2,75 i en Bernat, amb el casc, fa 2,03. Els que quedaven tapats per la roca s'han corregut cap al mig.
+- Els rètols de les voltes es llegeixen venint per la galeria. Cap rètol es posa davant de la càmera.
+- Fils tallats: 6 segons des del primer toc, amb barra i compte enrere. Si s'acaben, es torna a començar.
+- L'avís de porta tancada ja no diu metres.
+
 ## v16 · 2026-12-25
 - Quadern i mapa amb l'estil dels botons: fusta fosca, vora daurada i les mateixes dues pestanyes. Configuració i GPS petit, igual.
 - El que falta trobar al quadern surt com a monedes buides, no com a línies repetides.

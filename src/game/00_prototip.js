@@ -1366,22 +1366,26 @@ function signTexture(text){
   lines.slice(0,2).forEach(function(l,i){ g.fillText(l,256,lines.length===1?64:42+i*44); });
   var t=new THREE.CanvasTexture(c); signTexCache[text]=t; return t;
 }
-var signGroups=[];
+var signGroups=[], RETOL_PAS=2.75;
+/* on la roca o una biga taparia el rètol, quant es corre cap al mig (x) o cap enrere (z) */
+var RETOL_MOU={"Túnel d'entrada · per les vies":[0,0.8],'Pati de vagonetes':[-2.4,-2.4],'Conducte de sortida · al llac':[-0.4,0],'Volta del forn':[-1.2,0],
+  'Galeria de Manganès':[0.4,0],'Trinxera a Cel Obert':[2.4,0],'Galeria de Ferro':[2,0],"Fossa de l'Explotació":[0.4,0],'Pou de Ventilació':[0.8,0],'Polvorí':[0.4,0],'Taller de Ferreria':[2.8,0],'Cargador de Mineral':[0.4,0]};
 function makeSign(text,x,y,z,big,rotY){
   /* Que la placa no quedi tallada per la paret del passadís principal */
   if(!rotY&&Math.abs(x)>3&&Math.abs(x)<5.3){ var half=big?1.3:0.85; x=(x>0?1:-1)*Math.min(Math.abs(x),4.65-half); }
-  var grp=new THREE.Group(); grp.position.set(x,y,z); if(rotY)grp.rotation.y=rotY; scene.add(grp);
+  var mou=RETOL_MOU[text]; if(mou){ x+=mou[0]; z+=mou[1]; }
+  /* La vora de baix queda a RETOL_PAS del terra: en Bernat (2,03 amb el casc) hi passa per sota.
+     El grup té el centre a la placa, així en aparèixer o marxar no escombra el personatge. */
+  var amplada=big?2.9:1.9, altura=big?0.86:0.62, dalt=RETOL_PAS+altura/2;
+  var grp=new THREE.Group(); grp.position.set(x,y+dalt,z); if(rotY)grp.rotation.y=rotY; scene.add(grp);
   /* tros de fusta penjat de la roca amb dues cadenes, sense pal */
-  var amplada=big?2.9:1.9;
-  var fusta=box(amplada,big?1.05:0.72,0.09,MAT.wood,0,big?1.75:1.55,-0.06,grp);
-  fusta.castShadow=true;
+  box(amplada,altura,0.09,MAT.wood,0,0,-0.06,grp).castShadow=true;
   [-1,1].forEach(function(cd){
-    var cadena=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,5.2,5),MAT.darkMetal);
-    cadena.position.set(cd*amplada*0.38,(big?1.75:1.55)+2.8,-0.06);
-    cadena.rotation.z=cd*0.06; grp.add(cadena);
+    var cadena=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,3.4,5),MAT.darkMetal);
+    cadena.position.set(cd*amplada*0.38,altura/2+1.68,-0.06); grp.add(cadena);
   });
   var plate=new THREE.Mesh(big?signGeoBig:signGeoSmall,new THREE.MeshBasicMaterial({map:signTexture(text)}));
-  plate.position.y=big?1.75:1.55; grp.add(plate);
+  grp.add(plate);
   signGroups.push({grp:grp,x:x,y:y,z:z,text:text});
   return grp;
 }
