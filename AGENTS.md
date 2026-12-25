@@ -12,20 +12,20 @@
 - `00_prototip.js`: base del joc (moviment, criatures, trampes, interaccions, HUD). La geometria ja no és aquí.
 - `01_tuning.js`: **valors ajustables** (`TUNING`).
 - `02_corba.js` (v11): les corbes en S. **La lògica és recta** (x, z); només es corba el dibuix, als shaders. No moguis col·lisions per seguir la corba.
-- `10_millores.js` quadern, aire, cuques i millores d'equip · `20_tanda2.js` portes i criatures · `30_estetica.js`, `35_organic.js` decorat.
+- `10_millores.js` quadern, aire, tret sònic i millores d'equip · `20_tanda2.js` portes i criatures · `30_estetica.js`, `35_organic.js` decorat.
 - `36_galeries.js` (v11): **tot l'escenari**. Volta, terra, cambres, ramalls, vies, fanals, muntanyes i riba del llac. Es "cou" en trossos de 12 m amb colors de vèrtex. Els colors, la boira i la llum de cada nivell són a `NIVELLS`.
 - `36_h_coves.js` (v12): modela les voltes i les 27 sales (`SALES`). `36_s_sales.js`: què hi ha a cada sala (`MOBLES`, `CONTINGUT`).
 - El paisatge de fora i el del llac es couen amb `fornOn='vall'` o `'riba'`: si no, es veuen a través de les voltes.
 - `40_hud_gps.js`, `60_mapa_gran.js`, `97_hud_mobil.js`: HUD, mapa i mòbil. `50_veu_avisos.js`: veu i avisos.
 - `70_biblia_art.js`, `85_inici_estil.js`, `90_bernat_organic.js`: portada i Bernat (cartoon, concepte B; conserva `legL`, `legR` i `BERNAT.armL/armR/head/tool` si el canvies).
 - `89_motlle.js` (v12): `motlle()`, l'eina per fer personatges cartoon (peces foses, ombra a esglaons i contorn). `91_criatures.js`: les quatre criatures, la Marta i l'Ermínia. `96_z_mapa.js`: mapa gran.
-- `75_centre_mirador.js`, `95_telescopi.js`: exterior. `80_controls_fona.js`: joystick, càmera i fona. `96_redisseny.js`: indicadors, prestatges i mapa lateral.
+- `75_centre_mirador.js`, `95_telescopi.js`: exterior. `80_controls.js`: joystick i càmera. `96_redisseny.js`: indicadors, prestatges i mapa lateral.
 - `98_quadres.js` (v11): els trencaclosques dels quadres (taula `QUADRES`: tipus i mida de cada un).
 - `98_historia.js` (v11): rastres (`RASTRES`), final i epíleg. `98_canari.js`: l'Espurna. `98_guio_marta.js`: guió dictat per l'usuari.
 - `98_historia_troballes.js` (v12): sales, 12 fitxes de miner (`FITXES`), provisions, criatures de cada sala i campana.
 - `98_vagoneta.js` (v11): els dos trams horitzontals (`VIATGES`).
 - `36_0_suau.js` (v13): `rocaGeo`, `natural`, `suavitzaForn`: roca i terreny amb normals suaus. No hi tornis a posar `flatShading`.
-- `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita.
+- `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita. `98_portada.js` (v14): la portada és una escena en viu del joc, amb el títol en SVG.
 - `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v12` a localStorage).
 - `98_exploracio.js`: córrer i premis dels ramalls. `98_estetica2.js`: vinyeta i pols.
 - `98_z_llums.js` (v11): fusió de malles, 5 llums reals que segueixen en Bernat i visibilitat. Ha d'anar l'últim dels `98_*`.
@@ -54,7 +54,7 @@ GitHub: `marcalmora72/MINA` (branca `main`). GitHub Pages publica `index.html` d
 3. Les portes tancades diuen quants quadres falten i no deixen passar.
 4. Cada quadre s'obre, es pot deixar a mitges, es resol amb dit, ratolí o teclat, i obre la porta en acabar els del nivell.
 5. Les dues vagonetes: saltar, ajupir-se, «Passa-ho» i tornar a la galeria al lloc correcte. Les dues tirolines igual: pujar cames, saltar, caure i continuar, arribar al final.
-6. Fona en dues premudes: trenca els taulons del nivell 3. Dinamita: obre la paret esquerdada i els taulons. Un text ho explica al davant.
+6. Dinamita: obre els taulons del nivell 3 i la paret esquerdada. Un text ho explica al davant i mai se'n pot quedar sense mentre quedi una paret dreta. No hi ha fona ni botó de llum (trets a petició de l'usuari).
 7. Busseig: avisos al 50, 30 i 15 %, bossa d'aire que recarrega.
 8. Nivell 5: el quadre no es repara abans del tap; després, sortida al llac, barca i epíleg.
 9. Els 7 rastres queden al quadern; amb 6 o més, epíleg complet.

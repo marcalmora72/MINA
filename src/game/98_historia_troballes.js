@@ -1,6 +1,6 @@
 /* ================= COSES A TROBAR PELS CIRCUITS (v12) =================
    Cada sala nova es presenta un cop. A dotze hi ha una fitxa de llauna d'un
-   miner: el número del llum que li tocava. Cada quatre, una cuca de llum més.
+   miner: el número del llum que li tocava. Cada quatre, en Bernat es refà del tot.
    També hi ha aigua, conserves i criatures que hi viuen. */
 var FITXES=[
   {s:'quadra',n:'14',qui:'Tomàs, muler',t:'Coneixia les mules pel nom. Elles a ell, pel xiulet.'},{s:'menjador',n:'31',qui:'Pilar, cuina',t:'Feia sopa per a seixanta. Mai no en va sobrar.'},
@@ -22,7 +22,7 @@ JCATS.splice(1,0,{id:'fitxa',nom:'🏷 Fitxes de miner',total:FITXES.length});
 function agafaFitxa(f){
   f.fet=true; f.g.visible=false; sPickup(); addScore(150); addJournal('fitxa',f.n,'Número '+f.n+' · '+f.qui,f.t); burst(f.x,f.y+1,f.z,0xffd873,14,2.4,0.7,3);
   story('En Bernat','Número '+f.n,f.qui+'. '+f.t,5); var n=FITXES.filter(function(q){return q.fet;}).length;
-  if(n%4===0){ G.llumMax++; G.llum=G.llumMax; toast('🏷 <b>'+n+' fitxes de '+FITXES.length+'</b> · portes una cuca de llum més',4,1); } else toast('🏷 <b>Fitxa '+n+' de '+FITXES.length+'</b>',2.4,1);
+  if(n%4===0){ G.health=G.thirst=G.hunger=100; updateHUD(); toast('🏷 <b>'+n+' fitxes de '+FITXES.length+'</b> · agafes forces: vida, aigua i menjar plens',4,1); } else toast('🏷 <b>Fitxa '+n+' de '+FITXES.length+'</b>',2.4,1);
 }
 var QUI_HI_VIU={bastides:['spider'],tall:['bat','bat'],polvori:['spider'],vagonetes:['beetle'],arcs:['bat'],bosc:['lizard','bat'],forn:['beetle'],gerres:['spider'],mirall:['lizard'],canal:['lizard'],llac:['bat','bat'],sifo:['spider'],jardi:['beetle','lizard'],bombes:['bat'],taller:['spider'],arxiu:['spider'],pou:['bat','bat'],campana:['beetle']};
 var salaOn=null;

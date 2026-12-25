@@ -1,13 +1,9 @@
 /* ================= REDISSENY v3.8 =================
-   Peticions de Marçal: fora dianes; tutorial i indicadors als quadres;
+   Peticions de Marçal: tutorial i indicadors als quadres;
    esvorancs clars amb punt de control i pampallugues; vies desallotjades;
    menjar i beure junts en prestatge; avís als quadres com al mirador;
-   vagoneta estilitzada i buida; tir amb arc només a partir de la galeria. */
+   vagoneta estilitzada i buida. */
 (function redisseny(){
-  /* 1. Fora les dianes de pràctica: no feien res */
-  if(typeof practiceTargets!=='undefined')
-    practiceTargets.forEach(function(t){ scene.remove(t.g); });
-
   /* 2. Indicadors als quadres elèctrics: anella polsant + ⚡ flotant */
   function textSprite(txt,color){
     var c=document.createElement('canvas'); c.width=c.height=128;
@@ -111,18 +107,6 @@
     lamp.position.set(0,0.95,-1.28); cart.g.add(lamp);
   })();
 
-  /* 6. Tir amb arc: de moment fora de la galeria; torna a partir de la galeria */
-  var btnShoot=document.getElementById('btnShoot');
-  var _tryShoot96=tryShoot;
-  tryShoot=function(){
-    if(floorAt(G.pz).n<2){
-      if(typeof story==='function'&&!G._arcHint){ G._arcHint=true;
-        story('En Bernat','Encara no','La fona la faré servir més avall. Aquí, primer, els cables.',3.5); }
-      return;
-    }
-    _tryShoot96();
-  };
-
   /* 7. Tutorial del principi + punt de control i pampallugues */
   var checkpoint=null, blinkT=0, tutoDone=false;
   var _start96=startGame;
@@ -201,8 +185,6 @@
       if(BERNAT.armR)BERNAT.armR.rotation.x=-0.7;
       player.position.y=G.py-0.28;
     }
-    /* Botó de fona amagat a la galeria */
-    if(btnShoot)btnShoot.style.display=(floorAt(G.pz).n<2)?'none':'';
   };
 })();
 

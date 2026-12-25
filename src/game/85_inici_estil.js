@@ -48,7 +48,7 @@
     +'<div class="fold" id="foldCom"><button type="button">🎮 COM ES JUGA <span class="chev">▾</span></button>'
     +'<div class="foldBody"><ul>'
     +'<li><b>◯ Joystick circular:</b> arrossega per caminar i girar.</li>'
-    +'<li><b>🪨 FONA, dues premudes:</b> primera surt el punt de mira i l\'arc; apunta arrossegant; segona, tires la pedra.</li>'
+    +'<li><b>DINAMITA:</b> fa caure els taulons i la paret esquerdada. Prem i aparta\'t.</li>'
     +'<li><b>REPARA:</b> acosta\'t al quadre, prem i resol-lo: fils, circuit o encesa.</li>'
     +'<li><b>MIRA:</b> hi ha rastres pertot. Queden al quadern, dins el mòbil.</li>'
     +'<li><b>Vagoneta:</b> SALTA les roques i els forats, AJUP-TE sota les bigues.</li>'

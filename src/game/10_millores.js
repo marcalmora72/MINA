@@ -1,6 +1,5 @@
 /* =====================================================================
    MILLORES DEL DOSSIER (secció 5, 6 i 7)
-   1. Cuques de llum llançables (il·luminació activa)
    2. Gestió de l'aire: avisos progressius, bosses d'aire i flors subaquàtiques
    3. Tret sònic no letal: les criatures s'espanten i fugen (mai no moren)
    4. Quadern visual de descobertes amb dades de la mina i pistes de l'aigua
@@ -8,15 +7,14 @@
    ===================================================================== */
 
 /* ---------- Estat nou ---------- */
-G.llum=TUNING.llum.carregues; G.llumMax=TUNING.llum.carregues; G.llumRecT=0;
 G.sonicCd=0; G.oxWarn={}; G.upg={lamp:false,hook:false,visor:false};
-G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false; G.lightHint=false;
+G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false;
 
 /* ---------- HUD i botons nous ---------- */
 (function hudExtra(){
   var row=document.createElement('div');
   row.style.cssText='margin-top:3px;font-size:13px';
-  row.innerHTML='✨ <b id="llumCount">3/3</b> · 🔊 <b id="sonicState">llest</b> · Equip <span id="upgIcons"></span>';
+  row.innerHTML='🔊 <b id="sonicState">llest</b> · Equip <span id="upgIcons"></span>';
   survDiv.appendChild(row);
   var css=document.createElement('style');
   css.textContent=
@@ -42,13 +40,10 @@ G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false; G.lightHint=fal
   document.body.appendChild(bq);
   bq.addEventListener('click',function(e){ e.preventDefault(); audio(); toggleJournal(); });
   var j=document.createElement('div'); j.id='journal'; document.body.appendChild(j);
-  var bL=document.createElement('button'); bL.className='actBtn'; bL.id='btnLlum'; bL.textContent='LLUM'; bL.style.background='rgba(70,95,20,.92)';
   var bS=document.createElement('button'); bS.className='actBtn'; bS.id='btnSonic'; bS.textContent='SÒNIC'; bS.style.background='rgba(20,70,95,.92)';
-  actsBox.insertBefore(bS,actsBox.firstChild); actsBox.insertBefore(bL,actsBox.firstChild);
-  bL.addEventListener('pointerdown',function(e){ e.preventDefault(); audio(); throwLight(); });
+  actsBox.insertBefore(bS,actsBox.firstChild);
   bS.addEventListener('pointerdown',function(e){ e.preventDefault(); audio(); sonicPulse(); });
   window.addEventListener('keydown',function(e){
-    if(e.code==='KeyQ')throwLight();
     if(e.code==='KeyC')sonicPulse();
     if(e.code==='KeyN')toggleJournal();
     if(e.code==='Escape'&&G.mode==='quadern')toggleJournal();
@@ -59,89 +54,11 @@ var toastT=0, toastPrio=0;
 function toast(html,dur,prio){ prio=prio||0; if(toastT>0&&toastPrio>prio)return;
   var t=document.getElementById('toast'); t.innerHTML=html; t.style.display='block'; toastT=dur||2.6; toastPrio=prio; }
 function refreshExtraHUD(){
-  document.getElementById('llumCount').textContent=G.llum+'/'+G.llumMax;
   document.getElementById('sonicState').textContent=G.sonicCd>0?(G.sonicCd.toFixed(1)+' s'):'llest';
   document.getElementById('upgIcons').innerHTML=
     '<span title="Focus millorat" style="opacity:'+(G.upg.lamp?1:0.25)+'">🔦</span>'+
     '<span title="Ganxo de tirolina" style="opacity:'+(G.upg.hook?1:0.25)+'">🪝</span>'+
     '<span title="Visor subaquàtic" style="opacity:'+(G.upg.visor?1:0.25)+'">🥽</span>';
-}
-
-/* =====================================================================
-   1. CUQUES DE LLUM LLANÇABLES
-   ===================================================================== */
-var flyLights=[], flyPool=[];
-for(var fli=0;fli<3;fli++){ var flp=new THREE.PointLight(0xc8ff7a,0,TUNING.llum.abast,1.5); scene.add(flp); flyPool.push({light:flp,busy:false}); }
-var flyGeo=new THREE.SphereGeometry(0.13,10,10);
-var flyMat=new THREE.MeshStandardMaterial({color:0xe2ff9a,emissive:0xb8f04a,emissiveIntensity:3});
-var flyHaloGeo=new THREE.SphereGeometry(0.45,12,10);
-var flyHaloMat=new THREE.MeshBasicMaterial({color:0xd8ff8a,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending});
-function pitUnder(x,z){
-  for(var i=0;i<pits.length;i++){ var p=pits[i];
-    var onPlank=p.plank&&x>=p.plank.x0&&x<=p.plank.x1;
-    if(!onPlank&&x>p.x0&&x<p.x1&&z<p.z0&&z>p.z1)return p; }
-  return null;
-}
-/* Les portes tancades aturen les cuques (comprovació de creuament exacte, per a passos llargs) */
-function lightGateBlock(fz,tz,tx){
-  if(Math.abs(tx)>5)return false;
-  for(var i=0;i<gates.length;i++){ var g=gates[i]; if(g.open)continue;
-    if((fz>g.z+0.3&&tz<=g.z+0.3)||(fz<g.z-0.3&&tz>=g.z-0.3)||(fz<=g.z+0.3&&fz>=g.z-0.3&&tz<fz))return true; }
-  return false;
-}
-function throwLight(){
-  if(G.mode!=='playing'||G.anim||G.llum<1)return;
-  var slot=null;
-  for(var i=0;i<flyPool.length;i++) if(!flyPool[i].busy){ slot=flyPool[i]; break; }
-  if(!slot){ var old=flyLights.shift(); removeFly(old); slot=old.slot; }
-  G.llum--; G.llumRecT=0;
-  var fx=-Math.sin(G.yaw), fz=-Math.cos(G.yaw);
-  var g=new THREE.Group(); var core=new THREE.Mesh(flyGeo,flyMat); g.add(core);
-  var halo=new THREE.Mesh(flyHaloGeo,flyHaloMat); g.add(halo);
-  var n=14, pos=new Float32Array(n*3), geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd8ff8a,size:0.11,transparent:true,opacity:0.95}));
-  g.add(pts);
-  g.position.set(G.px+fx*0.6,G.py+1.5,G.pz+fz*0.6); dyn.add(g);
-  slot.busy=true; slot.light.intensity=TUNING.llum.intensitat;
-  var v=TUNING.llum.velocitat;
-  var f={g:g,pts:pts,slot:slot,vx:fx*v,vy:TUNING.llum.impuls,vz:fz*v,life:TUNING.llum.vidaS,landed:false,pit:null,ph:Math.random()*6};
-  flyLights.push(f);
-  beep(1100,1700,0.18,'sine',0.06);
-  if(!G.lightHint){ G.lightHint=true;
-    story('En Bernat','Cuques de llum','Una mica de llum allà on no arriba el casc.',5); }
-}
-function removeFly(f){ if(!f)return; dyn.remove(f.g); f.pts.geometry.dispose(); f.slot.light.intensity=0; f.slot.busy=false; }
-function updateFlyLights(dt){
-  boomCrystals.forEach(function(b){ if(!b.dead)b.g.children[1].material.emissiveIntensity=1.1; });
-  if(G.llum<G.llumMax){ G.llumRecT+=dt; if(G.llumRecT>=TUNING.llum.recarregaS){ G.llumRecT=0; G.llum++; } }
-  for(var i=flyLights.length-1;i>=0;i--){ var f=flyLights[i], p=f.g.position;
-    f.life-=dt;
-    if(!f.landed){
-      f.vy-=13*dt;
-      var nx=p.x+f.vx*dt, nz=p.z+f.vz*dt;
-      if(!inWalk(nx,nz)||blockedAt(nx,nz)||lightGateBlock(p.z,nz,nx)){ f.vx*=-0.25; f.vz*=-0.25; nx=p.x; nz=p.z; }
-      p.x=nx; p.z=nz; p.y+=f.vy*dt;
-      var ceil=solY(p.x,p.z)+5.3; if(p.y>ceil){ p.y=ceil; f.vy=-Math.abs(f.vy)*0.3; }
-      f.pit=pitUnder(p.x,p.z);
-      var floorY=f.pit?FY(p.z)-2.6:groundY(p.x,p.z);
-      if(p.y<=floorY+0.35){ p.y=floorY+0.35; f.landed=true;
-        if(f.pit&&!G.jSeen['pitlight']){ G.jSeen['pitlight']=true; toast('✨ La llum cau dins el '+f.pit.label+': és fondo. Creua pel tauló.',3.2); } }
-    }
-    /* núvol de cuques que balla al voltant del punt */
-    f.ph+=dt; var pa=f.pts.geometry.attributes.position;
-    for(var k=0;k<pa.count;k++){ var a=f.ph*1.6+k*0.45, r=0.35+0.25*Math.sin(f.ph*2+k);
-      pa.setXYZ(k,Math.cos(a)*r,0.2+Math.sin(f.ph*3+k)*0.3,Math.sin(a)*r); }
-    pa.needsUpdate=true;
-    var fade=Math.min(1,f.life/3);
-    f.slot.light.position.set(p.x,p.y+0.4,p.z);
-    f.slot.light.intensity=TUNING.llum.intensitat*fade*(0.9+Math.sin(f.ph*9)*0.1);
-    f.pts.material.opacity=0.95*fade; f.g.children[0].scale.setScalar(0.4+0.6*fade); f.g.children[1].scale.setScalar((0.6+0.4*fade)*(1+Math.sin(f.ph*5)*0.12));
-    /* la llum revela cristalls explosius propers: bateguen */
-    boomCrystals.forEach(function(b){ if(!b.dead&&Math.hypot(b.x-p.x,b.z-p.z)<TUNING.llum.abast*0.6){
-      b.g.children[1].material.emissiveIntensity=1.1+Math.abs(Math.sin(elapsed*6))*1.6; } });
-    if(f.life<=0){ removeFly(f); flyLights.splice(i,1); }
-  }
 }
 
 /* =====================================================================
@@ -242,7 +159,7 @@ function updateSonic(dt){
 /* Substitueix "matar" per "espantar": la criatura fuig cap a la foscor i desapareix */
 killEnemy=function(ent){
   if(!ent||ent.flee>0)return;
-  ent.flee=TUNING.fugida.durada; ent.stun=0;
+  ent.flee=TUNING.fugida.durada;
   ent.g.traverse(function(o){ if(o.isMesh){ o.material=o.material.clone(); o.material.transparent=true; } });
   burst(ent.g.position.x,ent.g.position.y+0.6,ent.g.position.z,0x9fe8ff,10,3,0.5,2);
   beep(700,1400,0.16,'sine',0.07);
@@ -264,13 +181,6 @@ function fleeStep(e,i,dt){
   e.g.traverse(function(o){ if(o.isMesh)o.material.opacity=k; });
   if(e.flee<=0){ dyn.remove(e.g); enemies.splice(i,1); }
 }
-function stunStep(e,dt){
-  e.stun-=dt;
-  e.g.rotation.y+=dt*6;
-  if(Math.random()<dt*8)burst(e.g.position.x,e.g.position.y+(e.kind==='bat'?0.5:1.0),e.g.position.z,0xffe27a,1,1.2,0.35,0);
-  if(e.kind==='bat')e.g.position.y=solY(e.x,e.z)+1.4;
-}
-
 /* =====================================================================
    5. MILLORES D'EQUIP  (+ segona tirolina a la galeria)
    ===================================================================== */
@@ -387,15 +297,13 @@ currentInteract=function(){
 var _diM=doInteract;
 doInteract=function(it){
   _diM(it);
-  if(it.act==='jar'){ G.llumMax=TUNING.llum.carreguesAmbPot; G.llum=G.llumMax;
-    story('En Bernat','Més cuques de llum','Amb el pot, ara en porto més: puc llançar-ne fins a '+G.llumMax+' alhora amb el botó LLUM.',4.5); }
   if(it.act==='tap')addJournal('mapa','tap','El tap','La vàlvula vermella del fons. Girada: l\'aigua baixa pel desguàs.');
 };
 var _uwM=updateWorld;
 updateWorld=function(dt){
   _uwM(dt);
   if(G.mode!=='playing')return;
-  updateFlyLights(dt); updateAir(dt); updateSonic(dt); checkUpgrades(); checkJournal();
+  updateAir(dt); updateSonic(dt); checkUpgrades(); checkJournal();
   if(toastT>0){ toastT-=dt; if(toastT<=0)document.getElementById('toast').style.display='none'; }
   hudT2-=dt; if(hudT2<=0){ hudT2=0.15; refreshExtraHUD(); }
   document.getElementById('btnQuadern').style.display='block';
@@ -406,10 +314,8 @@ endGame=function(win){ _endM(win); document.getElementById('btnQuadern').style.d
 var _rgM=resetGame;
 resetGame=function(){
   _rgM();
-  flyLights.slice().forEach(removeFly); flyLights.length=0;
-  G.llum=TUNING.llum.carregues; G.llumMax=TUNING.llum.carregues; G.llumRecT=0;
-  G.sonicCd=0; G.oxWarn={}; G.upg={lamp:false,hook:false,visor:false};
-  G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false; G.lightHint=false;
+    G.sonicCd=0; G.oxWarn={}; G.upg={lamp:false,hook:false,visor:false};
+  G.journal=[]; G.jSeen={}; G.pocketHint=false; G.scareHint=false;
   jCount={mineral:0,flor:0,niu:0,llum:0};
   var b=TUNING.focus.base; headLamp.intensity=b.intensitat; headLamp.distance=b.distancia; headLamp.angle=b.angle;
   refreshExtraHUD();

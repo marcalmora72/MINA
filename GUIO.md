@@ -16,7 +16,6 @@ Només hi ha **dues veus**. Res més.
 | Té set / té gana | «Tinc set…» / «Tinc gana…» |
 | Troba clau, dinamita, mineral o flor | Ho comenta en descobrir-ho |
 | Criatures a prop | Fugen i s'amagen, sense fer-los mal |
-| Pedra contra roca dura | Explica que cal dinamita |
 | Nivells 4 i 5 | Galeria negada, transformador, el tap |
 | Final | Surt pel llac i la llum torna |
 
@@ -59,9 +58,7 @@ Guió nou passat per Marçal el 2026-12-11 i adaptat al joc (v2.0; noms genèric
 - **Cap nom real:** entorn genèric de mina de muntanya entre dos llacs
   (aparcament d'accés, centre d'interpretació, mirador de la vall, túnel,
   pati de vagonetes, llac de l'est i llac de l'oest).
-- **Pedra petita, no tret:** on el guió diu «disparo/tret» per a barricades i
-  cristalls, el joc diu pedres (decisió anterior de Marçal). El tret sònic sí
-  que es manté: espanta les criatures, que fugen i s'amagen.
+- **Sense fona (v14):** els passos s'obren amb dinamita. El tret sònic es manté: espanta les criatures, que fugen i s'amagen.
 - **Sense referències de teclat** a les frases (HUD tàctil mòbil).
 - **Frases curtes** per a la síntesi de veu, intro de la Marta en dues càpsules.
 - Botó 🔊/🔇 silencia **veu i sons de gruta alhora**; 💬 subtítols opcionals.

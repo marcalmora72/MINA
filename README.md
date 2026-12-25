@@ -23,15 +23,13 @@ El HUD és mínim: barra de vida sempre visible a dalt a l'esquerra i mapa GPS a
 | Girar | A/D o fletxes ◀ ▶ | Joystick esquerra/dreta |
 | Apuntar amunt i avall | Moure el ratolí, R/V o la roda | Arrossegar amunt/avall |
 | Ajuda de tecles | H | ❔ Tecles |
-| Fona (barricades, roques, cristalls; atordeix criatures) | Clic o F | 🪨 FONA (dues premudes) |
 | Tret sònic (espanta criatures, detona cristalls) | C | SÒNIC |
-| Llançar cuques de llum | Q | LLUM |
 | Saltar | Espai | SALT |
 | Reparar / interactuar | E | REPARA |
 | Quadres | Fletxes, Retorn i Esc, o clic | Tocar |
 | Vagoneta | Espai salta, fletxa avall ajup | SALTA / AJUP-TE |
 | Tirolina | Espai salta, fletxa amunt puja les cames | SALTA / PUJA LES CAMES |
-| Dinamita | X | DINAMITA |
+| Dinamita (taulons i paret esquerdada) | X | DINAMITA |
 | Bussejar / pujar | B | BUSSEJA |
 | Quadern de descobertes | N | 📓 Quadern |
 

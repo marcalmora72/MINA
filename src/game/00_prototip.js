@@ -218,7 +218,7 @@ var G={mode:'intro', health:100, score:0, kills:0, treasures:0, cablesTotal:0,
   px:0, pz:3, py:0, vy:0, yaw:0, grounded:true, fireCd:0, hurtCd:0, walkT:0,
   curFloor:1, tapDone:false, endShown:false, shake:0, splashT:0};
 var dyn=new THREE.Group(); scene.add(dyn);
-var enemies=[], treasures=[], particles=[], fallRocks=[], warnings=[], tracers=[];
+var enemies=[], treasures=[], particles=[], fallRocks=[], warnings=[];
 var spawnMarks=[];
 /* Inici tranquil: cap criatura a l'entrada ni a tot la galeria, perquè el jugador
    aprengui a moure's, saltar i disparar sense perill. Els animals apareixen
@@ -344,7 +344,7 @@ function makeBoom(x,z){
 }
 makeBoom(-3.6,-60); makeBoom(24.6,-97.6); makeBoom(3.6,-146.5); makeBoom(-3.4,-182);
 
-/* ================= BARRICADES (shootable planks) ================= */
+/* ================= TAULONS (cauen amb dinamita) ================= */
 var barricades=[];
 function makeBarricade(x,z,alongX){
   var y=solY(x,z), g=new THREE.Group(); g.position.set(x,y,z); dyn.add(g);
@@ -383,7 +383,7 @@ function makeSpike(x,z){
 var rockTraps=[{z:-20,done:false},{z:-50,done:false},{z:-90,done:false},{z:-133,done:false},{z:-175,done:false}];
 
 /* ================= INPUT ================= */
-var keys={}, touch={up:0,down:0,left:0,right:0,shoot:0,jump:0,repair:0};
+var keys={}, touch={up:0,down:0,left:0,right:0,jump:0,repair:0};
 var jumpQueued=false;
 window.addEventListener('keydown',function(e){
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code)>=0)e.preventDefault();
@@ -400,8 +400,8 @@ function bindBtn(id,prop){
   el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off);
 }
 /* Els 4 botons de direcció s'han substituït pel joystick circular (80) */
-bindBtn('btnShoot','shoot'); bindBtn('btnJump','jump'); bindBtn('btnRepair','repair');
-/* drag to look + tap canvas to shoot */
+bindBtn('btnJump','jump'); bindBtn('btnRepair','repair');
+/* arrossegar per mirar */
 var dragLook={active:false,lx:0,moved:0};
 renderer.domElement.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse')return; dragLook.active=true; dragLook.lx=e.clientX; dragLook.moved=0; });
 window.addEventListener('pointermove',function(e){
@@ -410,7 +410,6 @@ window.addEventListener('pointermove',function(e){
   G.yaw-=dx*0.005;
 });
 window.addEventListener('pointerup',function(e){
-  if(dragLook.active&&dragLook.moved<6&&G.mode==='playing'&&e.target===renderer.domElement) tryShoot();
   dragLook.active=false;
 });
 
@@ -438,7 +437,7 @@ function checkBeats(){
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
     story('Ràdio · Marta','Les trinxeres','Et sento bé, Bernat. Si surten ratpenats, un cop de sònic i se\'n van. No els facis mal.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Els túnels dels antics','Els taulons vells cauen amb dues pedres de la fona. La roca esquerdada, amb dinamita: n\'hi ha darrere els taulons de la dreta.',5.5); }
+    story('Ràdio · Marta','Els túnels dels antics','Els antics van tapiar els túnels amb taulons. Allà mateix van deixar dinamita. Fes-la servir i aparta\'t.',5.5); }
   if(!BEATS.f4&&G.pz<-131){ BEATS.f4=true;
     story('En Bernat','Aigua','L\'aigua ja em toca els turmells. I és freda com la del llac.',4.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
@@ -481,59 +480,7 @@ function hurtPlayer(dmg){
 }
 function addScore(n){ G.score+=n; updateHUD(); }
 
-/* ================= SHOOTING ================= */
-var raycaster=new THREE.Raycaster(); raycaster.far=70;
-var muzzle=new THREE.Vector3();
-function tryShoot(){
-  if(G.mode!=='playing'||G.fireCd>0)return;
-  G.fireCd=0.18; sShoot();
-  /* Pedra petita: surt de la mà d'en Bernat cap on hi ha la mira */
-  raycaster.setFromCamera({x:0,y:0},camera);
-  var targets=[];
-  enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
-  boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
-  barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
-  fallRocks.forEach(function(r){ targets.push(r.m); });
-  var hits=raycaster.intersectObjects(targets,false);
-  // La pedra vola fins al punt de mira (amb una mica d'arc)
-  var from=new THREE.Vector3(G.px-Math.sin(G.yaw)*0.45,G.py+1.45,G.pz-Math.cos(G.yaw)*0.45);
-  var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
-  var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
-  if(hits.length) to.copy(hits[0].point);
-  var pedra=new THREE.Mesh(rocaGeo(0.14,1),
-    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95}));
-  pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
-  tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
-  if(!hits.length)return;
-  var ent=hits[0].object.userData.ent; var pt=hits[0].point;
-  if(!ent){ // fall rock mesh has ent set directly
-    for(var i=0;i<fallRocks.length;i++) if(fallRocks[i].m===hits[0].object){ destroyFallRock(i,true); return; }
-    return;
-  }
-  if(ent.kind==='rock'){
-    for(var ri2=0;ri2<fallRocks.length;ri2++) if(fallRocks[ri2].m===hits[0].object){ destroyFallRock(ri2,true); return; }
-    return;
-  }
-  if(ent.kind==='rockwall'){
-    burst(pt.x,pt.y,pt.z,0xc9b18a,8,3,0.4,7); sHit();
-    if(!G.rockHint){ G.rockHint=true;
-      story('En Bernat','Roca massa dura','Les pedres hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
-    return;
-  }
-  if(ent.kind==='boom'){ explodeBoom(ent,pt); return; }
-  if(ent.kind==='plank'){
-    ent.hp--; sHit(); burst(pt.x,pt.y,pt.z,0xa5763a,8,3,0.4,7);
-    if(ent.hp<=0){ ent.dead=true; dyn.remove(ent.g); burst(pt.x,pt.y,pt.z,0xa5763a,22,4.5,0.6,7); addScore(50);
-      story('En Bernat','Pas obert','Els taulons vells han cedit. A veure què amaga aquest túnel…',3.5); }
-    return;
-  }
-  // creature
-  ent.hp--; sHit(); ent.stun=TUNING.stun.shotS;
-  ent.g.traverse(function(o){ if(o.isMesh&&o.material.emissive){ o.material=o.material.clone(); o.material.emissive=new THREE.Color(0xff2222); o.material.emissiveIntensity=0.9; } });
-  setTimeout(function(){ ent.g.traverse(function(o){ if(o.isMesh&&o.material.emissiveIntensity!==undefined&&o.material.emissive)o.material.emissiveIntensity=0.15; }); },90);
-  burst(pt.x,pt.y,pt.z,0xbfe86b,7,3,0.35,6);
-  if(ent.hp<=0) killEnemy(ent);
-}
+/* ================= EXPLOSIONS I CRIATURES ================= */
 function killEnemy(ent){
   var idx=enemies.indexOf(ent); if(idx<0)return;
   enemies.splice(idx,1); dyn.remove(ent.g);
@@ -712,11 +659,11 @@ function addPickup(kind,x,z,opts){
 }
 addPickup('water',-3.8,-10); addPickup('can',2.5,-27);
 addPickup('water',3.8,-58); addPickup('can',-3.8,-74);
-addPickup('dynamite',7.4,-101.4);
+addPickup('dynamite',1.6,-93.5);
 addPickup('water',7,-105.4); addPickup('can',-7.6,-114.4);
 addPickup('flower',-10.6,-115.4); addPickup('flower',-12,-107);
 addPickup('mineral',-12.8,-110.5,{y:LEDGE.y});
-addPickup('dynamite',-3.8,-136); addPickup('water',-3.5,-144);
+addPickup('can',-3.8,-136); addPickup('water',-3.5,-144);
 addPickup('mineral',0,-153.5,{y:-10.6,needDive:true}); addPickup('can',-2.5,-152,{y:-10.6,needDive:true});
 addPickup('flower',9,-151.3); addPickup('flower',10.4,-155); addPickup('mineral',10,-153);
 addPickup('can',9,-154.6);
@@ -760,7 +707,7 @@ function useDynamite(){
   for(var i=0;i<3;i++){ var st=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.5,8),new THREE.MeshStandardMaterial({color:0xc22e22,roughness:0.5}));
     st.position.set((i-1)*0.13,0,0); st.rotation.z=Math.PI/2.2; g.add(st); }
   g.position.set(G.px+fx*1.4,G.py+0.25,G.pz+fz*1.4); dyn.add(g);
-  liveDyn={g:g,t:1.25,x:g.position.x,z:g.position.z};
+  liveDyn={g:g,t:TUNING.dinamita.metxa,x:g.position.x,z:g.position.z};
   beep(900,1400,0.15,'square',0.06);
   document.getElementById('dynCount').textContent=G.dynamite;
 }
@@ -989,8 +936,8 @@ function collectPickups(){
       p.taken=true; p.g.visible=false; sPickup();
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
-      else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada del final del nivell 3. I cames ajudeu-me.',4); } }
+      else if(p.kind==='dynamite'){ G.dynamite+=TUNING.dinamita.perCaixa; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
+        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Tres cartutxos. Per als taulons i per a la paret esquerdada. I cames ajudeu-me.',4); } }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }
@@ -1109,7 +1056,6 @@ function updateWorld(dt){
     e.flap+=dt*10; if(e.atkCd>0)e.atkCd-=dt;
     /* No letal: les criatures espantades fugen i les atordides queden quietes */
     if(e.flee>0){ fleeStep(e,i,dt); continue; }
-    if(e.stun>0){ stunStep(e,dt); continue; }
     var dx=G.px-e.x, dz=G.pz-e.z, d=Math.hypot(dx,dz);
     /* Les criatures NO ataquen mai: si en Bernat s'acosta, fugen i s'amagen */
     if(d<7&&d>0.01){
@@ -1250,13 +1196,6 @@ function updateWorld(dt){
     } else elObj.style.display='none';
   }
   updateParticles(dt);
-  for(var ti=tracers.length-1;ti>=0;ti--){ var tr2=tracers[ti]; tr2.t+=dt;
-    var tt=Math.min(1,tr2.t/tr2.dur);
-    tr2.m.position.lerpVectors(tr2.from,tr2.to,tt);
-    tr2.m.position.y+=Math.sin(tt*Math.PI)*0.35*(1-tt);
-    tr2.m.rotation.x+=dt*14; tr2.m.rotation.z+=dt*9;
-    if(tt>=1){ burst(tr2.to.x,tr2.to.y,tr2.to.z,0xc9b18a,5,2,0.3,5);
-      scene.remove(tr2.m); tr2.m.geometry.dispose(); tracers.splice(ti,1); } }
   collectPickups();
   updateStory(dt);
   /* HUD throttle */
@@ -1269,7 +1208,7 @@ function updateWorld(dt){
   }
 }
 
-/* ================= CAMERA (vegeu 80_controls_fona.js) ================= */
+/* ================= CAMERA (vegeu 80_controls.js) ================= */
 var camPos=new THREE.Vector3(0,3.4,11);
 function updateCamera(dt){ player.position.set(G.px,G.py,G.pz); player.rotation.y=G.yaw; }
 
@@ -1308,7 +1247,6 @@ function resetGame(){
   fallRocks.slice().forEach(function(r){ dyn.remove(r.m); }); fallRocks.length=0;
   warnings.slice().forEach(function(w){ dyn.remove(w.ring); }); warnings.length=0;
   particles.slice().forEach(function(p){ dyn.remove(p.m); }); particles.length=0;
-  tracers.slice().forEach(function(t){ scene.remove(t.m); }); tracers.length=0;
   if(liveDyn){ dyn.remove(liveDyn.g); liveDyn=null; }
   for(var i=pickups.length-1;i>=0;i--){ if(pickups[i].fromElevator){ dyn.remove(pickups[i].g); pickups.splice(i,1); } else { pickups[i].taken=false; pickups[i].g.visible=true; } }
   treasures.forEach(function(t){ t.taken=false; t.g.visible=true; });
@@ -1377,7 +1315,6 @@ function frame(){
     var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
     if(G.mode==='playing'){
       if(G.anim)updateAnim(dt); else movePlayer(dt);
-      if((keys.KeyF||touch.shoot)&&G.fireCd<=0)tryShoot();
       updateWorld(dt);
     } else {
       elapsed+=dt; updateParticles(dt); updateStory(dt);

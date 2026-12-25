@@ -35,7 +35,6 @@
    '.pad button{background:rgba(24,17,10,.78) !important;backdrop-filter:blur(3px)}'+
    '.acts{gap:7px !important;max-width:52vw;flex-wrap:wrap;justify-content:flex-end}'+
    '.actBtn{width:54px !important;height:54px !important;font-size:10.5px !important;background:rgba(24,17,10,.8);backdrop-filter:blur(3px)}'+
-   '#btnShoot{width:72px !important;height:72px !important;font-size:13px !important;background:rgba(90,62,30,.92) !important}'+
    '#btnJump{width:62px !important;height:62px !important}'+
    '#btnRepair{width:76px !important;height:76px !important;font-size:12px !important;background:rgba(20,110,70,.95) !important;animation:repPulse .7s infinite alternate}'+
    '@keyframes repPulse{from{box-shadow:0 0 0 rgba(80,255,170,0)}to{box-shadow:0 0 18px rgba(80,255,170,.85)}}'+
@@ -54,7 +53,7 @@
   var cableRow=document.getElementById('cablePips').parentNode; cableRow.id='cableRow';
   cableRow.firstChild.textContent='⚡ Cables ';
   pill.appendChild(cableRow);
-  var llumRow=document.getElementById('llumCount').parentNode; llumRow.id='llumRow';
+  var llumRow=document.getElementById('sonicState').parentNode; llumRow.id='llumRow';
   pill.appendChild(llumRow);
   survDiv.id='survHud'; pill.appendChild(survDiv);
 

@@ -55,17 +55,11 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   ok('La porta tancada explica que cal reparar els cables (avís en topar-hi)', /Porta tancada/.test(s) && /cable/.test(s), s);
 
   // Sense dianes (v3.8) i sense «Com es juga» al HUD (v4.6)
-  s = await E(() => __mina.ext.practiceTargets.map(t => !!t.g.parent));
-  ok('Sense dianes a l\'escena', s.every(x => !x), s);
+  s = await E(() => ['btnShoot', 'btnLlum', 'crosshair'].filter(id => document.getElementById(id)));
+  ok('Sense fona ni botó de llum', s.length === 0, s);
   s = await E(() => getComputedStyle(document.getElementById('tuto')).display);
   ok('El «Com es juga» ja no surt al HUD', s === 'none', s);
   await E(() => { __mina.setPos(0, -35); __mina.G.yaw = 0; }); await wait(600);
-
-  // 3. Cuques de llum llançables
-  s = await E(() => { const a = __mina.G.llum; __mina.ext.throwLight(); return { abans: a, despres: __mina.G.llum, vols: __mina.ext.flyLights.length }; });
-  await until(() => !__mina.ext.flyLights[0] || __mina.ext.flyLights[0].landed, 15000);
-  const s2 = await E(() => { const f = __mina.ext.flyLights[0]; return f ? { landed: f.landed, y: f.g.position.y, z: f.g.position.z } : null; });
-  ok('Cuca de llum llançada i aterrada lluny', s.despres === s.abans - 1 && s2 && s2.landed && s2.z > -38 && s2.z < -30, { s, s2 });
 
   // Reparar cables pis a pis i comprovar portes + millores
   // Obre un quadre, el resol amb l'ajuda de proves i espera que es tanqui
@@ -105,14 +99,16 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
   await wait(3000);
   const s3 = await E(() => ({ kills: __mina.G.kills, left: __mina.enemies.length }));
   ok('Tret sònic: la criatura fuig i desapareix (comptada com a foragitada)', s.flee >= 1 && s3.kills > s.k, { s, s3 });
-  // Tret normal atordeix
-  s = await E(() => { const e = __mina.enemies[0]; if (!e) return 'cap criatura'; e.hp = 5; e.stun = 0;
-      __mina.G.fireCd = 0; return 'ok'; });
-
   s = await repairFloor(2); await until(() => __mina.G.upg.hook, 8000); s.upg = await E(() => Object.assign({}, __mina.G.upg)); ok('Pis 2: porta oberta', s.gate === true, s);
   ok('Millora pis 2: ganxo de tirolina', s.upg.hook, s.upg);
   // Pis 3: obrir els taulons del túnel amagat abans del cable de dins
-  await E(() => __mina.barricades.forEach(b => { b.dead = true; }));
+  s = await E(() => { __mina.G.dynamite = 0; __mina.pickups.forEach(p => { if (p.kind === 'dynamite') { p.taken = true; p.g.visible = false; } }); __mina.setPos(1.5, -103); return 1; }); await wait(600);
+  s = await E(() => __mina.pickups.filter(p => p.kind === 'dynamite' && !p.taken).map(p => ({ x: p.x, z: p.z, guia: !!__mina.ext.rutaCap(p.x, p.z) })));
+  ok('Dinamita esgotada amb parets dretes: en torna a sortir on s\'hi arriba a peu', s.length === 1 && s[0].guia, s);
+  await E(() => { const p = __mina.pickups.find(p => p.kind === 'dynamite' && !p.taken); __mina.setPos(p.x, p.z); }); await until(() => __mina.G.dynamite === 3, 3000);
+  for (const [x, z] of [[1.5, -103], [-1.5, -111], [-1.5, -115.5]]) { await E(([x, z]) => { __mina.G.health = 100; __mina.G.yaw = 2; __mina.setPos(x, z); }, [x, z]); await wait(300); await p.keyboard.press('KeyX'); await wait(2700); }
+  s = await E(() => ({ taulons: __mina.barricades.map(b => b.dead), dyn: __mina.G.dynamite, mur: __mina.ext.lliure(-2, -119) }));
+  ok('Una caixa de dinamita obre els dos taulons i la paret esquerdada', s.taulons.every(Boolean) && s.mur && s.dyn === 0, s);
   s = await repairFloor(3); await until(() => __mina.G.upg.visor, 8000); s.upg = await E(() => Object.assign({}, __mina.G.upg)); ok('Pis 3: porta oberta', s.gate === true, s);
   ok('Millora pis 3: visor subaquàtic', s.upg.visor, s.upg);
 
@@ -178,7 +174,7 @@ const results = []; const ok = (name, cond, info) => { results.push({ name, pass
 
   // Reinici
   await p.click('#btnAgain'); await wait(500);
-  s = await E(() => ({ mode: __mina.G.mode, pz: __mina.G.pz, upg: __mina.G.upg.lamp, j: __mina.G.journal.length, llum: __mina.G.llum }));
+  s = await E(() => ({ mode: __mina.G.mode, pz: __mina.G.pz, upg: __mina.G.upg.lamp, j: __mina.G.journal.length }));
   ok('Torna a baixar: tot reiniciat', s.mode === 'playing' && s.pz === 108 && !s.upg && s.j === 0, s);
 
   ok('Cap error a la consola', errs.length === 0, errs);

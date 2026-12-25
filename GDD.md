@@ -14,13 +14,12 @@ Aventura d'exploració en tercera persona en una mina de muntanya entre dos llac
 Reparar els 9 quadres dels cinc nivells, girar el tap i sortir al llac.
 
 ## Mecàniques
-- Regla central: **mai no es dispara contra persones**. El tret trenca barricades, desvia roques i detona cristalls.
-- Criatures (a partir del pis 2): el tret les atordeix; el **tret sònic** les espanta i fugen. No moren mai.
+- Regla central: **mai no es dispara contra persones**. No hi ha cap arma: la dinamita obre passos i el sònic espanta.
+- Criatures (a partir del pis 2): el **tret sònic** les espanta i fugen. No moren mai.
 - **Quadres elèctrics**: tres trencaclosques (fils, circuit, encesa) que creixen de mida. No es perd mai per fallar.
 - **Vagoneta**: dos trams en vista lateral; saltar roques i forats, ajupir-se sota les bigues. Es poden passar.
 - **Voltes**: a cada nivell l'esfondrament de la galeria obliga a fer un camí llarg per sales laterals i tornar-hi.
-- **Fitxes de miner**: 12, amagades a les vores de les sales. Cada quatre, una cuca de llum més.
-- **Cuques de llum llançables**: 3 càrregues (5 en alliberar el pot del pis 2), es recarreguen soles.
+- **Fitxes de miner**: 12, amagades a les vores de les sales. Cada quatre, vida, aigua i menjar plens.
 - Supervivència: set, gana, aire. Aigua i llaunes fora de la ruta principal.
 - **Aire**: avisos sonors i visuals al 50/30/15 %, bosses d'aire i flors subaquàtiques que marquen el camí.
 - **Millores d'equip**: pis 1 bateria del focus, pis 2 ganxo de tirolina (agafa el cable encara que es faci curt), pis 3 visor subaquàtic.
@@ -37,7 +36,7 @@ Tercera persona, darrere d'en Bernat, seguiment suau. Lateral a la vagoneta.
 Entrada i pis 1 segurs (sense criatures ni despreniments a l'inici). Les criatures apareixen al pis 2. Valors a `src/game/01_tuning.js`.
 
 ## Estil visual i so
-Escenari low-poly de cares planes; personatges cartoon amb contorn fosc i colors vius. Cada nivell té color propi: 1 ocre i gris, 2 violeta, 3 blau fosc, 4 verd aigua, 5 vermell. So sintetitzat.
+Escenari suau i arrodonit; personatges cartoon amb contorn fosc i colors vius. Cada nivell té color propi: 1 ocre i gris, 2 violeta, 3 blau fosc, 4 verd aigua, 5 vermell. So sintetitzat.
 
 ## Decisions aprovades
 - 2026-12-09 · Dossier del projecte (usuari): estructura de 5 pisos, regla no letal, final al llac, ajustos de dificultat del prototip.
@@ -48,6 +47,10 @@ Escenari low-poly de cares planes; personatges cartoon amb contorn fosc i colors
 
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
+
+## Demanat per l'usuari (2026-12-25, v14)
+- Treure l'acció de la fona i la de llançar llum. El llum del casc es queda.
+- Portada refeta amb l'estil d'ara.
 
 ## Demanat per l'usuari (2026-12-25, v13)
 - Boca de la mina sense tapa i tot l'escenari suau.

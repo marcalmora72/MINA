@@ -137,5 +137,5 @@
   document.head.appendChild(s);
   function b(id,v){ var e=document.getElementById(id); if(e)e.classList.toggle('amagat',!v); }
   setInterval(function(){ if(G.mode!=='playing')return; var llac=G.px>60, n=G.pz>6?0:floorAt(G.pz).n;
-    b('btnLlum',!llac&&n>0); b('btnSonic',!llac&&n>1); b('btnShoot',!llac&&n>1); b('btnDyn',!llac&&n>0); b('btnJump',!llac); },250);
+    b('btnSonic',!llac&&n>1); b('btnDyn',!llac&&n>0); b('btnJump',!llac); },250);
 })();

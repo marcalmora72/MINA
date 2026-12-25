@@ -1,106 +1,12 @@
 /* =====================================================================
    TANDA 2 (2026-12-10, peticions de l'usuari)
-   1. Apuntar amunt i avall: el punt de mira es mou (ratolí, R/V, arrossegar)
    2. Portes: rètol a cada porta i avís clar quan en Bernat hi topa
-   3. Tutorial de la galeria: llista de tecles que es van marcant + dianes de pràctica
+   3. Tutorial de la galeria: llista de tecles que es van marcant
    4. Personatges redissenyats: en Bernat i les quatre criatures
    ===================================================================== */
 
-/* ---------------------------------------------------------------------
-   1. PUNT DE MIRA MÒBIL
-   aimX/aimY en coordenades de pantalla normalitzades (-1..1). El tret surt
-   de la càmera cap al punt de mira, no cap al centre.
-   --------------------------------------------------------------------- */
-G.aimX=0; G.aimY=TUNING.mira.inicialY; G.aimTX=0; G.aimTY=TUNING.mira.inicialY;
-var elCross=document.getElementById('crosshair'), elCrossDot=document.getElementById('crossDot');
-function clampAim(){
-  /* Es limita l'objectiu; la mira hi arriba suaument (80_controls_fona.js) */
-  G.aimTX=Math.max(-TUNING.mira.maxX,Math.min(TUNING.mira.maxX,G.aimTX));
-  G.aimTY=Math.max(TUNING.mira.minY,Math.min(TUNING.mira.maxY,G.aimTY));
-}
-function placeCrosshair(){
-  var l=((G.aimX+1)/2*100)+'%', t=((1-G.aimY)/2*100)+'%';
-  elCross.style.left=l; elCross.style.top=t; elCrossDot.style.left=l; elCrossDot.style.top=t;
-}
-var aimTouch={id:null,lx:0,ly:0};
-renderer.domElement.addEventListener('pointerdown',function(e){
-  if(e.pointerType!=='mouse'){ aimTouch.id=e.pointerId; aimTouch.lx=e.clientX; aimTouch.ly=e.clientY; }
-});
-window.addEventListener('pointermove',function(e){
-  if(G.mode!=='playing'||!G.aiming)return;
-  if(e.pointerType==='mouse'){
-    // Ratolí: el punt de mira segueix el cursor
-    G.aimTX=(e.clientX/window.innerWidth)*2-1; G.aimTY=-((e.clientY/window.innerHeight)*2-1);
-    clampAim(); tutoMark('aim');
-  } else if(aimTouch.id===e.pointerId){
-    // Pantalla tàctil: arrossegar mou la mira en totes direccions, suau;
-    // si la mira arriba a la vora, en Bernat gira seguint-la
-    var dx=e.clientX-aimTouch.lx, dy=e.clientY-aimTouch.ly;
-    aimTouch.lx=e.clientX; aimTouch.ly=e.clientY;
-    G.aimTX+=dx*TUNING.mira.tactil*1.6; G.aimTY-=dy*TUNING.mira.tactil*1.6;
-    if(G.aimTX>TUNING.mira.maxX)G.yaw-=(G.aimTX-TUNING.mira.maxX)*1.4;
-    if(G.aimTX<-TUNING.mira.maxX)G.yaw-=(G.aimTX+TUNING.mira.maxX)*1.4;
-    clampAim(); if(Math.abs(dx)+Math.abs(dy)>2)tutoMark('aim');
-  }
-});
-window.addEventListener('pointerup',function(e){ if(aimTouch.id===e.pointerId)aimTouch.id=null; });
-window.addEventListener('wheel',function(e){
-  if(G.mode!=='playing')return;
-  G.aimTY-=Math.sign(e.deltaY)*0.06; clampAim(); tutoMark('aim');
-},{passive:true});
-
-/* Ajuda a la punteria: si la mira passa a prop d'una criatura, el tret hi va */
-var _aimV=new THREE.Vector3();
-function aimTarget(){
-  var best=null, bd=TUNING.mira.ajuda;
-  enemies.forEach(function(e){
-    if(e.flee>0)return;
-    _aimV.set(e.g.position.x,e.g.position.y+(e.kind==='bat'?0:0.42),e.g.position.z).project(camera);
-    if(_aimV.z>1)return;
-    var d=Math.hypot(_aimV.x-G.aimX,_aimV.y-G.aimY);
-    if(d<bd){ bd=d; best={x:_aimV.x,y:_aimV.y}; }
-  });
-  return best||{x:G.aimX,y:G.aimY};
-}
-var _setFromCam=raycaster.setFromCamera.bind(raycaster);
-raycaster.setFromCamera=function(c,cam){ _setFromCam(aimTarget(),cam); };
-
-/* Dianes de pràctica de la galeria: una a terra, una a mitja alçada i una al sostre */
-var practiceTargets=[];
-(function buildTargets(){
-  var c=document.createElement('canvas'); c.width=c.height=128; var g=c.getContext('2d');
-  ['#f3e9d2','#c8321e','#f3e9d2','#c8321e','#ffd23f'].forEach(function(col,i){
-    g.fillStyle=col; g.beginPath(); g.arc(64,64,62-i*13,0,Math.PI*2); g.fill(); });
-  var tex=new THREE.CanvasTexture(c);
-  [{x:-3.0,y:0.45,z:-8,nom:'baixa'},{x:0.6,y:1.7,z:-10.5,nom:'mitjana'},{x:3.1,y:3.7,z:-8,nom:'alta'}].forEach(function(p){
-    var grp=new THREE.Group(); grp.position.set(p.x,FY(p.z)+p.y,p.z); scene.add(grp);
-    var face=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),new THREE.MeshStandardMaterial({map:tex,roughness:0.7,emissive:0x331a08,emissiveIntensity:0.6}));
-    face.position.z=0.03; grp.add(face);
-    box(0.95,0.95,0.05,MAT.woodDark,0,0,0,grp);
-    if(p.y>2) { var ch=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,2.2,5),MAT.darkMetal); ch.position.y=1.5; grp.add(ch); }
-    else { var post=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,p.y,6),MAT.woodDark); post.position.y=-p.y/2; grp.add(post); }
-    practiceTargets.push({g:grp,face:face,hit:false,nom:p.nom});
-  });
-})();
-function hitPracticeTarget(){
-  var meshes=practiceTargets.filter(function(t){return !t.hit;}).map(function(t){return t.face;});
-  if(!meshes.length)return;
-  var h=raycaster.intersectObjects(meshes,false); if(!h.length)return;
-  var t=practiceTargets.filter(function(t){return t.face===h[0].object;})[0];
-  t.hit=true; t.face.material=t.face.material.clone(); t.face.material.color.setHex(0x7dff8a);
-  t.face.material.emissive.setHex(0x1f8a2a);
-  burst(h[0].point.x,h[0].point.y,h[0].point.z,0xffe27a,12,3,0.4,4); sPickup(); addScore(20);
-  var n=practiceTargets.filter(function(x){return x.hit;}).length;
-  toast('🎯 Diana '+t.nom+' encertada · '+n+'/3',2.2,1);
-  if(n===3){ tutoMark('targets');
-    story('En Bernat','Bona punteria','Amunt, avall i al centre: la mira respon bé. Amb aquestes pedres ja puc trencar barricades i desviar roques.',4.5); }
-}
-var _tsT2=tryShoot;
-tryShoot=function(){
-  var ready=G.mode==='playing'&&G.fireCd<=0;
-  _tsT2();
-  if(ready){ tutoMark('shoot'); hitPracticeTarget(); }
-};
+/* Alçada de la mirada: inclina el cap, l'eina i el llum del casc */
+G.aimY=0.08;
 
 /* ---------------------------------------------------------------------
    2. PORTES QUE EXPLIQUEN PER QUÈ NO S'OBREN
@@ -158,11 +64,7 @@ var isTouch=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 var TUTO=[
   {id:'move',   k:isTouch?'◯ joystick':'W A S D',     t:isTouch?'Camina i gira amb el cercle':'Camina (A/D: de costat)'},
   {id:'turn',   k:isTouch?'◀ ▶ / arrossega':'◀ ▶ o arrossega', t:'Gira la vista'},
-  {id:'aim',    k:isTouch?'arrossega per apuntar':'ratolí · R/V · roda', t:'Prem FONA, apunta i torna a prémer per tirar'},
-  {id:'shoot',  k:isTouch?'🪨 FONA':'clic · F',      t:'Primera premuda apunta, segona tira amb arc de fona'},
-  {id:'targets',k:'🎯 0/3',                           t:'Encerta les 3 dianes (terra, mig i sostre)'},
   {id:'jump',   k:isTouch?'SALT':'Espai',            t:'Salta forats i trinxeres'},
-  {id:'light',  k:isTouch?'LLUM':'Q',                t:'Llança cuques de llum'},
   {id:'sonic',  k:isTouch?'SÒNIC':'C',               t:'Tret sònic: espanta criatures'},
   {id:'repair', k:isTouch?'REPARA':'E mantingut',    t:'Repara un quadre de bombeta vermella'},
   {id:'book',   k:isTouch?'📓':'N',                  t:'Obre el quadern'}
@@ -197,7 +99,6 @@ function renderTuto(){
   d.style.display=show&&tutoVisible?'block':'none';
   b.style.display=show&&!tutoVisible?'block':'none';
   if(!tutoVisible)return;
-  var n=practiceTargets.filter(function(x){return x.hit;}).length;
   var all=TUTO.every(function(s){return tutoDone[s.id];});
   var h='<h4 id="tutoHead" style="cursor:pointer;margin:0"><span>❔ '+(all?'Ja saps jugar':'Com es juga')+'</span><span><button id="tutoFold" title="Plega/desplega">'+(tutoFolded?'▸ obre':'▾ plega')+'</button> <button id="tutoX" title="Amaga (H)">✕</button></span></h4>';
   if(tutoFolded){ d.innerHTML=h; return; }
@@ -205,7 +106,7 @@ function renderTuto(){
   TUTO.forEach(function(s){
     // Al mòbil només es veuen els 2 passos pendents següents
     if(compact&&(tutoDone[s.id]||shown>=2))return; shown++;
-    var k=s.id==='targets'?('🎯 '+n+'/3'):s.k;
+    var k=s.k;
     h+='<div class="r'+(tutoDone[s.id]?' ok':'')+'"><span class="c">'+(tutoDone[s.id]?'✔':'○')+'</span><span class="k">'+k+'</span><span>'+s.t+'</span></div>';
   });
   if(!compact)h+='<div class="nota">🔒 Les portes s\'obren soles quan tots els quadres de la galeria tenen la bombeta verda. '+
@@ -219,7 +120,6 @@ function updateTuto(){
   if(Math.hypot(G.px-tutoStart.x,G.pz-tutoStart.z)>3)tutoMark('move');
   if(Math.abs(G.yaw-tutoYaw)>0.5)tutoMark('turn');
   if(!G.grounded&&G.vy>4)tutoMark('jump');
-  if(G.llum<G.llumMax)tutoMark('light');
   if(G.sonicCd>0)tutoMark('sonic');
   if(G.cablesTotal>0)tutoMark('repair');
   if(G.mode==='quadern')tutoMark('book');
@@ -229,12 +129,6 @@ function updateTuto(){
   // Al mòbil no hi ha lloc per a tot: mentre parla la ràdio, l'ajuda s'aparta
   if(window.innerWidth<=560)document.getElementById('tuto').style.visibility=storyEl.style.display==='block'?'hidden':'visible';
 }
-window.addEventListener('keydown',function(e){
-  if(G.mode!=='playing')return;
-  if(e.code==='KeyR'){ G.aimTY+=0.12; clampAim(); tutoMark('aim'); }
-  if(e.code==='KeyV'){ G.aimTY-=0.12; clampAim(); tutoMark('aim'); }
-});
-
 /* ---------------------------------------------------------------------
    4. PERSONATGES REDISSENYATS (low-poly amb més detall, mateixa identitat:
    casc groc, granota blau marí, franges reflectants (Bíblia d'Art))
@@ -345,20 +239,16 @@ updateWorld=function(dt){
   if(G.gateToastT>0)G.gateToastT-=dt; if(G.gateStoryT>0)G.gateStoryT-=dt;
   gateSigns.forEach(function(gs){ gateSignDraw(gs); var on=!gs.gate.open; gs.mesh.visible=on;
     gs.bulbs.forEach(function(b){ b.material.color.setHex(on?0xff4422:0x51ff7a); b.material.emissive.setHex(on?0xff2200:0x22cc44); }); });
-  practiceTargets.forEach(function(t){ if(t.hit&&t.g.rotation.y<Math.PI*2)t.g.rotation.y=Math.min(Math.PI*2,t.g.rotation.y+dt*9); });
   animBernat(dt); animCreatures(dt); updateTuto();
 };
 var _ucT2=updateCamera;
 updateCamera=function(dt){
   _ucT2(dt);
-  /* El cursor només s'amaga mentre s'apunta amb la fona (el punt de mira el substitueix);
-     la resta del temps es veu, per poder arrossegar la vista i tocar botons a l'ordinador. */
-  var cur=G.mode==='playing'&&G.aiming?'none':(G.mode==='playing'?'grab':'');
-  if(dragLook.active&&G.mode==='playing'&&!G.aiming)cur='grabbing';
+  var cur=G.mode!=='playing'?'':dragLook.active?'grabbing':'grab';
   if(renderer.domElement.style.cursor!==cur)renderer.domElement.style.cursor=cur;
 };
 var _sgT2=startGame;
-startGame=function(){ _sgT2(); placeCrosshair(); renderTuto(); };
+startGame=function(){ _sgT2(); renderTuto(); };
 var _egT2=endGame;
 endGame=function(win){ _egT2(win); renderTuto(); };
 var _tjT2=toggleJournal;
@@ -366,9 +256,7 @@ toggleJournal=function(){ _tjT2(); if(G.mode==='quadern')tutoMark('book'); rende
 var _rgT2=resetGame;
 resetGame=function(){
   _rgT2();
-  G.aimX=0; G.aimY=TUNING.mira.inicialY; G.aimTX=0; G.aimTY=TUNING.mira.inicialY; placeCrosshair();
   G.gateToastT=0; G.gateStoryT=0;
-  practiceTargets.forEach(function(t){ t.hit=false; t.g.rotation.y=0; t.face.material.color.setHex(0xffffff); t.face.material.emissive.setHex(0x331a08); });
   gateSigns.forEach(function(gs){ gs.left=-1; gateSignDraw(gs); });
 };
-placeCrosshair();
+

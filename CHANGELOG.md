@@ -1,5 +1,12 @@
 # Canvis
 
+## v14 · 2026-12-25
+- Fora la fona i el botó de llançar llum, amb el punt de mira i les seves tecles. El llum del casc es queda.
+- Els taulons cauen amb dinamita. Hi ha una caixa de tres cartutxos abans de cada paret, i si s'acaben en torna a sortir.
+- A prop d'una paret el cartutx va a parar al peu, i hi ha més temps per apartar-se.
+- Quatre fitxes de miner omplen vida, aigua i menjar.
+- Portada nova: en Bernat i l'Espurna, en viu, davant de la boca de la mina, amb un títol nou.
+
 ## v13 · 2026-12-25
 - La boca de la mina queda oberta: la muntanya del davant la tapava.
 - Tot suavitzat: roques, terreny, parets, muntanyes i vegetació ja no tenen cares planes. Només els cristalls en conserven.

@@ -7,12 +7,12 @@
   function bits(a,f){ return a.map(function(o){return f(o)?1:0;}); }
   function desa(){
     if(G.mode!=='playing'||G.anim||G.diving||G.finaleStage>0||G.health<=0||G.pz>104)return;
-    try{ localStorage.setItem(CLAU,JSON.stringify({v:1,px:+G.px.toFixed(2),pz:+G.pz.toFixed(2),yaw:G.yaw,score:G.score,health:G.health,hunger:G.hunger,thirst:G.thirst,kills:G.kills,dyn:G.dynamite,keys:G.keys,maps:G.maps,tap:!!G.tapDone,fl:G.flowers,mi:G.minerals,lp:G.lightPoints,ni:G.nestsFound,tr:G.treasures,upg:G.upg,jar:fireflies.active,elev:elevator.repaired,journal:G.journal,jSeen:G.jSeen,jc:jCount,llumMax:G.llumMax,canari:canari.lliure,beats:BEATS,
+    try{ localStorage.setItem(CLAU,JSON.stringify({v:1,px:+G.px.toFixed(2),pz:+G.pz.toFixed(2),yaw:G.yaw,score:G.score,health:G.health,hunger:G.hunger,thirst:G.thirst,kills:G.kills,dyn:G.dynamite,keys:G.keys,maps:G.maps,tap:!!G.tapDone,fl:G.flowers,mi:G.minerals,lp:G.lightPoints,ni:G.nestsFound,tr:G.treasures,upg:G.upg,jar:fireflies.active,elev:elevator.repaired,journal:G.journal,jSeen:G.jSeen,jc:jCount,canari:canari.lliure,beats:BEATS,
       cables:bits(cablePoints,function(c){return c.done;}),rastres:bits(RASTRES,function(r){return r.fet;}),pick:bits(pickups.filter(function(p){return !p.fromElevator;}),function(p){return p.taken;}),tres:bits(treasures,function(p){return p.taken;}),bar:bits(barricades,function(b){return b.dead;}),boom:bits(boomCrystals,function(b){return b.dead;}),bag:bits(baguls,function(b){return b.opened;}),lps:bits(lightPoints,function(l){return l.done;}),nst:bits(nests,function(n){return n.found;}),via:bits(VIATGES,function(V){return V.fet;}),wall:rockWall.alive?1:0,fitxes:bits(FITXES,function(f){return f.fet;}),sales:bits(SALES,function(s){return s.vista;}),camp:!!G.campana})); }catch(e){}
   }
   function carrega(d){
-    ['score','health','hunger','thirst','kills','keys','maps','upg','journal','jSeen','llumMax'].forEach(function(k){ if(d[k]!==undefined)G[k]=d[k]; });
-    G.dynamite=d.dyn||0; G.flowers=d.fl||0; G.minerals=d.mi||0; G.lightPoints=d.lp||0; G.nestsFound=d.ni||0; G.treasures=d.tr||0; G.tapDone=!!d.tap; tapPoint.done=G.tapDone; jCount=d.jc||jCount; G.llum=G.llumMax; for(var b in d.beats)BEATS[b]=d.beats[b];
+    ['score','health','hunger','thirst','kills','keys','maps','upg','journal','jSeen'].forEach(function(k){ if(d[k]!==undefined)G[k]=d[k]; });
+    G.dynamite=d.dyn||0; G.flowers=d.fl||0; G.minerals=d.mi||0; G.lightPoints=d.lp||0; G.nestsFound=d.ni||0; G.treasures=d.tr||0; G.tapDone=!!d.tap; tapPoint.done=G.tapDone; jCount=d.jc||jCount; for(var b in d.beats)BEATS[b]=d.beats[b];
     cablePoints.forEach(function(c,i){ if(!(d.cables||[])[i])return; c.done=true; G.cablesTotal++; c.bulbMat.color.setHex(0x51ff7a); c.bulbMat.emissive.setHex(0x22cc44); if(c.panelMat){c.panelMat.color.setHex(0x1f8a3d);c.panelMat.emissive.setHex(0x0d5a24);} encenZona(c); });
     gates.forEach(function(g,i){ g.open=floorCables(i+1).every(function(c){return c.done;}); });
     RASTRES.forEach(function(r,i){ r.fet=!!(d.rastres||[])[i]; }); canari.lliure=!!d.canari;
