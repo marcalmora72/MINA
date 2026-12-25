@@ -207,8 +207,8 @@ tryShoot=function(){
   if(G.fireCd>0)return;
   G.fireCd=0.45; sShoot();
   var aim=slingAim(), sv=slingVelocity(aim.from,aim.to);
-  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
-    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  var pedra=new THREE.Mesh(rocaGeo(0.14,1),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95}));
   pedra.position.copy(aim.from); pedra.castShadow=true; scene.add(pedra);
   slingStones.push({m:pedra,from:aim.from.clone(),v:sv.v,T:sv.T,t:0,hit:aim.hit});
   if(typeof BERNAT!=='undefined'&&BERNAT.armR)BERNAT.armR.rotation.x=-2.4;

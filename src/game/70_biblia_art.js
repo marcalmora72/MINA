@@ -32,9 +32,7 @@
   var rustM=new THREE.MeshStandardMaterial({color:0x9a4a26,roughness:0.75,metalness:0.35,flatShading:true});
 
   /* Ruta d'entrada com a les fotos: herba als costats, grava al centre */
-  box(3.4,0.06,104,grass,-3.6,0.03,59).castShadow=false;
-  box(3.4,0.06,104,grass2,3.6,0.03,59).castShadow=false;
-  box(3.6,0.05,104,gravel,0,0.025,59).castShadow=false;
+  /* el terra ondulat és a 36_galeries.js (terraVall) */
   /* Tanques de fusta marró a banda i banda (fora del túnel) */
   [-4.55,4.55].forEach(function(x){
     /* Sense tanca davant la casa-botiga (est z76-88) ni el mirador (oest z61-70) */

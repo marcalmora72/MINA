@@ -34,29 +34,44 @@ function atzar(a,b){ _llavor=(_llavor*1103515245+12345)%2147483648; var r=_llavo
 function soroll(i,j,k){ var s=Math.sin(i*127.1+j*311.7+(k||0)*74.7)*43758.5453; return s-Math.floor(s); }
 
 /* ---------- Forn: acumula triangles i en fa malles per trossos ---------- */
-var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide});
+var MAT_ROCA=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 var MAT_BRILLA=new THREE.MeshBasicMaterial({vertexColors:true});
 var TROS=12, forn={}, trossos=[], fornFora=false, fornOn=null, muntanyes=[], llunyans=[];
 function calaix(z,x,brilla){
   /* fornOn: el paisatge de fora ('vall') i del llac ('riba') no entra mai a les voltes, encara que els passi pel damunt */
   var ci=fornFora||fornOn==='riba'||(fornOn&&Math.abs(x)>6)?-1:cirDe(x,z), F=fornFora||(ci<0&&Math.abs(x)>14&&z<12&&fornOn==='vall'), L=!F&&(x>CORBA_XMAX||fornOn==='riba');
   var k=(F?'F':L?'L':ci>=0?'C'+ci+'_'+Math.floor(x/TROS)+'_'+Math.floor(z/TROS):Math.floor(z/TROS))+(brilla?'b':'r');
-  return forn[k]||(forn[k]={p:[],c:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
+  return forn[k]||(forn[k]={p:[],c:[],n:[],k:[],pla:[],ci:ci,x:ci>=0?(Math.floor(x/TROS)+0.5)*TROS:0,fora:F,z:F||L?null:(Math.floor(z/TROS)+0.5)*TROS,brilla:!!brilla});
 }
+/* Un triangle solt: la normal i el color definitius els posa suavitzaForn() */
 function tri(a,b,c,col,brilla){
   var q=calaix((a[2]+b[2]+c[2])/3,a[0],brilla);
+  if(!brilla)q.pla.push(q.p.length);
   q.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
-  for(var i=0;i<3;i++)q.c.push(col.r,col.g,col.b);
+  for(var i=0;i<3;i++){ q.c.push(col.r,col.g,col.b); if(!brilla)q.n.push(0,1,0); }
 }
-/* Cou una geometria de three amb la seva matriu; varia trenca el color pla */
-var _v=new THREE.Vector3(), _col=new THREE.Color();
+/* Cou una geometria de three amb la seva matriu, en la versió suau (36_0_suau.js); varia trenca el color pla */
+var _v=new THREE.Vector3(), _col=new THREE.Color(), _nm=new THREE.Matrix3();
 function cou(geo,matriu,color,brilla,varia){
-  var g=geo.index?geo.toNonIndexed():geo, P=g.attributes.position, base=(color&&color.isColor)?color:new THREE.Color(color);
-  var gir=matriu.determinant()<0;
-  for(var i=0;i<P.count;i+=3){
-    var v=[]; for(var k=0;k<3;k++){ _v.fromBufferAttribute(P,i+(gir?2-k:k)).applyMatrix4(matriu); v.push([_v.x,_v.y,_v.z]); }
-    _col.copy(base); if(varia)_col.multiplyScalar(1-varia/2+soroll(v[0][0]*3.1,v[0][1]*2.3,v[0][2])*varia);
-    tri(v[0],v[1],v[2],_col,brilla);
+  var base=(color&&color.isColor)?color:new THREE.Color(color), e=matriu.elements, i, k;
+  var sx=Math.hypot(e[0],e[1],e[2]), sy=Math.hypot(e[4],e[5],e[6]), sz=Math.hypot(e[8],e[9],e[10]);
+  var F=formaSuau(geo,sx,sy,sz,e[12],e[14]), gir=matriu.determinant()<0;
+  if(!F){ /* cristalls: cares vives, cada una amb el seu to */
+    var P=(geo.index?geo.toNonIndexed():geo).attributes.position;
+    for(i=0;i<P.count;i+=3){ var v=[]; for(k=0;k<3;k++){ _v.fromBufferAttribute(P,i+(gir?2-k:k)).applyMatrix4(matriu); v.push([_v.x,_v.y,_v.z]); }
+      _col.copy(base); if(varia)_col.multiplyScalar(1-varia/2+soroll(v[0][0]*3.1,v[0][1]*2.3,v[0][2])*varia); tri(v[0],v[1],v[2],_col,brilla); }
+    return;
+  }
+  var p=F.P, n=F.N||(F.N=normalsMitjanes(p)), S=F.S, kr=F.k||1, ky=F.ky||kr, V=[[0,0,0],[0,0,0],[0,0,0]], W=[[0,0,0],[0,0,0],[0,0,0]], O=[0,0,0];
+  var to=varia?1-varia/2+soroll(e[12]*3.1+e[14],e[13]*2.3,e[14]*1.7)*varia:1, fs=varia?Math.min(1,varia*3.2):0;
+  _nm.getNormalMatrix(matriu); var N=_nm.elements;
+  for(i=0;i<p.length;i+=9){
+    for(k=0;k<3;k++){ var j=i+(gir?2-k:k)*3, x=p[j]*kr,y=p[j+1]*ky,z=p[j+2]*kr, a=n[j]/kr,b=n[j+1]/ky,c=n[j+2]/kr, w=V[k], u=W[k];
+      w[0]=e[0]*x+e[4]*y+e[8]*z+e[12]; w[1]=e[1]*x+e[5]*y+e[9]*z+e[13]; w[2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+      u[0]=N[0]*a+N[3]*b+N[6]*c; u[1]=N[1]*a+N[4]*b+N[7]*c; u[2]=N[2]*a+N[5]*b+N[8]*c; var l=Math.hypot(u[0],u[1],u[2])||1; u[0]/=l;u[1]/=l;u[2]/=l;
+      O[k]=to*(S?1+(S[j/3]-1)*fs:1)*(brilla?1:0.95+0.08*u[1]); }
+    var q=i===0||geo.type==='PlaneGeometry'||sx*(kr||1)>4?calaix((V[0][2]+V[1][2]+V[2][2])/3,V[0][0],brilla):q;
+    for(k=0;k<3;k++){ q.p.push(V[k][0],V[k][1],V[k][2]); q.c.push(base.r*O[k],base.g*O[k],base.b*O[k]); if(!brilla)q.n.push(W[k][0],W[k][1],W[k][2]); }
   }
 }
 var _o=new THREE.Object3D();
@@ -66,11 +81,12 @@ function posa(geo,color,x,y,z,o){
   cou(geo,_o.matrix,color,o.brilla,o.varia===undefined?0.18:o.varia);
 }
 function fornMalles(){
+  suavitzaForn();
   Object.keys(forn).forEach(function(k){
     var q=forn[k], g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(q.c,3));
-    if(!q.brilla)g.computeVertexNormals();
+    if(!q.brilla)g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));
     var m=new THREE.Mesh(g,q.brilla?MAT_BRILLA:MAT_ROCA);
     g.computeBoundingSphere(); g.boundingSphere.radius+=3.5; /* el dibuix es corba */ m.frustumCulled=true; m.matrixAutoUpdate=false; scene.add(m);
     if(q.fora)muntanyes.push(m); else if(q.z===null)llunyans.push(m);
@@ -86,7 +102,7 @@ var GEO={
 function caixaF(w,h,d,col,x,y,z,o){ o=o||{}; o.sx=w;o.sy=h;o.sz=d; posa(GEO.caixa,col,x,y,z,o); }
 
 /* ---------- Volta principal ---------- */
-var MEITAT=5.15, ALT=5.7, PASZ=1.5;
+var MEITAT=5.15, ALT=5.7, PASZ=1;
 /* Obertures laterals: s=costat, z0>z1, h=alçada del pas */
 var OBERTURES=[
   {s:1,z0:2,z1:-4,h:4.6},{s:-1,z0:-8,z1:-14,h:4.6},
@@ -102,21 +118,21 @@ function altSostre(z){ var n=nivellMescla(z).b; return n===2?7.4:n===3?4.9:n===5
 function seccio(a,z,j,y0,W,H){
   var c=Math.cos(a), s=Math.sin(a), e=0.58;
   var x=Math.sign(c)*Math.pow(Math.abs(c),e)*W, y=Math.pow(Math.max(0,s),e)*H;
-  var i=Math.round(a*20), n=soroll(i,j)*0.75+soroll(i*0.5|0,j*0.5|0,3)*0.6-0.32;
+  var n=sorollSuau(a*2.1+9,j*0.36+50,3)*1.25+sorollSuau(a*5+20,j*0.8+50,9)*0.45-0.5;
   if(s<0.02)n=0.25;
   var ll=Math.hypot(x,y-H*0.35)||1;
-  return [x+x/ll*n,y0+y+(y-H*0.35)/ll*n*(s<0.02?0:1),z+(soroll(i,j,9)-0.5)*0.5];
+  return [x+x/ll*n,y0+y+(y-H*0.35)/ll*n*(s<0.02?0:1),z];
 }
 function voltaColor(p,y0,H,z,i,j){
   var h=(p[1]-y0)/H; colorNivell('roca',z,_col);
   colorNivell('clar',z,_cB2); _col.lerp(_cB2,Math.pow(soroll(i,j,5),2)*0.75);
   /* oclusió pintada: racons del terra i sostre més foscos */
   var ao=0.5+0.55*Math.sin(Math.min(1,Math.max(0,h*1.05))*Math.PI*0.86+0.22);
-  return _col.multiplyScalar(ao*(0.86+soroll(j,i,7)*0.28));
+  return _col.multiplyScalar(ao*(0.8+soroll(j,i,7)*0.4));
 }
 var _cB2=new THREE.Color();
 (function volta(){
-  var N=16, z0=6, files=Math.ceil(214/PASZ), prev=null;
+  var N=24, z0=6, files=Math.ceil(214/PASZ), prev=null;
   for(var j=0;j<=files;j++){
     var z=z0-j*PASZ, y0=FY(Math.max(-208,z)), H=altSostre(z), fila=[];
     for(var i=0;i<=N;i++)fila.push(seccio(Math.PI*i/N,z,j,y0,MEITAT,H));
@@ -132,7 +148,7 @@ var _cB2=new THREE.Color();
   var X=[-5.7,-4.2,-2.6,-1.3,0,1.3,2.6,4.2,5.7], gris=new THREE.Color(0x3f3a36), pf=null;
   for(j=0;j<=files;j++){
     z=z0-j*PASZ; y0=FY(Math.max(-208,z));
-    fila=X.map(function(x,i){ return [x,y0+(Math.abs(x)<3?0:soroll(i,j)*0.1)+(Math.abs(x)>5?0.18:0)-0.02,z+(i&&i<8?(soroll(i,j,2)-0.5)*0.6:0)]; });
+    fila=X.map(function(x,i){ return [x,y0+(Math.abs(x)<3?0:soroll(i,j)*0.12)+(Math.abs(x)>5?0.3:0)-0.02,z+(i&&i<8?(soroll(i,j,2)-0.5)*0.6:0)]; });
     if(pf)for(i=0;i<8;i++){
       colorNivell('terra',z,_col); if(i>2&&i<5)_col.lerp(gris,0.35);
       _col.multiplyScalar(0.72+soroll(i,j,4)*0.36); if(i===0||i===7)_col.multiplyScalar(0.7);
@@ -305,34 +321,85 @@ var marcs=[];
   fanal(0,-200.5,5);
 })();
 
+/* Tub de roca llisa: anells [posició, mig ample, alçada] al llarg d'un eix; punt(costat, y, posició) el col·loca */
+function tubRoca(anells,N,punt,color,gir,llavor){
+  var prev=null;
+  anells.forEach(function(A,j){
+    var fila=[]; for(var i=0;i<=N;i++){ var a=Math.PI*i/N, c=Math.cos(a), s=Math.sin(a), n=(sorollSuau(a*2.3+9,A[0]*0.4+60,llavor)-0.5)*A[1]*0.22+(sorollSuau(a*5+9,A[0]*0.9+60,llavor+4)-0.5)*Math.min(0.35,A[1]*0.12);
+      fila.push(punt(Math.sign(c)*Math.pow(Math.abs(c),0.72)*A[1]+c*n,Math.pow(Math.max(0,s),0.72)*A[2]+s*n,A[0])); }
+    if(prev)for(i=0;i<N;i++){ color((i+0.5)/N,j,_col); if(gir){ tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); } else { tri(prev[i],fila[i],prev[i+1],_col); tri(prev[i+1],fila[i],fila[i+1],_col); } }
+    prev=fila; });
+}
+/* ---------- Els dos llacs del nivell 1: una cova rodona cadascun ---------- */
+(function covesLlac(){
+  [[1,-1,16.4,6.1,6.2],[-1,-11,33,7.6,7]].forEach(function(L,k){
+    var s=L[0], anells=[], x;
+    for(x=4.7;x<=L[2]+0.01;x+=0.9){ var t=(x-4.7)/(L[2]-4.7), ob=Math.min(1,(x-4.7)/3.6), fi=Math.sqrt(Math.max(0.0004,1-Math.pow(Math.max(0,(t-0.45)/0.55),2))); ob=ob*ob*(3-2*ob);
+      anells.push([x,(3.15+(L[3]-3.15)*ob)*fi,(4.75+(L[4]-4.75)*ob)*(0.08+0.92*fi)]); }
+    tubRoca(anells,22,function(c,y,p){ return [s*p,y-0.35,L[1]+c]; },function(u,j,col){ var fons=Math.min(1,j/anells.length*1.1); colorNivell('roca',-10,col).lerp(colorNivell('clar',-10,_cB2),soroll(j,u*50|0)*0.35).multiplyScalar((0.55+0.6*Math.sin(u*Math.PI))*(1.05-fons*0.65)); },s<0,k*7+3);
+    /* un rengle de roques arrodonides tapa el tall entre la galeria i la cova */
+    for(var i=0;i<=17;i++){ var an=Math.PI*i/17, q=0.62+soroll(i,k,4)*0.38, cu=Math.cos(an); colorNivell('roca',-10,_cB2).multiplyScalar(0.8+soroll(i,k,6)*0.25);
+      posa(GEO.roc,_cB2.clone(),s*(4.95+soroll(i,k,2)*0.25),Math.pow(Math.sin(an),0.6)*4.55+0.1,L[1]+Math.sign(cu)*Math.pow(Math.abs(cu),0.6)*3.25,{sx:0.75,sy:q,sz:q,ry:i,rx:i*1.7,varia:0.2}); }
+  });
+})();
+/* ---------- El túnel d'entrada (z 26-44): volta per dins, turó per fora ---------- */
+(function tunelEntrada(){
+  var dins=[], defora=[], z; for(z=44.4;z>=25.6;z-=0.94){ dins.push([z,2.95,5.75]); defora.push([z,5.4,7.2]); }
+  function p(c,y,z){ return [c,y-0.05,z]; }
+  tubRoca(dins,20,p,function(u,j,col){ col.setHex(0x7f8a91).multiplyScalar((0.62+0.35*Math.sin(u*Math.PI))*(0.9+soroll(j,u*40|0)*0.18)); },true,31);
+  tubRoca(defora,18,p,function(u,j,col){ col.setHex(0x848e94).lerp(_cB2.setHex(0x5d8a4a),Math.max(0,Math.sin(u*Math.PI)-0.55)*1.6).multiplyScalar(0.9+soroll(j,u*40|0)*0.18); },false,33);
+})();
+
 /* ---------- La vall: vessants d'herba i roca als dos costats del camí ---------- */
 (function vall(){
   fornOn='vall';
   var herba=new THREE.Color(0x6f9a48), herba2=new THREE.Color(0x4f7d3c), roca=new THREE.Color(0x9aa2a4), neu=new THREE.Color(0xeef4f8);
+  var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], roca2=new THREE.Color(0x7d8a90);
+  function perfil(x){ for(var i=0;i<5;i++)if(x<=P[i+1][0])break; i=Math.min(i,4); var t=(x-P[i][0])/(P[i+1][0]-P[i][0]); return P[i][1]+(P[i+1][1]-P[i][1])*t; }
+  function puja(z){ return z<50?1+Math.pow((50-z)/40,1.4)*1.5:1; }   /* puja cap a la muntanya */
   [-1,1].forEach(function(s){
-    var P=[[4.75,-0.1],[6.2,1.5],[8.6,3.2],[12.5,5.2],[18,6.6],[27,7.5]], prev=null;
-    for(var j=0;j<=36;j++){
-      var z=113-j*3, prop=z<50?1+Math.pow((50-z)/40,1.4)*1.5:1;   /* puja cap a la muntanya */
-      var fila=P.map(function(q,i){ return [s*(q[0]+(i?(soroll(i,j,s)-0.5)*1.4:0)),q[1]*prop+(i?(soroll(j,i,s+3)-0.5)*1.5:0),z]; });
-      if(prev&&!(s<0&&z>58&&z<72))for(var i=0;i<P.length-1;i++){
-        var c=(soroll(i,j,s+8)<0.2+i*0.08+(z<50?0.35:0))?roca:(soroll(j,i,2)<0.5?herba:herba2);
-        _col.copy(c).multiplyScalar(0.8+soroll(i,j,6)*0.3); tri(prev[i],fila[i],prev[i+1],_col); _col.multiplyScalar(0.93); tri(prev[i+1],fila[i],fila[i+1],_col);
+    var X=[4.75,5.5,6.4,7.6,9,10.8,13,15.6,18.8,22.6,27], prev=null;
+    for(var j=0;j<=60;j++){
+      var z=113-j*1.8, prop=puja(z);
+      var fila=X.map(function(x,i){ var k=Math.min(1,i/3); return [s*(x+(sorollSuau(i*0.6+30,j*0.35,s+5)-0.5)*1.3*k),perfil(x)*prop+(sorollSuau(x*0.3+9,z*0.24+40,s+3)-0.5)*3*k,z]; });
+      if(prev&&!(s<0&&z>58&&z<72))for(var i=0;i<X.length-1;i++){
+        /* clapes de roca que surten de l'herba, amb la vora difuminada */
+        var q=sorollSuau(X[i]*0.24+70,z*0.2+70,s+8)+(z<50?(50-z)*0.006:0)+i*0.012, kr=Math.max(0,Math.min(1,(q-0.62)*7));
+        _col.copy(herba).lerp(herba2,sorollSuau(z*0.3+20,X[i]*0.4,s+2)).lerp(roca,kr).multiplyScalar(0.92+soroll(i,j,6)*0.12);
+        if(s>0){ tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); } else { tri(prev[i],fila[i],prev[i+1],_col); tri(prev[i+1],fila[i],fila[i+1],_col); }
       }
       prev=fila;
     }
   });
+  /* Terra del camí: grava al mig que es perd dins l'herba, sense cap vora recta */
+  (function terraVall(){
+    var X=[-5.6,-4.7,-3.9,-3.2,-2.6,-2.1,-1.6,-0.8,0,0.8,1.6,2.1,2.6,3.2,3.9,4.7,5.6], grava=new THREE.Color(0x9a938a), clara=new THREE.Color(0x76a24c), prev=null;
+    for(var j=0;j<=134;j++){ var z=113-j*0.806, fila=X.map(function(x){ var a=Math.abs(x), e=1.95+(sorollSuau(z*0.55+20,x>0?3:9,1)-0.5)*1.1, g=Math.max(0,Math.min(1,(a-e)/0.55))*(z<9||(z>25&&z<45)?0:1); return [x,(z>61&&z<70&&x<-3.8?-0.3:0.03)+g*(0.05+sorollSuau(x*0.9+20,z*0.6+20,5)*0.07)+(a>4.5?0.05:0),z,g]; });
+      if(prev)for(var i=0;i<X.length-1;i++){ var g=(prev[i][3]+prev[i+1][3]+fila[i][3]+fila[i+1][3])/4;
+        _col.copy(grava).multiplyScalar(0.92+soroll(i,j)*0.14).lerp(_cB2.copy(herba).lerp(clara,sorollSuau(X[i]*0.5+20,z*0.25+20,8)),g); tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); }
+      prev=fila; }
+  })();
   /* Tancament del vessant a banda i banda del mirador */
-  [[59.5,1],[72,-1]].forEach(function(m){ for(var i=0;i<7;i++)posa(GEO.roc,i%2?0x9aa2a4:0x5d8a4a,-5.6-i*1.5,0.3+i*0.35,m[0],{s:1.1+i*0.22,ry:i,varia:0.3}); });
+  [[59.5,1],[72,-1]].forEach(function(m){ for(var i=0;i<7;i++)posa(GEO.roc,i%4===2?0x8f9a98:0x5d8a4a,-5.6-i*1.5,0.3+i*0.35,m[0],{s:1.1+i*0.22,ry:i,varia:0.3}); });
   fornFora=true;
-  /* La muntanya damunt la boca, amb neu al capdamunt */
-  [[0,-14,40,34],[-26,-6,30,24],[27,-10,34,27]].forEach(function(m,k){
-    posa(new THREE.ConeGeometry(m[2],m[3],9,4),0x7d8a90,m[0],m[3]/2-3,m[1]-14,{ry:k,varia:0.35});
-    posa(new THREE.ConeGeometry(m[2]*0.31,m[3]*0.3,9,1),neu,m[0],m[3]*0.85-2.6,m[1]-14,{ry:k,varia:0.12});
-  });
-  [[-60,130,26],[45,140,30],[0,170,36],[70,60,30]].forEach(function(m,k){ posa(new THREE.ConeGeometry(m[2],m[2],7,3),0x7a93a2,m[0],m[2]/2-4,m[1],{ry:k,varia:0.2}); });
+  /* La muntanya damunt la boca: comença sobre l'arc i no passa mai per davant de l'entrada.
+     (Fins a la v12 eren tres cons, i el del mig feia de tapa a la boca de la mina.) */
+  (function serra(){
+    var DX=3.4, DZ=3.2, prev=null, cims=[[0,-34,27,17],[-27,-26,20,15],[29,-30,23,16],[-52,-40,17,18],[54,-44,18,18]];
+    for(var j=0;j<=22;j++){ var z=6.4-j*DZ, fila=[];
+      for(var i=-20;i<=20;i++){ var x=i*DX, y=Math.abs(x)>5?perfil(Math.min(27,Math.abs(x)))*puja(6.4)-0.5:7.3, pu=0;
+        cims.forEach(function(c){ var d=Math.hypot(x-c[0],(z-c[1])*0.9)/c[3]; pu+=c[2]*Math.exp(-d*d*0.72); });
+        y+=pu*Math.min(1,j/4)+j*0.35+(sorollSuau(x*0.17+50,z*0.17+50,2)-0.5)*9*Math.min(1,j/3)+(sorollSuau(x*0.4+50,z*0.4+50,7)-0.5)*3*Math.min(1,j/2);
+        fila.push([x,y,z]); }
+      if(prev)for(i=0;i<40;i++){ y=(prev[i][1]+fila[i+1][1])/2; var q=sorollSuau(i*0.5+9,j*0.5+9,4), kh=Math.max(0,Math.min(1,(17-y)/7+q-0.5)), kn=Math.max(0,Math.min(1,(y-29)/4+q*1.6-0.8));
+        _col.copy(roca2).lerp(herba2,kh*0.8).lerp(neu,kn).multiplyScalar(0.92+soroll(i,j,6)*0.14); tri(prev[i],prev[i+1],fila[i],_col); tri(prev[i+1],fila[i+1],fila[i],_col); }
+      prev=fila; }
+  })();
+  [[-60,130,30],[45,140,34],[0,175,42],[74,60,34]].forEach(function(m,k){ muntanya(m[0],m[1],m[2],m[2]*0.62,-4,0x7a93a2,0.72,k+1); });
   fornFora=false;
   /* Front de roca de la boca */
   for(var i=0;i<26;i++){ var a=Math.PI*i/25, r=5.6+soroll(i,3)*1.6; posa(GEO.roc,i%4===0?0x5d8a4a:0x828c92,Math.cos(a)*r,Math.sin(a)*r+0.2,7.4+soroll(i,5)*1.4,{s:1.25+soroll(i,6)*0.9,ry:i,rx:i*2,varia:0.3}); }
+  [[5.5,0.5,6.5,1.35],[5.35,1.9,5.9,1.1],[5.9,3.1,6.6,1.3],[5.2,0.2,5.3,0.7]].forEach(function(q,k){ [-1,1].forEach(function(s){ posa(GEO.roc,0x7c868c,s*q[0],q[1],q[2],{s:q[3],ry:k*2+s,rx:k,varia:0.2}); }); });
   /* Vies del camí */
   for(var z=109;z>6;z-=1.5){ [-0.8,0.8].forEach(function(x){caixaF(0.11,0.12,1.52,0x8d8a86,x,0.1,z);}); caixaF(2.3,0.08,0.34,0x5a3f28,0,0.05,z-0.4,{ry:atzar(-0.06,0.06),varia:0.4}); }
   /* Paret de la zona de la boca del túnel d'entrada */
@@ -345,7 +412,7 @@ var marcs=[];
   fornOn='riba';
   var cx=120, cz=-184;
   for(var i=0;i<15;i++){ var a=i/15*Math.PI*2+0.2, r=60+soroll(i,1)*6, h=15+soroll(i,2)*20;
-    posa(new THREE.ConeGeometry(h*0.8,h,7,3),i%3?0x5c7a86:0x6d8791,cx+Math.cos(a)*r,h/2-3,cz+Math.sin(a)*r,{ry:i,varia:0.3}); if(h>24)posa(new THREE.ConeGeometry(h*0.25,h*0.3,7,1),0xf1f6fa,cx+Math.cos(a)*r,h*0.86-2.7,cz+Math.sin(a)*r,{ry:i,varia:0.1}); }
+    muntanya(cx+Math.cos(a)*r,cz+Math.sin(a)*r,h*0.95,h,-3,i%3?0x5c7a86:0x6d8791,h>24?0.66:2,i+1); }
   for(i=0;i<74;i++){ a=soroll(i,5)*Math.PI*2; r=32+soroll(i,6)*13; var x=cx+Math.cos(a)*r, z=cz+Math.sin(a)*r, s=0.8+soroll(i,7)*0.9; if(x<109&&Math.abs(z-cz)<15)continue;
     if(i%5===0){ posa(GEO.roc,0x8b9496,x,0.3,z,{s:s*1.5,ry:i,varia:0.3}); continue; }
     posa(GEO.cil,0x5a3f28,x,0.6*s,z,{sx:0.17*s,sy:1.3*s,sz:0.17*s}); for(var k=0;k<3;k++)posa(GEO.con,k?0x3f7a48:0x2f6340,x,(1.7+k*1.05)*s,z,{sx:(1.5-k*0.38)*s,sy:1.7*s,sz:(1.5-k*0.38)*s,ry:i+k,varia:0.25}); }

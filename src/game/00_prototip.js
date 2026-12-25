@@ -500,8 +500,8 @@ function tryShoot(){
   var dir=new THREE.Vector3(); dir.copy(raycaster.ray.direction);
   var to=camera.position.clone().add(dir.clone().multiplyScalar(40));
   if(hits.length) to.copy(hits[0].point);
-  var pedra=new THREE.Mesh(new THREE.DodecahedronGeometry(0.14,0),
-    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95,flatShading:true}));
+  var pedra=new THREE.Mesh(rocaGeo(0.14,1),
+    new THREE.MeshStandardMaterial({color:0x8a7a66,roughness:0.95}));
   pedra.position.copy(from); pedra.castShadow=true; scene.add(pedra);
   tracers.push({m:pedra,from:from,to:to,t:0,dur:Math.max(0.08,from.distanceTo(to)/30)});
   if(!hits.length)return;
@@ -559,7 +559,7 @@ function destroyFallRock(i,byShot){
 }
 
 /* ================= FALLING ROCKS ================= */
-var rockFallGeo=new THREE.DodecahedronGeometry(0.42,0);
+var rockFallGeo=rocaGeo(0.42,2);
 function spawnFallRock(x,z,vy){
   var m=new THREE.Mesh(rockFallGeo,MAT.rock);
   m.position.set(x,FY(z)+5.4,z); m.castShadow=true;
@@ -1480,9 +1480,7 @@ function makeSign(text,x,y,z,big,rotY){
   makeSign('Centre d\'interpretació',0.1,0,88.6,true);
   makeSign('Mirador de la vall',-3.3,0,64.4,true);
   // Túnel d'entrada: ~20 m of narrowed rock passage with the rails
-  box(1.7,5.8,18,MAT.rock,-3.55,2.9,35).castShadow=false;
-  box(1.7,5.8,18,MAT.rock,3.55,2.9,35).castShadow=false;
-  box(11,0.4,18,MAT.rock,0,5.8,35).castShadow=false;
+  /* la volta de roca és a 36_galeries.js (tunelEntrada) */
   /* Les parets del túnel també bloquegen: sense això en Bernat hi entrava
      i la càmera quedava dins la roca, amb un pla marró tapant la vista */
   staticBlockers.push({x0:2.55,x1:4.6,z0:44,z1:26});
@@ -1513,7 +1511,6 @@ function makeSign(text,x,y,z,big,rotY){
   function alcove(cx,cz,llarg,rotY,name){
     /* Llac gran, com el del mirador: s'allunya i s'enfosqueix a poc a poc */
     var dir=cx>0?1:-1, k=llarg/30;
-    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,-0.25,cz).castShadow=false;
     /* aigua amb degradat: clara a prop, fosca al fons */
     var cv=document.createElement('canvas'); cv.width=256; cv.height=8;
     var g2=cv.getContext('2d'), gr=g2.createLinearGradient(0,0,256,0);
@@ -1526,17 +1523,7 @@ function makeSign(text,x,y,z,big,rotY){
       new THREE.MeshStandardMaterial({map:tex,emissive:0x0d3350,emissiveIntensity:0.55,roughness:0.18}));
     water.rotation.x=-Math.PI/2; /* sense gir z: l'aigua no envaeix la galeria */
     water.position.set(cx+dir*llarg/2,0.1,cz); water.castShadow=false; scene.add(water);
-    /* riba llunyana fosca i muntanyes en silueta, com al mirador */
-    var darkM=new THREE.MeshStandardMaterial({color:0x14202c,roughness:1});
-    box(1.4,7,17,darkM,cx+dir*(llarg-0.8),3.2,cz).castShadow=false;
-    for(var m=0;m<4;m++){
-      var peak=new THREE.Mesh(new THREE.ConeGeometry(3.4+m,6+m*1.6,5),darkM);
-      peak.scale.setScalar(0.45+0.55*k); peak.position.set(cx+dir*(20.9+m*1.5)*k,2.6+m*0.7,cz-6+m*4);
-      peak.castShadow=false; scene.add(peak);
-    }
-    box(llarg,0.4,16,MAT.rock,cx+dir*llarg/2,7.4,cz).castShadow=false;
-    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz+8.2).castShadow=false;
-    box(llarg,7.6,1.2,MAT.rock,cx+dir*llarg/2,3.4,cz-8.2).castShadow=false;
+    /* la cova del llac, amb la roca arrodonida, és a 36_galeries.js (covesLlac) */
     for(var i=0;i<5;i++){ var rk=new THREE.Mesh(rockGeo,MAT.rock);
       rk.position.set(cx+dir*(1+i*2.2),0.15,cz+(Math.random()*9-4.5));
       rk.scale.setScalar(0.35+Math.random()*0.4); rk.castShadow=true; scene.add(rk); }

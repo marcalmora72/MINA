@@ -87,14 +87,9 @@
   var lakeV=box(15,0.15,20,new THREE.MeshStandardMaterial({color:0x2e7bab,emissive:0x1a5a80,emissiveIntensity:0.7,roughness:0.2}),-27,-5.6,60);
   lakeV.castShadow=false;
   /* Paisatge de muntanyes, ben assentat sobre el vessant (no flotant) */
-  var mountM=new THREE.MeshStandardMaterial({color:0x6b7f8f,roughness:1,flatShading:true});
-  var snowM=new THREE.MeshStandardMaterial({color:0xf4f8fb,roughness:0.9,flatShading:true});
-  [[-42,44,17,20],[-48,66,21,26],[-40,88,15,17],[-55,52,24,30]].forEach(function(m){
-    var cone=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],7),mountM);
-    cone.position.set(m[0],m[3]/2-7,m[1]); cone.castShadow=false; scene.add(cone);
-    var cap=new THREE.Mesh(new THREE.ConeGeometry(m[2]*0.34,m[3]*0.3,7),snowM);
-    cap.position.set(m[0],m[3]-7-m[3]*0.15,m[1]); cap.castShadow=false; scene.add(cap);
-  });
+  fornOn='vall'; fornFora=true;
+  [[-46,42,21,22],[-54,66,25,29],[-46,90,19,19],[-66,50,28,34]].forEach(function(m,k){ muntanya(m[0],m[1],m[2],m[3],-7,0x6b7f8f,0.7,k+20); });
+  fornFora=false; fornOn=null;
   /* Bancs per mirar i telescopi */
   [63.2,67.8].forEach(function(bz){
     box(0.55,0.12,1.9,MAT.wood,-6.9,0.55,bz);

@@ -22,7 +22,7 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
          (!m.emissive||m.emissive.getHex()===0||m.emissiveIntensity===0)&&m!==transfLampMat){
         var c=m===MAT.rock?new THREE.Color(0x7d8790):m===MAT.floor?new THREE.Color(0x857a68):m.color.clone();
         if(m.metalness>0.5)c.multiplyScalar(0.85);
-        var g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+        var g=o.geometry;
         /* el que ve de fora (bancals, pics) no s'ha de barrejar amb les voltes, que hi passen per sota */
         if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); var bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), mig=(bb.min.x+bb.max.x)/2;
         fornOn=mig<58&&bb.max.z>2&&bb.max.z-bb.min.z<200&&(bb.max.x-bb.min.x>8||Math.abs(mig)>14)?'vall':null;
@@ -36,6 +36,10 @@ var TUNING_LLUM={reals:5, fanal:{i:26,d:19,color:0xffb866}, casc:{i:95,d:42}, ex
   /* no s'esborren fins al final perquè els fills encara es puguin recórrer */
   gast.forEach(function(o){ if(o.children.length){ o.geometry=new THREE.BufferGeometry(); } else if(o.parent)o.parent.remove(o); });
   fornMalles();
+  /* el que no es cou (portes, vagonetes, interactius) també deixa de tenir cares planes */
+  scene.traverse(function(o){ if(!o.isMesh)return; var m=o.material, t=o.geometry.type, p=o.geometry.parameters;
+    if(m&&m.flatShading){ m.flatShading=false; m.needsUpdate=true; }
+    if((t==='DodecahedronGeometry'||t==='IcosahedronGeometry')&&p.detail===0)o.geometry=rocaGeo(p.radius,o.id%4); });
 })();
 
 /* ---------- 2. Llums ---------- */
@@ -121,7 +125,7 @@ var visT=0;
 function visibilitat(){
   var z=G.pz, lluny=G.px>CORBA_XMAX;
   llunyans.forEach(function(m){ m.visible=lluny; });
-  muntanyes.forEach(function(m){ m.visible=z>8&&!lluny; });
+  muntanyes.forEach(function(m){ m.visible=z>2&&!lluny; });
   /* On és en Bernat: a la galeria principal o dins d'un circuit. Des d'un lloc només
      es dibuixa l'altre si és a prop d'una boca: la roca tapa la resta. */
   var x=G.px, cb=lluny?-1:cirDe(x,z);
