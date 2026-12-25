@@ -438,7 +438,7 @@ function checkBeats(){
   if(!BEATS.f2&&G.pz<-46){ BEATS.f2=true;
     story('Ràdio · Marta','Les trinxeres','Et sento bé, Bernat. Si surten ratpenats, un cop de sònic i se\'n van. No els facis mal.',5.5); }
   if(!BEATS.f3&&G.pz<-88){ BEATS.f3=true;
-    story('Ràdio · Marta','Els túnels dels antics','Darrere els taulons vells hi ha túnels. Amb una pedra cauen. Si la roca és dura, dinamita, i lluny.',5.5); }
+    story('Ràdio · Marta','Els túnels dels antics','Els taulons vells cauen amb dues pedres de la fona. La roca esquerdada, amb dinamita: n\'hi ha darrere els taulons de la dreta.',5.5); }
   if(!BEATS.f4&&G.pz<-131){ BEATS.f4=true;
     story('En Bernat','Aigua','L\'aigua ja em toca els turmells. I és freda com la del llac.',4.5); }
   if(!BEATS.f5&&G.pz<-172){ BEATS.f5=true;
@@ -994,7 +994,7 @@ function collectPickups(){
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
       else if(p.kind==='dynamite'){ G.dynamite++; document.getElementById('dynCount').textContent=G.dynamite; addScore(25);
-        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada… i cames ajudeu-me.',4); } }
+        if(!BEATS.dinamita){ BEATS.dinamita=true; story('En Bernat','Dinamita','Dinamita. Per a la paret esquerdada del final del nivell 3. I cames ajudeu-me.',4); } }
       else if(p.kind==='flower'){ G.flowers++; document.getElementById('flowerCount').textContent=G.flowers+'/5'; addScore(50);
         if(G.flowers===1)story('En Bernat','Flors fluorescents','Aquestes flors brillen sense cap llum: viuen de la foscor mateixa. Els botànics no n\'han vist mai cap.',4.5);
         if(G.flowers===5)story('En Bernat','Totes les flors','Has trobat les 5 flors fluorescents de la mina. Un petit jardí de llum que ningú no coneixia.',4.5); }

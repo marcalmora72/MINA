@@ -117,7 +117,7 @@ function slingAim(){
   enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
   barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)targets.push(o); }); });
-  fallRocks.forEach(function(r){ targets.push(r.m); });
+  fallRocks.forEach(function(r){ targets.push(r.m); }); if(rockWall.alive)rockWall.g.traverse(function(o){ if(o.isMesh)targets.push(o); });
   var hits=raycaster.intersectObjects(targets,false);
   var from=new THREE.Vector3(G.px-Math.sin(G.yaw)*0.45,G.py+1.5,G.pz-Math.cos(G.yaw)*0.45);
   var to=camera.position.clone().add(raycaster.ray.direction.clone().multiplyScalar(26));
@@ -174,7 +174,7 @@ function applyStoneHit(hit){
   if(ent.kind==='rockwall'){
     burst(pt.x,pt.y,pt.z,0xc9b18a,8,3,0.4,7); sHit();
     if(!G.rockHint){ G.rockHint=true;
-      story('En Bernat','Roca massa dura','Les pedres hi reboten: aquesta paret esquerdada només la obrirà una bona explosió de dinamita. En vaig veure cartutxos pel túnel amagat…',5.5); }
+      story('En Bernat','Roca massa dura','Les pedres hi reboten. Aquí cal dinamita.',5.5); }
     return;
   }
   if(ent.kind==='boom'){ explodeBoom(ent,pt); return; }
@@ -230,7 +230,7 @@ updateWorld=function(dt){
         enemies.forEach(function(e){ e.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
         boomCrystals.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
         barricades.forEach(function(b){ if(!b.dead)b.g.traverse(function(o){ if(o.isMesh)tgts.push(o); }); });
-        fallRocks.forEach(function(r){ tgts.push(r.m); });
+        fallRocks.forEach(function(r){ tgts.push(r.m); }); if(rockWall.alive)rockWall.g.traverse(function(o){ if(o.isMesh)tgts.push(o); });
         var hh=raycaster.intersectObjects(tgts,false);
         raycaster.far=Infinity;
         if(hh.length){
