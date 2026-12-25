@@ -1,5 +1,10 @@
 # Canvis
 
+## v15 · 2026-12-25
+- Indicador de vida amb el mateix estil que els botons: fusta fosca rodona, vora daurada i la bola d'or amb un cor.
+- Nivell i cables en una xapa igual. Aigua, menjar i aire són botonets rodons que surten només quan cal.
+- Configuració i mòbil, rodons com la resta. El botó de dinamita ja no es toca amb CORRE.
+
 ## v14 · 2026-12-25
 - Fora la fona i el botó de llançar llum, amb el punt de mira i les seves tecles. El llum del casc es queda.
 - Els taulons cauen amb dinamita. Hi ha una caixa de tres cartutxos abans de cada paret, i si s'acaben en torna a sortir.

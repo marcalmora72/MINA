@@ -5,7 +5,7 @@
 (function pistes(){
   var css=document.createElement('style');
   css.textContent='#pista{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(92vw,430px);box-sizing:border-box;z-index:8;display:none;pointer-events:none;text-align:center;background:rgba(16,11,7,.9);border:2px solid #ffc84a;border-radius:14px;padding:10px 14px;color:#fff1cf;font-size:15px;line-height:1.35}#pista b{color:#ffd76a}'+
-    '@media (orientation:portrait){#pista{left:12px;transform:none;bottom:calc(238px + env(safe-area-inset-bottom,0px));max-width:72vw}}body.pista #toast,body.pista #objective{display:none!important}body.escena #pista{display:none!important}#btnDyn{width:74px!important;height:74px!important;font-size:11px!important}#btnDyn.ara{background:#ffc84a!important;color:#2a1608!important;box-shadow:0 0 0 6px rgba(255,200,74,.45)}';
+    '@media (orientation:portrait){#pista{left:12px;transform:none;bottom:calc(238px + env(safe-area-inset-bottom,0px));max-width:72vw}}body.pista #toast,body.pista #objective{display:none!important}body.escena #pista{display:none!important}#btnDyn.ara{background:#ffc84a!important;color:#2a1608!important;box-shadow:0 0 0 6px rgba(255,200,74,.45)}';
   document.head.appendChild(css);
   var el=document.createElement('div'); el.id='pista'; el.setAttribute('role','status'); document.body.appendChild(el);
   /* una caixa abans de cada paret; a la galeria (la primera) sempre s'hi arriba */

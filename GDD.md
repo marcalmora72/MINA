@@ -48,6 +48,9 @@ Escenari suau i arrodonit; personatges cartoon amb contorn fosc i colors vius. C
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
 
+## Demanat per l'usuari (2026-12-25, v15)
+- L'indicador de vida té el mateix estil gràfic que els botons.
+
 ## Demanat per l'usuari (2026-12-25, v14)
 - Treure l'acció de la fona i la de llançar llum. El llum del casc es queda.
 - Portada refeta amb l'estil d'ara.
