@@ -55,7 +55,7 @@ function triaLlums(dt){
   var cand=[];
   function afegeix(id,x,y,z,color,i,d){ var dist=Math.hypot(x-G.px,(z-G.pz),(y-G.py)); if(i<=0.01||dist>d+26)return; cand.push({id:id,x:x,y:y,z:z,color:color,i:i,d:d,s:i*d/(6+dist*dist*0.35)}); }
   zoneLights.forEach(function(zl,k){ if(zl.t>0)afegeix('f'+k,zl.x,zl.y-0.15,zl.z,TUNING_LLUM.fanal.color,TUNING_LLUM.fanal.i*zl.t,TUNING_LLUM.fanal.d); });
-  zonesLlum.forEach(function(q,k){ afegeix('q'+k,q.x,q.y,q.z,q.color,q.i*(q.flama?0.85+0.15*Math.sin(elapsed*11+k)*Math.sin(elapsed*7.3):1),q.d); });
+  zonesLlum.forEach(function(q,k){ afegeix('q'+k,q.x,q.y,q.z,q.color,q.i*(q.fan?q.fan.t:1)*(q.flama?0.85+0.15*Math.sin(elapsed*11+k)*Math.sin(elapsed*7.3):1),q.d); });
   llumsVirtuals.forEach(function(v,k){ if(v.l.intensity<=0.01||v.l.visible===false)return;
     if(v.pare){ if(!v.pare.visible)return; v.pare.localToWorld(_pl.copy(v.off)); } else _pl.copy(v.l.position);
     afegeix('v'+k,_pl.x,_pl.y,_pl.z,v.l.color.getHex(),v.l.intensity*TUNING_LLUM.boost,v.l.distance||20); });

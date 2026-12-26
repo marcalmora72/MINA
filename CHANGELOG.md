@@ -1,5 +1,10 @@
 # Canvis
 
+## v19 · 2026-12-26
+- Els fanalets dels passadissos s'encenen en arreglar un quadre, un darrere l'altre. El camí és encès fins al primer quadre que falta i fosc a partir d'allà.
+- Dos fanalets nous a cada porta: apagats si és tancada, encesos si s'hi pot passar.
+- Fanalets més grossos, tots de color ambre i amb resplendor.
+
 ## v18 · 2026-12-26
 - En arreglar un quadre, el comptador del HUD batega tres cops en verd, amb una marca i un so de repte complert.
 - Tanca de fusta davant de tots els llacs. No es pot saltar. Queden oberts el tram de busseig del nivell 4 i el llac final.

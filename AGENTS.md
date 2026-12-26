@@ -28,6 +28,7 @@
 - `98_tirolina.js` (v13): els dos trajectes de tirolina (`TUNING_TIR`, `TIROLINES`). `98_pistes.js` (v13): textos davant dels taulons i la paret esquerdada, i reposició de dinamita. `98_portada.js` (v14): la portada és una escena en viu del joc, amb el títol en SVG. `98_vida.js` (v15): indicador de vida, xapa de nivell i avisos d'aigua, menjar i aire. `98_quadern_mapa.js` (v16): estil del quadern, el mapa, el GPS i la configuració, i l'intercomunicador (`veuOn`; els sons són `soOn`). El dibuix del mapa és a `96_z_mapa.js`. Rètols: alçada `RETOL_PAS` i correccions `RETOL_MOU`, a `00_prototip.js`. Temps dels fils: `FILS_SEGONS`, a `98_quadres.js`.
 - `98_so.js`: ambient, passos i portes. `98_musica_mobil.js`: música. `98_desat.js`: partida guardada (`mina.partida.v12` a localStorage).
 - `98_exploracio.js`: córrer i premis dels ramalls. `98_estetica2.js`: vinyeta i pols.
+- `98_fanalets.js` (v19): fanalets dels passadissos i de les portes (`FANALETS`, `TUNING_FANALET`). L'estat surt de `cablePoints`; no es desa a part.
 - `98_tanques.js` (v18): tanques dels llacs. `98_torna.js` (v18): sense vida, retorn al principi del nivell (`TUNING_TORNA`).
 - `98_z_llums.js` (v11): fusió de malles, 5 llums reals que segueixen en Bernat i visibilitat. Després només hi va `98_z_solids.js`.
 - `98_z_solids.js` (v18): col·lisió llegida de la geometria visible (`TUNING_SOLID`, `solids.cap(x,z)`), per a en Bernat i les criatures. Un objecte nou del decorat ja és sòlid sol; el que es mogui ha d'anar a `dyn` o marcar-se `userData.mobil`.

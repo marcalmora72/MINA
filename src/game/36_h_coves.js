@@ -91,6 +91,10 @@ function fesCova(C){
 }
 CIRCUITS.forEach(fesCova);
 
+/* Vidre d'un fanalet: C i l diuen a quin punt de quina volta és; l'estat el posa 98_fanalets.js */
+var FANALETS=[];
+function nouFanalet(x,y,z,color,C,l,mida){ var f={x:x,y:y,z:z,color:color,C:C,l:l,mida:mida,t:0,espera:0,ences:false}; FANALETS.push(f); return f; }
+
 /* ---------- El camí: vies, travesses, marcs, llànties i pedres ---------- */
 CIRCUITS.forEach(function(C){
   var fusta=new THREE.Color(0x7a5230), fosca=new THREE.Color(0x523620), ferro=new THREE.Color(0x8d8a86), acer=new THREE.Color(0x4c4b50), S=C.S, k;
@@ -111,11 +115,11 @@ CIRCUITS.forEach(function(C){
     [-1,1].forEach(function(e){ caixaF(0.3,h,0.32,pal,p.x+c*w*e,p.y+h/2,p.z-s*w*e,{ry:p.g,rz:atzar(-0.04,0.04),varia:0.3}); caixaF(0.95,0.16,0.18,C.n===5?acer:fosca,p.x+c*(w-0.38)*e,p.y+h-0.42,p.z-s*(w-0.38)*e,{ry:p.g,rz:-e*0.78}); });
     caixaF(w*2+0.7,0.34,0.36,pal,p.x,p.y+h,p.z,{ry:p.g,rz:atzar(-0.03,0.03),varia:0.3});
   }
-  /* llànties sempre enceses: marquen el camí a cada revolt */
+  /* llànties a cada revolt: les encenen els quadres (98_fanalets.js) */
   for(l=5;l<C.llarg-3;l+=11){
     p=a(l); if(p.r>4)continue; var e=(Math.round(l/11)%2)?1:-1, d=p.r-0.55; c=Math.cos(p.g); s=Math.sin(p.g); var lx=p.x+c*d*e, lz=p.z-s*d*e, ly=p.y+1.95;
-    var ac=C.n===4?0x5fe8d8:0xffb45a; caixaF(0.05,0.05,0.5,0x2a2c30,lx,ly+0.34,lz,{ry:p.g+Math.PI/2}); posa(GEO.cil,0x2a2c30,lx,ly+0.2,lz,{sx:0.13,sy:0.06,sz:0.13}); posa(GEO.cil,ac,lx,ly,lz,{sx:0.09,sy:0.28,sz:0.09,brilla:true,varia:0}); posa(GEO.cil,0x2a2c30,lx,ly-0.18,lz,{sx:0.13,sy:0.06,sz:0.13});
-    zonesLlum.push({x:lx-c*0.4*e,y:ly,z:lz+s*0.4*e,color:ac,i:8,d:11,flama:C.n!==4});
+    var ac=0xffa63c; caixaF(0.07,0.07,0.7,0x2a2c30,lx,ly+0.56,lz,{ry:p.g+Math.PI/2}); posa(GEO.con,0x2f4038,lx,ly+0.38,lz,{sx:0.3,sy:0.2,sz:0.3}); posa(GEO.cil,0x2a2c30,lx,ly-0.3,lz,{sx:0.21,sy:0.08,sz:0.21});
+    zonesLlum.push({x:lx-c*0.4*e,y:ly,z:lz+s*0.4*e,color:ac,i:15,d:13,flama:true,fan:nouFanalet(lx,ly,lz,ac,C,l,1.85)});
   }
   /* pedres a la vora i estalactites */
   var o={};
@@ -137,7 +141,7 @@ ESFONDRES.forEach(function(z,e){
 CIRCUITS.forEach(function(C){
   var q=C.boques[0], y=q.y, s=C.s; makeSign(C.nom,s*3.1,y,q.z+q.r+0.9,false,-s*0.6); /* de biaix: es llegeix venint per la galeria */
   C.boques.forEach(function(q){ [-1,1].forEach(function(e){ caixaF(0.42,q.H-0.4,0.42,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+(q.H-0.4)/2,q.z+e*(q.r-0.1),{varia:0.3}); }); caixaF(0.46,0.46,q.r*2+0.6,C.n===5?0x4c4b50:0x7a5230,s*4.75,y+q.H-0.45,q.z,{varia:0.3});
-    zonesLlum.push({x:s*3.9,y:y+2.7,z:q.z,color:0xffb45a,i:9,d:11,flama:true}); posa(GEO.cil,0xffb45a,s*4.45,y+q.H-0.85,q.z,{sx:0.1,sy:0.26,sz:0.1,brilla:true,varia:0}); });
+    zonesLlum.push({x:s*3.9,y:y+2.7,z:q.z,color:0xffb45a,i:12,d:12,flama:true,fan:nouFanalet(s*4.38,y+q.H-0.95,q.z,0xffa63c,C,q.l,1.6)}); });
   /* fletxa de llum al terra */
   for(var k=0;k<3;k++)[-1,1].forEach(function(e){ caixaF(0.62,0.03,0.13,0xffc84a,s*(1.9+k*0.62),FY(q.z)+0.05,q.z+e*0.2,{ry:s*e*0.75,brilla:true,varia:0}); });
 });
@@ -146,4 +150,6 @@ function encenZona(cp){
   var ci=cirDe(cp.x,cp.z);
   zoneLights.forEach(function(zl){ if(zl.galeria!==cp.floor)return; if(ci<0){ if(Math.abs(zl.x)<5&&Math.abs(zl.z-cp.z)<14)zl.on=true; return; }
     var B=CIRCUITS[ci].boques; if(zl.ci===ci||Math.abs(zl.x)<5&&zl.z<B[0].z+7&&zl.z>B[B.length-1].z-9)zl.on=true; });
+  /* els fanals de tocar la porta diuen si es pot passar: esperen que s'obri */
+  gates.forEach(function(g,i){ var ob=floorCables(i+1).every(function(c){return c.done;}); zoneLights.forEach(function(zl){ if(zl.ci<0&&zl.z>g.z&&zl.z<g.z+6.5)zl.on=ob; }); });
 }

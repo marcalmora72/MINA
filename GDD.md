@@ -48,6 +48,9 @@ Escenari suau i arrodonit; personatges cartoon amb contorn fosc i colors vius. C
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
 
+## Demanat per l'usuari (2026-12-26, v19)
+- Els fanalets dels passadissos s'encenen en arreglar un quadre elèctric, perquè se sàpiga si es pot passar.
+
 ## Demanat per l'usuari (2026-12-26, v18)
 - Comptador que batega i so de repte complert en arreglar un quadre.
 - Tanca davant dels llacs, perquè en Bernat no camini sobre l'aigua.
