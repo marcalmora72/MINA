@@ -100,7 +100,7 @@ var quadreObert=null;
   function obre(it){
     var i=cablePoints.indexOf(it.cp), q=QUADRES[i]; quadreObert=it; G.mode='quadre'; window.__corre=false; for(var k in keys)keys[k]=false;
     el.style.display='flex'; el.querySelector('h2').textContent='Quadre elèctric · '+({fils:'fils tallats',circuit:'circuit',sequencia:'encesa'})[q.t];
-    var fet=function(){ el.classList.add('fet'); sFixed(); mes(function(){ var x=quadreObert; tanca(); if(x)_doQ(x); },750); };
+    var fet=function(){ el.classList.add('fet'); beep(620,930,0.14,'sine',0.09); mes(function(){ var x=quadreObert; tanca(); if(x){ _doQ(x); if(x.cp.done)celebraQuadre(x.cp); } },750); };
     window.__quadreSol=null; netejaTemps(); ({fils:fils,circuit:circuit,sequencia:sequencia})[q.t](q,fet);
     var b=taula.querySelector('button'); if(b)b.focus({preventScroll:true});
   }

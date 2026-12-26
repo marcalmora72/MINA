@@ -857,12 +857,12 @@ function doInteract(it){
     var cp=it.cp;
     if(cp.floor===5&&!G.tapDone){ story('En Bernat','Sota l\'aigua, no','El quadre és dins l\'aigua. Primer, el tap.',4.5); return; }
     cp.done=true; cp.bulbMat.color.setHex(0x51ff7a); cp.bulbMat.emissive.setHex(0x22cc44); if(cp.panelMat){cp.panelMat.color.setHex(0x1f8a3d); cp.panelMat.emissive.setHex(0x0d5a24);} /* verd: funciona */
-    sFixed(); addScore(200); G.cablesTotal++;
+    addScore(200); G.cablesTotal++; /* el so de repte complert, a celebraQuadre (98_vida.js) */
     encenZona(cp);
     var fc=floorCables(cp.floor), done=fc.filter(function(x){return x.done;}).length;
     if(done<fc.length){ story('Ràdio · Marta','Un de menys','Aquí dalt s\'ha encès un pilot. Aquest ja el tens.',4); }
     else {
-      if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true; sFixed();
+      if(cp.floor<5){ var gt=gates[cp.floor-1]; if(gt)gt.open=true;
         story('Ràdio · Marta','Galeria il·luminada!',''+['Veig llum a la boca! I la porta s\'ha obert.','Les trinxeres fan llum. Ja pots seguir avall.','Els túnels dels antics! Feia cinquanta anys que no es veien.','Queda el fons. Ves amb compte, Bernat.'][cp.floor-1],5);
       } else {
         transfLampMat.color.setHex(0x51ff7a); transfLampMat.emissive.setHex(0x22cc44);
