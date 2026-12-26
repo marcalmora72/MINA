@@ -32,7 +32,7 @@ function entraSala(s){
   if(!s.viu){ s.viu=true; (QUI_HI_VIU[s.id]||[]).forEach(function(k,i){ if(enemies.length>6)return; for(var t=0;t<30;t++){ var a=Math.random()*6.28, d=s.r*(0.3+Math.random()*0.5), x=s.x+Math.cos(a)*d, z=s.z+Math.sin(a)*d; if(inWalk(x,z)&&Math.hypot(x-G.px,z-G.pz)>4){ (k==='bat'?makeBat:k==='spider'?makeSpider:k==='beetle'?makeBeetle:makeLizard)(x,z); break; } } }); }
 }
 updateWorld=(function(_u){ return function(dt){ _u(dt); if(G.mode!=='playing')return;
-  FITXES.forEach(function(f){ if(f.fet)return; f.g.rotation.y=elapsed*1.6; f.g.position.y=f.y+0.85+Math.sin(elapsed*2.2+f.x)*0.07; if(Math.hypot(G.px-f.x,G.pz-f.z)<1.25&&!G.anim)agafaFitxa(f); });
+  FITXES.forEach(function(f){ if(f.fet)return; f.g.rotation.y=elapsed*1.6; f.g.position.y=f.y+0.85+Math.sin(elapsed*2.2+f.x)*0.07; if(Math.hypot(G.px-f.x,G.pz-f.z)<(f.abast||1.25)&&!G.anim)agafaFitxa(f); });
   var ara=null; if(G.pz<6&&G.px<60)SALES.forEach(function(s){ if(Math.hypot(G.px-s.x,G.pz-s.z)<s.r*0.95)ara=s; }); if(ara&&ara!==salaOn)entraSala(ara); salaOn=ara;
 }; })(updateWorld);
 currentInteract=(function(_c){ return function(){ var b=_c(); if(b)return b; if(Math.hypot(G.px-CAMPANA.x,G.pz-CAMPANA.z)<2.6)return {x:CAMPANA.x,z:CAMPANA.z,btn:'TOCA',dur:0.4,label:'Toca la campana',act:'campana'}; return null; }; })(currentInteract);

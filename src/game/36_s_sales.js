@@ -79,7 +79,7 @@ var AIGUES=[];
   /* la cascada: cortines d'aigua que cauen del sostre */
   var s=sala('cascada'), b=BASSES[2]; for(var i=0;i<9;i++){ var m=new THREE.Mesh(new THREE.PlaneGeometry(0.5,s.H+1),new THREE.MeshBasicMaterial({color:i%2?0xbff4ff:0x6fdcf4,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false})); m.position.set(b[0]+Math.cos(i*0.7)*0.9,s.y+s.H/2-0.2,b[1]+Math.sin(i*0.7)*0.9); m.rotation.y=i*0.7; m.userData.mobil=true; m.userData.cau=i; scene.add(m); AIGUES.push(m); }
   /* canal amb passera */
-  s=sala('canal'); var A=ancora(s.x,s.y,s.z,0); [-1,1].forEach(function(e){A.c(0.4,0.5,7.6,0x7c8a86,e*0.95+2.6,0.2,0,{varia:0.3});}); A.c(1.5,0.06,7.6,0x2fb8c0,2.6,0.28,0,{brilla:true,varia:0.35}); for(i=0;i<5;i++)A.c(2.6,0.1,0.34,FUSTA,2.6,0.52,-0.85+i*0.42,{varia:0.4});
+  s=sala('canal'); PASSERES.push({x0:s.x+1.3,x1:s.x+3.9,z0:s.z+1.03,z1:s.z-1.03,y:s.y+0.57}); var A=ancora(s.x,s.y,s.z,0); [-1,1].forEach(function(e){A.c(0.4,0.5,7.6,0x7c8a86,e*0.95+2.6,0.2,0,{varia:0.3});}); A.c(1.5,0.06,7.6,0x2fb8c0,2.6,0.28,0,{brilla:true,varia:0.35}); for(i=0;i<5;i++)A.c(2.6,0.1,0.34,FUSTA,2.6,0.52,-0.85+i*0.42,{varia:0.4});
   /* el gran tall: cordes i politges penjant del sostre */
   s=sala('tall'); A=ancora(s.x,s.y,s.z,0); for(i=0;i<6;i++){ var x=-3+i*1.2,h=3+soroll(i,3)*4; A.v(0.035,h,0xb09a72,x,s.H-h/2,-1+(i%3)*1.2); if(i%2)A.c(0.5,0.6,0.5,FUSTA,x,s.H-h,-1+(i%3)*1.2,{ry:i}); }
   /* el pou mestre: gàbia, cables i la llum del cel */

@@ -20,11 +20,10 @@ var BESTIES={};
   [-1,1].forEach(function(s){ m.p(F.con,0xffffff,s*0.05,0.27,-0.34,[0.022,0.07,0.022],[3.14,0,0],true).g(F.bola,0xffffff,s*0.19,0.52,-0.27,0.04).g(F.bola,0x120c14,s*0.19,0.52,-0.305,0.02); }); ulls(m,0.092,0.46,-0.32,0.088,0xe8503a); BESTIES.spider=m.geos(0.022);
   m=motlle(); m.p(F.cil,P,0,0.19,0,[0.042,0.38,0.042]).p(F.bola,C,0,0.39,0,0.058); BESTIES.pota1=m.geos(0.014);
   m=motlle(); m.p(F.cil,P,0,0.15,0,[0.034,0.3,0.034]).p(F.cil,C,0,0.36,0,[0.036,0.1,0.036]).p(F.cil,P,0,0.46,0,[0.032,0.1,0.032]).p(F.cil,C,0,0.55,0,[0.032,0.08,0.032]).p(F.bola,0x2a2640,0,0.63,0.0,[0.055,0.045,0.055]); BESTIES.pota2=m.geos(0.014);
-  /* escarabat: closca de joia, banya i un cristall enganxat */
+  /* escarabat: closca de joia, i banya */
   m=motlle(); P=0x1f9a94; C=0x2a2440; [-1,1].forEach(function(s){ m.p(F.bola,P,s*0.17,0.42,0.12,[0.32,0.33,0.5],[0,0,-s*0.12]).p(F.bola,0x7af0d0,s*0.25,0.66,0.0,[0.07,0.03,0.17],[0,0,-s*0.5],true); [0,1,2].forEach(function(k){ m.p(F.bola,0xffd23f,s*(0.33-k*0.03),0.56-k*0.03,0.02+k*0.2,[0.05,0.05,0.05],null,true); m.tub([[s*0.3,0.28,-0.18+k*0.27],[s*0.52,0.33,-0.24+k*0.32],[s*0.58,0.03,-0.26+k*0.36]],0.042,C); m.p(F.bola,C,s*0.58,0.04,-0.29+k*0.36,[0.06,0.04,0.08]); });
     m.tub([[s*0.1,0.56,-0.62],[s*0.2,0.8,-0.76],[s*0.32,0.82,-0.92]],0.016,C).p(F.bola,0xffd23f,s*0.32,0.82,-0.93,0.04); });
   m.p(F.bola,0x146c70,0,0.43,-0.36,[0.36,0.28,0.2]).p(F.bola,C,0,0.4,-0.56,[0.25,0.23,0.2]).tub([[0,0.5,-0.7],[0,0.72,-0.86],[0,0.94,-0.82]],0.055,0xf4e4c0).p(F.con,0xf4e4c0,0,1.02,-0.76,[0.055,0.17,0.055],[0.5,0,0]); ulls(m,0.12,0.42,-0.68,0.085,0x36c4ff); BESTIES.beetle=m.geos(0.024);
-  m=motlle(); m.g(F.gema,0xff6ac0,0,0,0,[0.13,0.2,0.13]).g(F.gema,0xffa8dc,0.12,-0.05,0.03,[0.07,0.12,0.07],[0,0,-0.5]).g(F.gema,0xd84a9c,-0.11,-0.05,0.05,[0.07,0.12,0.07],[0,0,0.5]); BESTIES.gema=m.geos(0);
   /* salamandra: negra i groga, com les de debò */
   m=motlle(); P=0x2c2a38; C=0xffc81e; m.p(F.bola,P,0,0.24,0.06,[0.22,0.17,0.4]).p(F.bola,P,0,0.3,-0.4,[0.21,0.15,0.23]).p(F.bola,0xf4b858,0,0.21,-0.42,[0.18,0.075,0.2]);
   [[-0.09,0.38,0.1,0.07],[0.11,0.37,-0.08,0.06],[0.02,0.36,0.3,0.075],[-0.1,0.42,-0.38,0.045],[0.09,0.43,-0.33,0.04],[-0.19,0.28,-0.08,0.05],[0.2,0.27,0.16,0.055]].forEach(function(q){ m.p(F.bola,C,q[0],q[1],q[2],[q[3],q[3]*0.6,q[3]*1.3],null,true); });
@@ -42,7 +41,7 @@ makeBat=function(x,z){ var e=neixBestia('bat',x,z,{hp:1,speed:2.6,dmg:0,score:10
 makeSpider=function(x,z){ var e=neixBestia('spider',x,z,{hp:2,speed:3.1,dmg:0,score:150}); e.legs=[];
   for(var i=0;i<4;i++)[-1,1].forEach(function(s){ var hip=new THREE.Group(); hip.position.set(s*0.17,0.42,-0.22+i*0.14); hip.rotation.y=s*(0.55-i*0.36); e.g.add(hip); var up=new THREE.Group(); up.rotation.z=-s*0.85; hip.add(up); munta(BESTIES.pota1,up); var kn=new THREE.Group(); kn.position.y=0.39; kn.rotation.z=-s*1.75; up.add(kn); munta(BESTIES.pota2,kn); e.legs.push({hip:hip,base:hip.rotation.y,ph:i*1.3+(s>0?Math.PI:0)}); });
   return apunta(e); };
-makeBeetle=function(x,z){ var e=neixBestia('beetle',x,z,{hp:3,speed:1.7,dmg:0,score:250}); e.gem=new THREE.Group(); e.gem.position.set(0,0.9,0.16); e.g.add(e.gem); munta(BESTIES.gema,e.gem); return apunta(e); };
+makeBeetle=function(x,z){ var e=neixBestia('beetle',x,z,{hp:3,speed:1.7,dmg:0,score:250}); return apunta(e); };
 makeLizard=function(x,z){ var e=neixBestia('lizard',x,z,{hp:2,speed:3.6,dmg:0,score:175}); e.tail=new THREE.Group(); e.tail.position.set(0,0.24,0.4); e.g.add(e.tail); munta(BESTIES.cua,e.tail); return apunta(e); };
 
 /* ---------- Gent: la Marta i l'Ermínia ---------- */

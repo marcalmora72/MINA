@@ -544,7 +544,7 @@ window.addEventListener('keydown',function(e){ if(e.code==='KeyX')useDynamite();
 /* ================= POOL / LEDGE / SECRET CAVE ================= */
 var POOL={x0:-4.6,x1:4.6,z0:-150.5,z1:-156.5};
 function inPool(x,z){ return x>=POOL.x0&&x<=POOL.x1&&z<=POOL.z0&&z>=POOL.z1; }
-WALK.push({x0:4.6,x1:11.0,z0:-155.5,z1:-150.5}); // secret dive cave (air pocket)
+WALK.push({x0:4.6,x1:11.0,z0:-150.5,z1:-155.5}); // secret dive cave (air pocket)
 (function cave(){
   var y=-9;
   // deep pool floor visual
@@ -554,15 +554,15 @@ WALK.push({x0:4.6,x1:11.0,z0:-155.5,z1:-150.5}); // secret dive cave (air pocket
   vol.castShadow=false;
 })();
 /* Climb ledge in chamber B */
-var LEDGE={x0:-14.0,x1:-11.5,z0:-114,z1:-108,y:-4};
+var LEDGE={x0:-14.0,x1:-11.5,z0:-108,z1:-114,y:-3.3}; /* s'hi passa per sota dret; només és terra per a qui ja hi és a dalt */
 (function ledge(){
-  box(2.9,0.35,6.4,MAT.rock,-12.75,-4.18,-111).castShadow=false;
-  for(var i=0;i<4;i++) box(0.5,0.14,0.3,MAT.wood,-11.7,-5.9+i*0.5,-111);
-  var rope=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,2.1,6),new THREE.MeshStandardMaterial({color:0xb09a72,roughness:1}));
-  rope.position.set(-11.7,-5.0,-110.2); scene.add(rope);
+  box(2.9,0.35,6.4,MAT.rock,-12.75,LEDGE.y-0.18,-111).castShadow=false;
+  for(var i=0;i<6;i++) box(0.5,0.14,0.3,MAT.wood,-11.7,-5.9+i*0.5,-111);
+  var rope=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,2.8,6),new THREE.MeshStandardMaterial({color:0xb09a72,roughness:1}));
+  rope.position.set(-11.7,-4.65,-110.2); scene.add(rope);
 })();
 function groundY(x,z){
-  if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
+  if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1&&G.py>LEDGE.y-0.6)return LEDGE.y;
   if(inPool(x,z))return G.diving?-10.3:-9.3;
   return solY(x,z);
 }
@@ -738,14 +738,15 @@ PLATFORMS.forEach(function(p){
   box(p.x1-p.x0-0.3,0.5,p.z0-p.z1-0.3,MAT.woodDark,(p.x0+p.x1)/2,-9+1.05,(p.z0+p.z1)/2);
 });
 function groundY2(x,z){
-  if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1)return LEDGE.y;
+  if(x>=LEDGE.x0&&x<=LEDGE.x1&&z<=LEDGE.z0&&z>=LEDGE.z1&&G.py>LEDGE.y-0.6)return LEDGE.y;
   for(var i=0;i<PLATFORMS.length;i++){ var p=PLATFORMS[i]; if(x>=p.x0&&x<=p.x1&&z<=p.z0&&z>=p.z1)return p.y; }
+  for(i=0;i<PASSERES.length;i++){ p=PASSERES[i]; if(x>=p.x0&&x<=p.x1&&z<=p.z0&&z>=p.z1)return p.y; }
   if(inPool(x,z))return G.diving?-10.3:-9.3;
   return solY(x,z);
 }
 groundY=groundY2;
 
-WALK.push({x0:-11.0,x1:-4.6,z0:-155.5,z1:-150.5}); /* segona cova sota l'aigua */
+WALK.push({x0:-11.0,x1:-4.6,z0:-150.5,z1:-155.5}); /* segona cova sota l'aigua */
 /* ================= LIZARDS + NESTS WITH EGGS ================= */
 function makeLizard(x,z){
   var g=new THREE.Group(); var y=solY(x,z);
@@ -932,7 +933,7 @@ function collectPickups(){
   for(var i=0;i<pickups.length;i++){ var p=pickups[i]; if(p.taken)continue;
     if(p.needDive&&!G.diving)continue;
     var baseY=p.g.position.y;
-    if(Math.hypot(G.px-p.x,G.pz-p.z)<1.25&&Math.abs(G.py-baseY)<1.7){
+    if(Math.hypot(G.px-p.x,G.pz-p.z)<(p.abast||1.25)&&Math.abs(G.py-baseY)<1.7){
       p.taken=true; p.g.visible=false; sPickup();
       if(p.kind==='water'){ G.thirst=Math.min(100,G.thirst+48); addScore(25); if(G.thirst>40)G.warnT=false; }
       else if(p.kind==='can'){ G.hunger=Math.min(100,G.hunger+42); addScore(25); if(G.hunger>40)G.warnH=false; }
@@ -951,7 +952,7 @@ function collectPickups(){
     }
   }
   for(var t=0;t<treasures.length;t++){ var tr=treasures[t]; if(tr.taken)continue;
-    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<1.3&&Math.abs(G.py-solY(tr.x,tr.z))<1.8){
+    if(Math.hypot(G.px-tr.x,G.pz-tr.z)<(tr.abast||1.3)&&Math.abs(G.py-solY(tr.x,tr.z))<1.8){
       tr.taken=true; tr.g.visible=false; G.treasures++; sPickup(); addScore(250);
       if(G.treasures===1)story('En Bernat','Un tresor dels antics','Una gemma dels miners de fa un segle. No és la missió… però farà bonic a la vitrina del poble.',4.5);
       updateHUD();

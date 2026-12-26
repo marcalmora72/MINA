@@ -225,7 +225,6 @@ function animCreatures(dt){
   enemies.forEach(function(e){
     if(e.legs) e.legs.forEach(function(l){ l.hip.rotation.y=l.base+Math.sin(e.flap*3+l.ph)*0.25; });
     if(e.tail) e.tail.rotation.y=Math.sin(e.flap*2.4)*0.35;
-    if(e.gem) e.gem.rotation.y+=dt*1.5;
   });
 }
 

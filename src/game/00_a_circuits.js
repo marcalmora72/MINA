@@ -21,7 +21,7 @@ var CIRCUITS=[
 var ESFONDRES=[-25.2,-55.5,-70.2,-107,-139.8,-179.5];
 /* Pilars que aguanten el sostre [x, z, radi] i aigua que no es trepitja [x, z, radi] */
 var PILARS=[[45.2,-63.5,1.1],[50.6,-68.6,1.0],[-49.2,-101.2,0.9],[-53.4,-106.4,0.8],[-48,-106.6,0.75],[-52.6,-99.8,0.6],[49.8,-194,0.9],[-27.6,-95.6,0.6],[-30.8,-91.2,0.6]];
-var BASSES=[[-48,-149.5,4.4],[46.6,-102.6,2.2],[-28.8,-154.4,1.9]];
+var BASSES=[[-48,-149.5,3.6],[46.6,-102.6,2.2],[-28.8,-154.4,1.9]];
 
 (function mostreja(){
   function cr(a,b,c,d,t){ var t2=t*t,t3=t2*t; return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3); }
@@ -53,6 +53,7 @@ function campCova(x,z,o,nomes){
   }
   return o;
 }
+var PASSERES=[]; /* taulons per on es creua un canal: s'hi puja a sobre {x0,x1,z0,z1,y} */
 var TOPALLS=[]; /* mobles i màquines grossos [x, z, radi]: els omple 36_s_sales.js */
 var _lat={}, _lat2={}, MARGE_ROCA=0.8;
 function latDins(x,z){
