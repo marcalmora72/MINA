@@ -48,6 +48,13 @@ Escenari suau i arrodonit; personatges cartoon amb contorn fosc i colors vius. C
 - 2026-12-11 · Usuari: en Bernat segueix el concepte «B · Cartoon».
 - 2026-12-24 · Usuari: refer els personatges i fer el recorregut de les mines llarg i més ben modelat.
 
+## Demanat per l'usuari (2026-12-26, v18)
+- Comptador que batega i so de repte complert en arreglar un quadre.
+- Tanca davant dels llacs, perquè en Bernat no camini sobre l'aigua.
+- No es poden travessar roques ni objectes.
+- Cap criatura porta gemmes al cos, i cap no queda enfonsada a la roca.
+- Sense vida, es torna al principi del nivell amb el cor ple. No es torna mai a començar la partida.
+
 ## Demanat per l'usuari (2026-12-26, v17)
 - Els rètols, més amunt: el personatge hi passa per sota sense tocar-los.
 - Quadre elèctric, fils tallats: 6 segons o torna a començar.

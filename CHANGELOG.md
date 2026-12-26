@@ -1,5 +1,14 @@
 # Canvis
 
+## v18 · 2026-12-26
+- En arreglar un quadre, el comptador del HUD batega tres cops en verd, amb una marca i un so de repte complert.
+- Tanca de fusta davant de tots els llacs. No es pot saltar. Queden oberts el tram de busseig del nivell 4 i el llac final.
+- En Bernat ja no travessa roques, mobles, màquines, baguls ni vagonetes aturades, a cap nivell. La passera del canal es trepitja per sobre.
+- La cornisa del nivell 3 aguanta en Bernat quan hi puja, i s'hi passa dret per sota.
+- L'escarabat turquesa ja no porta la gemma al dors.
+- Les criatures es posen damunt del terra que es veu i no s'enfonsen a la roca.
+- Quedar-se sense vida ja no és un final: un avís curt i cap al començament del nivell, amb el cor ple i sense perdre res.
+
 ## v17 · 2026-12-26
 - Rètols més amunt: la vora de baix queda a 2,75 i en Bernat, amb el casc, fa 2,03. Els que quedaven tapats per la roca s'han corregut cap al mig.
 - Els rètols de les voltes es llegeixen venint per la galeria. Cap rètol es posa davant de la càmera.

@@ -1,5 +1,5 @@
 # PROGRÉS
-**Última sessió:** 2026-12-26 · v17, publicada a la web. Detall a CHANGELOG.md.
+**Última sessió:** 2026-12-26 · v18, publicada a la web. Detall a CHANGELOG.md.
 
 **Què funciona:** el joc sencer, de l'aparcament a la barca, en ordinador i en pantalla de mòbil simulada, fent les voltes a peu amb teclat en un Chrome real. `tools/recorregut.js`: tot superat.
 
@@ -7,4 +7,4 @@
 
 **Pendent de validar per l'usuari:** personatges, sales i llargada del recorregut (v12); tirolines, suavitzat i textos dels taulons (v13); l'Ermínia, l'Espurna i el motiu dels cables tallats; les vagonetes com a trams horitzontals.
 
-**Pròxim pas exacte:** batec i so del comptador en arreglar un quadre (v18).
+**Pròxim pas exacte:** esperar què en diu l'usuari de la v18.
